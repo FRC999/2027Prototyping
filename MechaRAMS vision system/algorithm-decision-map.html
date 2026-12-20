@@ -358,6 +358,10 @@
 <body>
 <aside style="background:#e4f6f2;color:#172033;padding:16px 4%">
 <strong>Guarded post-calibration branch</strong>
+<p><a href="tools/field-creator.html">Field creator</a> exports the robot-only practice-areas.json.
+Review the pair with practice-field.json. Invalid or unapproved maps prevent arming.
+Trial Blocker identifies the first conflicting leg and box. Planned lines use clearance plus
+corridor. During travel the fused and wheel estimates must clear the same footprints.</p>
 <a href="POST_CALIBRATION.md">Student instructions</a> · <a href="POST_CALIBRATION.pdf">Print</a>
 <details open><summary>Motion locked until site review</summary>TrialCourse checks every straight segment, turn and return against inflated keep-outs and
 field edges. Runtime verifies fused and wheel positions. FOLLOW_FORWARD uses PathPlanner

@@ -2,6 +2,13 @@
 
 ## Post-calibration branch for the 2026 Worlds chassis
 
+The [field creator](tools/field-creator.html) exports named rectangular footprints
+in `practice-areas.json` beside `practice-field.json` in the robot's deploy/apriltags
+folder. Only the tag file goes to the Pis. The approved areas checksum also binds
+the exact layout bytes. Startup rejects missing, malformed or mismatched maps.
+**Trial Areas** shows the count and revision. **Trial Blocker** names the first
+blocked leg and area or field boundary. See [steps 5-7 and the desktop exercise](POST_CALIBRATION.md).
+
 Use [student instructions](POST_CALIBRATION.md) or the [printable guide](POST_CALIBRATION.pdf)
 on `codex/localization-health-trajectories`. The shipped hardware profile is locked.
 The calibration-only branch remains available separately. Earlier fixed courses below are historical.

@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## 2026-12-20 | Field creator restrictions
+
+Mentor requested entry of restricted field-element areas in the field creator,
+automatic use by the trajectory tests and an updated student guide.
+
 ## 2026-12-20 | Guarded trajectory trials
 
 Mentor requested continuous localization monitoring, trajectory routines on a

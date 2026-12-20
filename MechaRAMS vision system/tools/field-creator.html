@@ -14,24 +14,49 @@ button:hover{background:#e8f2f9}#save{background:#046859;color:white;padding-inl
 th,td{padding:5px;text-align:left}th{font-size:.88rem}td input{width:100%;min-width:78px}
 .flex{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.scroll{overflow:auto;margin:12px 0}
 #msg{font-weight:600;color:#9e361b}#msg.ok{color:#046859}canvas{width:100%;height:auto;background:#f7fafc;border-radius:8px}
+#areas input[type=text]{min-width:155px}
+button:disabled{cursor:default;opacity:.55}
+#areaSave{color:white;background:#92401d}
+#report,#hash{overflow-wrap:anywhere}
+#report{color:#9e361b;font-weight:600}
+#hash{color:#046859;font-family:monospace}
+input[readonly]{background:#edf2f6;color:#43576a}
+#mapNote{font-size:.93rem;color:#354c5f}
+#areas tr:hover{background:#fff5eb}
 </style></head><body>
 <header><main><small>TEAM 999 &nbsp; / &nbsp; VISION LAB</small><h1>AprilTag field creator</h1>
-One local file for the roboRIO and both PhotonVision devices. All distances in meters.</main></header>
+One tag layout for all three devices. A separate restricted-area map for the robot. All distances in meters.</main></header>
 <main>
 <section><h2>1 &nbsp; Choose a fixed floor origin</h2>
 <p>Look along +X. +Y runs to your left and +Z points up. Measure to each tag’s center. Keep this origin for every camera survey.</p>
 <div class="flex"><label>Length X <input id="length" type="number" step="any" min="0" required></label>
 <label>Width Y <input id="width" type="number" step="any" min="0" required></label>
-<button id="example">Load example board</button></div></section>
+<button id="example">Load example board</button></div>
+<p>Already calibrated? Open the exact layout to lock its measurements while you edit areas.</p>
+<div class="flex"><button id="openField">Open practice-field.json</button>
+<input type="file" id="fieldFile" accept=".json" hidden>
+<span id="source">New layout</span></div></section>
 <section><h2>2 &nbsp; Enter the tag centers and orientations</h2>
 <p>Use the printed face’s outward normal. Yaw 0° faces +X, +90° faces +Y, 180° faces −X. A vertical upright tag has zero roll and pitch. Negative pitch tips the normal up. Enter all angles in degrees.</p>
 <div class="scroll"><table><thead><tr><th>ID</th><th>X m</th><th>Y m</th><th>Z m</th><th>Roll °</th><th>Pitch °</th><th>Yaw °</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
 <button id="add">+ Add tag</button></section>
-<section><h2>3 &nbsp; Check the plan view</h2>
+<section><h2>3 &nbsp; Define restricted areas</h2>
+<p>Enclose each structure, including feet and overhangs, in a rectangle aligned with the field axes. Use multiple boxes for irregular shapes. Enter the physical footprint only. The robot adds its own clearance.</p>
+<div class="scroll"><table><thead><tr><th>Map</th><th>Area name</th><th>Min X m</th><th>Min Y m</th><th>Max X m</th><th>Max Y m</th><th></th></tr></thead><tbody id="areas"></tbody></table></div>
+<div class="flex"><button id="addArea">+ Add restricted area</button>
+<button id="openAreas" disabled>Open practice-areas.json</button>
+<input type="file" id="areaFile" accept=".json" hidden></div>
+<p id="report" role="alert"></p></section>
+<section><h2>4 &nbsp; Check the plan view</h2>
 <p>Arrows point out of each printed face. Check that IDs and directions agree with the room. This map does not move any autonomous targets.</p>
+<label>Preview margin (m) <input type="number" id="margin" step="any" min="0" value="0"></label>
+<p id="mapNote">Red boxes are measured areas. Enter clearance plus corridor to preview the dashed orange limits for planned robot centers. The preview margin is not exported.</p>
 <canvas id="plan" width="1200" height="480" aria-label="Top view with X right and Y up"></canvas>
-<div class="flex"><button id="save" disabled>Download practice-field.json</button><span role="status" id="msg"></span></div>
-<p>Save before closing. This page stores nothing. Use identical copies on all three devices.</p></section>
+<p role="status" id="msg"></p>
+<div class="flex"><button id="save" disabled>Download practice-field.json</button>
+<button id="areaSave" disabled>Download practice-areas.json</button></div>
+<p>Use the field file on the roboRIO and both Pis. Copy the areas file only to the robot project beside the field file. Re-export areas after every field change. Save before closing.</p>
+<p id="hash" role="status"></p></section>
 </main>
 <script>
 "use strict";
@@ -56,24 +81,99 @@ function buildField(length,width,rows){
   });
   return {field:{length,width},tags};
 }
+function validateAreas(areas,l,w){
+  if(!Array.isArray(areas)||!areas.length)throw Error("Add at least one restricted area for trajectory tests.");
+  const names=new Set();
+  areas.forEach((area,i)=>{
+    const {name,xMin,yMin,xMax,yMax}=area, prefix="Area "+(i+1)+" • ";
+    if(typeof name!=="string"||!name.trim()||name.length>48||names.has(name.trim()))
+      throw Error(prefix+"Enter a unique name up to 48 characters.");
+    names.add(name.trim());
+    if(Object.keys(area).length!==5||![xMin,yMin,xMax,yMax].every(Number.isFinite))
+      throw Error(prefix+"Complete all four measurements.");
+    if(xMin<0||yMin<0||xMin>=xMax||yMin>=yMax||xMax>l||yMax>w)
+      throw Error(prefix+"Keep both corners inside the field and each minimum below its maximum.");
+  });
+}
+async function sha(bytes){
+  if(!globalThis.crypto?.subtle)throw Error("Open this local file in a current Edge or Chrome browser for file verification.");
+  const digest=await crypto.subtle.digest("SHA-256",bytes);
+  return Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,"0")).join("");
+}
+const encode=data=>new TextEncoder().encode(JSON.stringify(data,null,2));
+async function areaBytes(fieldBytes,areas){
+  return encode({version:1,fieldSha256:await sha(fieldBytes),areas});
+}
+function layoutRows(data){
+  const rows=data.tags.map(tag=>{
+    const {x,y,z}=tag.pose.translation,{W:a,X:b,Y:c,Z:d}=tag.pose.rotation.quaternion;
+    if(![a,b,c,d].every(Number.isFinite)||Math.abs(Math.hypot(a,b,c,d)-1)>.00001)
+      throw Error("Invalid rotation for tag "+tag.ID);
+    // Display only. Reuse original bytes for export, even at a vertical orientation.
+    const roll=Math.atan2(2*(a*b+c*d),1-2*(b*b+c*c));
+    const pitch=Math.asin(Math.max(-1,Math.min(1,2*(a*c-b*d))));
+    const yaw=Math.atan2(2*(a*d+b*c),1-2*(c*c+d*d));
+    return [tag.ID,x,y,z,...[roll,pitch,yaw].map(rad=>Number((rad*180/Math.PI).toFixed(8)))];
+  });
+  buildField(data.field.length,data.field.width,rows);
+  return rows;
+}
 const el=id=>document.getElementById(id);
-const body=el("rows"),save=el("save"),msg=el("msg"),ctx=el("plan").getContext("2d");
-function add(values=["","","","",0,0,""]){
-  const tr=body.insertRow();
+const body=el("rows"),areas=el("areas"),save=el("save"),msg=el("msg"),ctx=el("plan").getContext("2d");
+let imported=null,revision=0;
+function row(table,values,labels){
+  const tr=table.insertRow(),isArea=table===areas;
+  if(isArea)tr.insertCell();
   for(const [i,val] of values.entries()){
     const input=document.createElement("input");
-    input.type="number";input.step="any";input.required=true;input.value=val;
-    input.setAttribute("aria-label",["ID","X","Y","Z","Roll","Pitch","Yaw"][i]);
+    if(isArea&&i===0){input.type="text";input.maxLength=48}
+    else{input.type="number";input.step="any"}
+    input.readOnly=!isArea&&!!imported;
+    input.required=true;input.value=val;input.setAttribute("aria-label",labels[i]);
     tr.insertCell().appendChild(input);
   }
   const del=document.createElement("button");del.textContent="Remove";
-  del.onclick=()=>{tr.remove();update()};tr.insertCell().appendChild(del);update();
+  del.disabled=!isArea&&!!imported;
+  del.onclick=()=>{tr.remove();update()};tr.insertCell().appendChild(del);
 }
-function draw(l,w,rows){
+function add(values=["","","","",0,0,""]){
+  row(body,values,["ID","X","Y","Z","Roll","Pitch","Yaw"]);
+}
+function addArea({name="",xMin="",yMin="",xMax="",yMax=""}={}){
+  row(areas,[name,xMin,yMin,xMax,yMax],["Area name","Min X","Min Y","Max X","Max Y"]);
+}
+function readAreas(){
+  return Array.from(areas.rows,(tr,i)=>{
+    tr.cells[0].textContent="A"+(i+1);
+    const [label,...numbers]=tr.querySelectorAll("input");
+    const [xMin,yMin,xMax,yMax]=numbers.map(n=>n.valueAsNumber);
+    return {name:label.value.trim(),xMin,yMin,xMax,yMax};
+  });
+}
+function draw(l,w,rows,boxes,margin){
   const k=Math.min(1020/l,350/w),x=n=>84+n*k,y=n=>411-n*k;
   ctx.strokeStyle="#297199";ctx.lineWidth=2;ctx.strokeRect(x(0),y(w),l*k,w*k);
   ctx.font="20px system-ui";ctx.fillStyle="#123148";ctx.fillText("0,0",28,437);
   ctx.fillText("+X",x(l)+20,y(0)+12);ctx.fillText("+Y",x(0)-40,y(w)-15);
+  if(margin>0){
+    ctx.save();ctx.beginPath();ctx.rect(x(0),y(w),l*k,w*k);ctx.clip();
+    ctx.strokeStyle="#a45508";ctx.setLineDash([9,6]);ctx.fillStyle="#eb8d1b24";
+    ctx.fillRect(x(0),y(w),l*k,w*k);
+    if(l>2*margin&&w>2*margin){
+      ctx.clearRect(x(margin),y(w-margin),(l-2*margin)*k,(w-2*margin)*k);
+      ctx.strokeRect(x(margin),y(w-margin),(l-2*margin)*k,(w-2*margin)*k);
+    }
+    for(const b of boxes){
+      const rect=[x(b.xMin-margin),y(b.yMax+margin),(b.xMax-b.xMin+2*margin)*k,(b.yMax-b.yMin+2*margin)*k];
+      ctx.fillRect(...rect);ctx.strokeRect(...rect);
+    }
+    ctx.restore();
+  }
+  boxes.forEach((b,i)=>{
+    const rect=[x(b.xMin),y(b.yMax),(b.xMax-b.xMin)*k,(b.yMax-b.yMin)*k];
+    ctx.fillStyle="#c1363540";ctx.strokeStyle="#aa2222";ctx.fillRect(...rect);ctx.strokeRect(...rect);
+    ctx.fillStyle="#942020";ctx.fillText("A"+(i+1),rect[0],rect[1]-7);
+  });
   for(const [id,u,v,z,r,p,a] of rows){
     ctx.save();ctx.translate(x(u),y(v));ctx.fillStyle="#073f57";ctx.fillText("#"+id,10,-15);
     ctx.rotate(-a*Math.PI/180);ctx.fillStyle="#067e69";ctx.fillRect(-4,-12,8,24);
@@ -82,25 +182,86 @@ function draw(l,w,rows){
   }
 }
 function update(){
-  ctx.clearRect(0,0,1200,480);save.disabled=true;msg.className="";
-  const l=el("length").valueAsNumber,w=el("width").valueAsNumber;
+  revision++;
+  ctx.clearRect(0,0,1200,480);save.disabled=el("areaSave").disabled=el("openAreas").disabled=true;
+  msg.className="";el("hash").textContent="";el("report").textContent="";
+  const l=el("length").valueAsNumber,w=el("width").valueAsNumber,boxes=readAreas();
   const rows=Array.from(body.rows,tr=>Array.from(tr.querySelectorAll("input"),n=>n.valueAsNumber));
   try{
-    const data=buildField(l,w,rows);draw(l,w,rows);save.disabled=false;msg.className="ok";
-    msg.textContent=data.tags.length+" tags • Check the physical measurements before use.";return data;
-  }catch(e){msg.textContent=e.message}
+    const data=buildField(l,w,rows),bytes=imported||encode(data);
+    save.disabled=el("openAreas").disabled=false;
+    msg.textContent=data.tags.length+" tags. ";
+    try{
+      const margin=el("margin").valueAsNumber;
+      if(!Number.isFinite(margin)||margin<0)throw Error("Preview margin must be zero or positive.");
+      validateAreas(boxes,l,w);
+      draw(l,w,rows,boxes,margin);
+      el("areaSave").disabled=false;msg.className="ok";
+      msg.textContent+=boxes.length+" restricted area"+(boxes.length===1?"":"s")+". Compare every footprint to the room.";
+    }catch(err){
+      draw(l,w,rows,[],0);
+      msg.textContent+=err.message+" Only the tag layout is available.";
+    }
+    return {bytes,boxes,l,w};
+  }catch(err){msg.textContent=err.message}
 }
-el("add").onclick=()=>add();
+function setField(l,w,rows,bytes,label){
+  imported=bytes;body.replaceChildren();areas.replaceChildren();
+  el("length").value=l;el("width").value=w;
+  el("length").readOnly=el("width").readOnly=el("add").disabled=!!imported;
+  el("source").textContent=label;
+  rows.forEach(add);update();
+}
+function download(filename,bytes){
+  const url=URL.createObjectURL(new Blob([bytes],{type:"application/json"}));
+  const link=document.createElement("a");link.download=filename;link.href=url;link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+el("openField").onclick=()=>el("fieldFile").click();
+el("openAreas").onclick=()=>el("areaFile").click();
+el("fieldFile").onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  e.target.value="";
+  try{
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    const data=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+    const rows=layoutRows(data);
+    if(!confirm("Replace all tags and clear all areas? The imported tag layout will be read-only."))return;
+    setField(data.field.length,data.field.width,rows,bytes,file.name+" • locked layout");
+  }catch(err){el("report").textContent="Layout not loaded. "+err.message}
+};
+el("areaFile").onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  e.target.value="";
+  try{
+    const current=update(),token=revision;
+    const data=JSON.parse(await file.text());
+    if(data.version!==1||Object.keys(data).length!==3||data.fieldSha256!==await sha(current.bytes))
+      throw Error("Check the version and open the matching field file first.");
+    validateAreas(data.areas,current.l,current.w);
+    if(token!==revision)throw Error("Field changed. Retry.");
+    if(areas.rows.length&&!confirm("Replace the current restricted areas?"))return;
+    areas.replaceChildren();data.areas.forEach(addArea);update();
+  }catch(err){el("report").textContent="Areas not loaded. "+err.message}
+};
+el("add").onclick=()=>{add();update()};
+el("addArea").onclick=()=>{addArea();update();areas.lastElementChild.querySelector("input").focus()};
 el("example").onclick=()=>{
-  if(!confirm("Replace the current entries with the historical two-tag example?"))return;
-  el("length").value=8;el("width").value=4;body.replaceChildren();
-  add([1,6,2.25,1.5,0,0,180]);add([2,6,1.75,1.5,0,0,180]);
+  if(!confirm("Replace the current entries and areas with the historical two-tag example?"))return;
+  setField(8,4,[[1,6,2.25,1.5,0,0,180],[2,6,1.75,1.5,0,0,180]],null,"Example board");
 };
 save.onclick=()=>{
-  const data=update();if(!data)return;
-  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
-  const link=document.createElement("a");link.download="practice-field.json";link.href=url;link.click();
-  setTimeout(()=>URL.revokeObjectURL(url),2000);
+  const data=update();if(data)download("practice-field.json",data.bytes);
 };
-document.addEventListener("input",update);add();add();
+el("areaSave").onclick=async()=>{
+  const data=update(),token=revision;if(el("areaSave").disabled)return;
+  try{
+    const bytes=await areaBytes(data.bytes,data.boxes),hash=await sha(bytes);
+    if(token!==revision)throw Error("The plan changed. Export again.");
+    download("practice-areas.json",bytes);
+    el("hash").textContent="Areas SHA-256 for mentor review • "+hash;
+  }catch(err){el("report").textContent=err.message}
+};
+document.addEventListener("input",e=>{if(e.target.type!=="file")update()});
+add();add();update();
 </script></body></html>

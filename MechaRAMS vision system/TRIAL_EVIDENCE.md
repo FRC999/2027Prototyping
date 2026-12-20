@@ -3,7 +3,24 @@
 Base revision `1df6bae`, branch `codex/localization-health-trajectories`. See the
 [student guide](POST_CALIBRATION.md) and [printable copy](POST_CALIBRATION.pdf).
 
-## What was checked
+## Field creator and robot integration after 5b3cacb
+
+The updated build passed 110 JUnit tests, the coverage gate and JAR build. Browser checks
+in local Chromium covered importing the existing demo with byte preservation, adding,
+editing and removing rectangles, invalid input, mismatched files, both downloads and reimport.
+The robot loader additionally rejects empty maps, invalid dimensions, malformed rows,
+duplicate keys, extra fields, trailing JSON, invalid revisions and unapproved hardware files.
+
+The browser-exported two-area example on page 11 was run through the actual desktop
+robot JAR with the normal deploy tree in a separate working directory. The FORWARD
+arm attempt returned **ABORTED / BLOCKED_PATH** with **Leg 1 / Crossbar**.
+REVERSE finished on that same map. FORWARD, FOLLOW_FORWARD and SQUARE_LEFT completed
+with the normal one-area demo. To repeat the refusal check, substitute **FORWARD blocked**
+in the harness command below after following page 11. Restore both demo files afterward.
+The simulation uses the same loader and geometry as hardware but skips the mentor hash
+approval. Hardware was not deployed or tested.
+
+## Original guarded-trial checks at 5b3cacb
 
 On December 20, 2026, the WPILib 2026 JDK compiled the project and built the
 robot JAR. All 108 JUnit tests and the JaCoCo pure-logic coverage check passed.

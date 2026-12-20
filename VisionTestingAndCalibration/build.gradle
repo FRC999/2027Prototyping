@@ -123,6 +123,7 @@ jacocoTestCoverageVerification {
             element = 'CLASS'
             includes = [
                 'frc.robot.trial.TrialGuard',
+                'frc.robot.trial.RestrictedAreas',
                 'frc.robot.trial.TrialCourse*',
                 'frc.robot.trial.LocalizationHealth*',
                 'frc.robot.subsystems.WheelZero',

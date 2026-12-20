@@ -17,6 +17,19 @@ The checked-in **8 × 4 m two-tag field is a demonstration**. No measurements of
 
 ## 2. Make the file
 
+The [field creator](tools/field-creator.html) exports named rectangular footprints
+in `practice-areas.json` beside `practice-field.json` in the robot's deploy/apriltags
+folder. Only the tag file goes to the Pis. The approved areas checksum also binds
+the exact layout bytes. Startup rejects missing, malformed or mismatched maps.
+**Trial Areas** shows the count and revision. **Trial Blocker** names the first
+blocked leg and area or field boundary. See [steps 5-7 and the desktop exercise](POST_CALIBRATION.md).
+
+For calibration only, you can download the tag layout without entering any areas.
+To add them later open the exact layout in the trial branch creator. In section 3 click
+**+ Add restricted area**. Enter each name and measured Min X, Min Y, Max X and Max Y in
+meters. Verify every red box in section 4 and click **Download practice-areas.json**.
+Re-export and review the pair if either file changes. Never import the areas into PhotonVision.
+
 1. In File Explorer open the repository, **MechaRAMS vision system → tools → [field-creator.html](tools/field-creator.html)**. Double-click the local file or right-click **Open with → Microsoft Edge**. On GitHub download the raw file first. It works offline. It does not save edits on closing.
 2. Enter **Length X** and **Width Y** in meters. Leave **Load example board** alone for a new survey. It replaces entries with the old example after confirmation.
 3. For each row type **ID, X m, Y m, Z m, Roll °, Pitch °, Yaw °**. Tab advances to the next box. Use **+ Add tag** for each additional ID. **Remove** deletes that row. The tool expects at least two distinct 36h11 IDs. Resolve every validation message.

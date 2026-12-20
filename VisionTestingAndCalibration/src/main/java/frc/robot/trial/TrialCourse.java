@@ -17,9 +17,10 @@ public record TrialCourse(
     DIAGONAL_TURN, FOLLOW_FORWARD
   }
 
-  public record Box(double xMin, double yMin, double xMax, double yMax) {
+  public record Box(double xMin, double yMin, double xMax, double yMax, String name) {
     boolean valid() {
-      return Double.isFinite(xMin + xMax + yMin + yMax) && xMin < xMax && yMin < yMax;
+      return name != null && !name.isBlank() && Double.isFinite(xMin + xMax + yMin + yMax)
+          && xMin < xMax && yMin < yMax;
     }
 
     // Intersect the segment's parameter interval with the two inflated coordinate slabs.
@@ -40,6 +41,19 @@ public record TrialCourse(
       }
       return lo <= hi;
     }
+  }
+
+  /** Settings describe motion only. No trajectory qualifies until the paired area file loads. */
+  public TrialCourse(Pose2d start, double stepMeters, double turnDegrees,
+                     double speed, double acceleration, double yawRateDeg, double yawAccelDeg,
+                     double clearance, double corridor, double startTolerance, double headingToleranceDeg) {
+    this(start, stepMeters, turnDegrees, speed, acceleration, yawRateDeg, yawAccelDeg, clearance,
+        corridor, startTolerance, headingToleranceDeg, List.of());
+  }
+
+  TrialCourse withAreas(List<Box> areas) {
+    return new TrialCourse(start, stepMeters, turnDegrees, speed, acceleration, yawRateDeg, yawAccelDeg,
+        clearance, corridor, startTolerance, headingToleranceDeg, List.copyOf(areas));
   }
 
   public boolean valid() {
@@ -85,23 +99,35 @@ public record TrialCourse(
   }
 
   public boolean clear(Pose2d a, Pose2d b, double length, double width, double extra) {
+    return obstacle(a, b, length, width, extra).isEmpty();
+  }
+
+  private String obstacle(Pose2d a, Pose2d b, double length, double width, double extra) {
     double r = clearance + extra;
     for (Pose2d p : List.of(a, b)) {
       if (!(p.getX() > r && p.getY() > r && p.getX() < length - r && p.getY() < width - r))
-        return false;
+        return "Field boundary";
     }
-    for (Box box : keepOut) if (box.intersects(a, b, r)) return false;
-    return true;
+    for (Box box : keepOut) if (box.intersects(a, b, r)) return box.name();
+    return "";
   }
 
   public boolean approved(Route route, double length, double width) {
-    if (!valid() || route == Route.NONE || !LocalizationHealth.positive(length, width)) return false;
+    return blocker(route, length, width).isEmpty();
+  }
+
+  public String blocker(Route route, double length, double width) {
+    if (!valid() || route == Route.NONE || !LocalizationHealth.positive(length, width))
+      return "Invalid course";
     Pose2d a = start;
+    int leg = 0;
     for (Pose2d b : targets(route)) {
-      if (!clear(a, b, length, width, corridor)) return false;
+      leg++;
+      String name = obstacle(a, b, length, width, corridor);
+      if (!name.isEmpty()) return "Leg " + leg + " / " + name;
       a = b;
     }
-    return true;
+    return "";
   }
 
   public boolean inCorridor(Pose2d a, Pose2d b, Pose2d pose) {

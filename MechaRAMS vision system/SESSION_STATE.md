@@ -1,5 +1,21 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-20 | Restricted area integration verified on desktop
+
+[Field creator](tools/field-creator.html) exports paired files. Use the new
+[guide](POST_CALIBRATION.pdf) pages 5-7 and the page 11 negative test.
+The old layout-only approval field has been replaced by REVIEWED_AREAS_SHA256.
+No rectangles in Java settings. The map is fixed at startup. Hardware is still
+locked pending real calibration, limits, approved files and site measurements.
+110 tests, coverage, browser round trip, blocked and clear simulation checks passed.
+See [desktop evidence](TRIAL_EVIDENCE.md). No physical run.
+
+## 2026-12-20 | Field-linked restricted areas started
+
+Pulled codex/localization-health-trajectories at 5b3cacb. Move measured exclusion
+rectangles out of Java into a robot-only file paired with the camera layout.
+Keep all hardware settings locked and retain the existing review and route checks.
+
 ## 2026-12-20 | Desktop evaluation complete, real trials locked
 
 Use [student steps](POST_CALIBRATION.md), [print packet](POST_CALIBRATION.pdf)

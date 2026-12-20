@@ -13,9 +13,6 @@ import frc.robot.Constants.VisionConstants;
 import frc.robot.subsystems.DriveSubsystem;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionPolicy;
-import java.nio.file.Files;
-import java.security.MessageDigest;
-import java.util.HexFormat;
 import org.littletonrobotics.junction.Logger;
 
 /** Exclusive Teleop evaluation profile. No default driving, legacy bindings or autonomous routes. */
@@ -25,10 +22,11 @@ public final class TrialStation {
   private final HealthMonitor monitor;
   private final TrialGuard guard = new TrialGuard();
   private final boolean sim = RobotBase.isSimulation();
-  private final TrialCourse course = sim ? TrialSettings.SIM_COURSE : TrialSettings.REAL_COURSE;
+  private final TrialCourse course;
   private final SendableChooser<TrialCourse.Route> chooser = new SendableChooser<>();
   private final TrialRunner runner;
-  private final boolean fieldReviewed;
+  private final RestrictedAreas areas;
+  private String blocker = "";
   private TrialCourse.Route selected = TrialCourse.Route.NONE;
   private boolean armRequested, running, referenced;
   private double publishAt;
@@ -41,8 +39,19 @@ public final class TrialStation {
     vision.setCovarianceModel(VisionPolicy.CovarianceModel.ISOTROPIC);
     monitor = new HealthMonitor(drive, vision,
         sim ? TrialSettings.SIM_LIMITS : TrialSettings.REAL_LIMITS);
+    areas = RestrictedAreas.load(Filesystem.getDeployDirectory().toPath()
+        .resolve(VisionConstants.APRILTAG_LAYOUT_RESOURCE), VisionConstants.FIELD_LENGTH_METERS,
+        VisionConstants.FIELD_WIDTH_METERS, sim, TrialSettings.REVIEWED_AREAS_SHA256);
+    TrialCourse settings = sim ? TrialSettings.SIM_COURSE : TrialSettings.REAL_COURSE;
+    course = settings == null ? null : settings.withAreas(areas.boxes());
     runner = new TrialRunner(drive, course);
-    fieldReviewed = sim || matchesLayout();
+    SmartDashboard.putString("Trial Areas", areas.ready()
+        ? "LOADED / " + areas.boxes().size() + " / " + areas.areasHash().substring(0, 12)
+        : areas.status());
+    Logger.recordOutput("Trial/LayoutSHA256", areas.fieldHash());
+    Logger.recordOutput("Trial/AreasSHA256", areas.areasHash());
+    Logger.recordOutput("Trial/AreasStatus", areas.status());
+    Logger.recordOutput("Trial/Areas", areas.boxes().toString());
     chooser.setDefaultOption("NONE", TrialCourse.Route.NONE);
     for (var r : TrialCourse.Route.values())
       if (r != TrialCourse.Route.NONE) chooser.addOption(r.name(), r);
@@ -57,21 +66,7 @@ public final class TrialStation {
     Logger.recordOutput("Trial/Course", String.valueOf(course));
     Logger.recordOutput("Trial/Limits", String.valueOf(
         sim ? TrialSettings.SIM_LIMITS : TrialSettings.REAL_LIMITS));
-    Logger.recordOutput("Trial/ReviewedLayout", fieldReviewed);
-  }
-
-  private boolean matchesLayout() {
-    try {
-      byte[] file = Files.readAllBytes(Filesystem.getDeployDirectory().toPath()
-          .resolve(VisionConstants.APRILTAG_LAYOUT_RESOURCE));
-      String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(file));
-      Logger.recordOutput("Trial/LayoutSHA256", hash);
-      return hash.equalsIgnoreCase(TrialSettings.REVIEWED_FIELD_SHA256)
-          && VisionConstants.CUSTOM_FIELD_LAYOUT.getTags().size() >= 2;
-    } catch (java.io.IOException | java.security.NoSuchAlgorithmException e) {
-      DriverStation.reportError("Trial field verification failed: " + e, false);
-      return false;
-    }
+    Logger.recordOutput("Trial/ReviewedLayout", areas.ready());
   }
 
   private boolean stationary() {
@@ -96,11 +91,17 @@ public final class TrialStation {
   }
 
   private String fault(TrialCourse.Route route, boolean moving) {
-    if (course == null || !course.valid()) return "COURSE_LOCKED";
-    if (!fieldReviewed) return "CHECK_LAYOUT_HASH";
+    blocker = "";
+    if (course == null) return "COURSE_LOCKED";
+    if (!areas.ready()) return areas.status();
+    if (!course.valid() || VisionConstants.CUSTOM_FIELD_LAYOUT.getTags().size() < 2)
+      return "COURSE_LOCKED";
     if (route == null || route == TrialCourse.Route.NONE) return "SELECT_ROUTE";
     double length = VisionConstants.FIELD_LENGTH_METERS, width = VisionConstants.FIELD_WIDTH_METERS;
-    if (!moving && !course.approved(route, length, width)) return "BLOCKED_PATH";
+    if (!moving) {
+      blocker = course.blocker(route, length, width);
+      if (!blocker.isEmpty()) return "BLOCKED_PATH";
+    }
     if (!referenced) return "REFERENCE_REQUIRED";
     if (monitor.report().state() != LocalizationHealth.State.HEALTHY)
       return monitor.report().reason();
@@ -145,11 +146,13 @@ public final class TrialStation {
     Logger.recordOutput("Trial/Phase", guard.phase().name());
     Logger.recordOutput("Trial/Reason", guard.reason());
     Logger.recordOutput("Trial/Preflight", problem);
+    Logger.recordOutput("Trial/Blocker", blocker);
     String status = guard.phase() + " / " + guard.reason();
     if (!status.equals(lastStatus) || now >= publishAt) {
       lastStatus = status;
       publishAt = now + .2;
       SmartDashboard.putString("Trial Status", status);
+      SmartDashboard.putString("Trial Blocker", blocker.isEmpty() ? "-" : blocker);
       SmartDashboard.putString("Trial Preflight", problem.isEmpty() ? "OK" : problem);
     }
   }

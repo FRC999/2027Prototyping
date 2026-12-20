@@ -18,7 +18,7 @@ $env:JAVA_HOME = 'C:\Users\Public\wpilib\2026\jdk'
 
 ## 2. Rehearse in desktop simulation
 
-1. Use the original 8 × 4 m demo file and synthetic cameras. Plug an Xbox controller into the laptop. In VS Code press **Ctrl+Shift+P**, type **WPILib: Simulate Robot Code**, select it, select the simulation GUI and confirm. Wait for the simulated robot to start. Do not run the real Driver Station against hardware.
+1. Use the original 8 × 4 m demo file and synthetic cameras. Keep the adjacent demo practice-areas.json. Try the blocked-path exercise on page 11 before site setup. Plug an Xbox controller into the laptop. In VS Code press **Ctrl+Shift+P**, type **WPILib: Simulate Robot Code**, select it, select the simulation GUI and confirm. Wait for the simulated robot to start. Do not run the real Driver Station against hardware.
 2. In the [simulation window](https://docs.wpilib.org/en/stable/docs/software/wpilib-tools/robot-simulation/simulation-gui.html) find **System Joysticks**. Drag the Xbox into **Joysticks** slot **0**. Turn on **Map gamepad**. Check buttons 5 and 6 change separately when LB and RB are pressed. Release both. In **Robot State** select **Disabled**. Keep autonomous and Test off. If using a simulated Driver Station, select Teleoperated while disabled.
 3. Launch `C:\Users\Public\wpilib\2026\tools\SmartDashboard.exe`. Under **File → Preferences**, double-click **Team Number**, type `localhost` and click outside the box. See [SmartDashboard connection instructions](https://docs.wpilib.org/en/stable/docs/software/dashboards/smartdashboard/smartdashboard-intro.html). Confirm **Robot Profile = TRIAL SIM**. A different profile means stop. Use **View → Editable** to arrange the Trial and Localization widgets, then uncheck Editable.
 4. Open **AdvantageScope → File → Connect to Simulator**. Expand **AdvantageKit → RealOutputs**. Open **Trial** and **LocalizationHealth**. If there is no data, check the terminal for startup errors. Confirm the field is the demo and `FRC999_LEGACY_SIM` is unset.
@@ -38,7 +38,7 @@ git diff HEAD CALIBRATION_COMMIT -- src/main/java/frc/robot/Constants.java
 3. In **Explorer → src → main → java → frc → robot → Constants.java**, carry over the four approved `REAL_MOUNTS` rows and reviewed module offsets. Compare geometry, wheel radius and PathPlanner settings to the approved configuration. Ask the mentor to reconcile any other differences. Never copy simulator transforms or overwrite the trial code with an older project.
 4. In **File Explorer**, copy the approved exported JSON to `src\main\deploy\apriltags\practice-field.json`. Open the file in VS Code. Confirm field dimensions, poses and IDs with the survey. Confirm both Pis use that same file, nickname mapping, resolution and calibrated lenses. Refresh the layout if an element moved.
 5. Press **Ctrl+Shift+F** and search for `REAL_COURSE`. Open **trial → TrialSettings.java**. Leave **REAL_COURSE = null** during stationary measurements. Press **Ctrl+S**, open **Source Control** and inspect each change. Build as on page 1.
-6. Follow page 6 for a disabled deployment. With limits empty, **UNCONFIGURED** is expected when sensor checks pass. Use pages 7 and 8 to collect stationary and sensor evidence. The **Reference** button starts a new wheel comparison at the current fused pose. On hardware it cannot repair an incorrect starting pose.
+6. For stationary work follow page 7, steps 2-6 only. With limits empty, **UNCONFIGURED** is expected when sensor checks pass. Use page 9 to collect stationary and sensor evidence. The **Reference** button starts a new wheel comparison at the current fused pose. On hardware it cannot repair an incorrect starting pose.
 7. Before entering a motion course, the mentor must verify the disabled readings against independent tape or tracker references, review the field exclusion survey and record the acceptable errors. A team without validated clearance or limits stays in simulation and stationary monitoring.
 
 ## 4. Select monitoring limits from evidence
@@ -55,38 +55,49 @@ new LocalizationHealth.Limits(AGE_S, GAP_M, RESIDUAL_M,
 5. Subtract baseline error, survey uncertainty and stopping reserve from the task tolerance. Divide the remaining margin by a conservative measured drift rate. Repeat for yaw. Use the tighter time budget. If ordinary delays exceed that budget, change the setup. Do not enlarge limits simply to turn a status green.
 6. Save, build and redeploy disabled with the course still null. Reference at rest. At several surveyed points require agreement with independent measurements, three consecutive qualifying MultiTag updates and healthy streams. Test each Pi loss with power isolated for wiring changes. Restore both. Repeat after warm-up.
 
-## 5. Survey and approve the course
+## 5. Map the restricted areas
 
-**No obstacle sensing.** The robot knows only the entered rectangles and field boundary. Keep the whole test area clear. A mentor must stop the trial if anyone enters or an element moves.
+**Power isolated for measurements.** Tape the layout's origin and field axes on the floor. The same X and Y apply to tags, obstacles and robot positions. The robot cannot see an unmarked obstruction or know that a structure moved.
 
-1. Using the field creator's fixed origin and axes, mark the robot center O and heading at the surveyed start. Measure **every obstacle's footprint** including supports, overhangs and protrusions. Project corners to the floor. For an angled element, enclose the whole projection in one or more field-axis rectangles. Record smallest X, smallest Y, largest X and largest Y in meters. A tag center alone cannot describe a structure.
-2. Measure the maximum distance from O to any robot part through all headings. Add the worst stopping distance including detection delay, slip, localization error, survey uncertainty and a mentor-approved reserve. Enter this total as **CLEARANCE**. **CORRIDOR** is the maximum allowed center deviation from a planned line or point. Plan for both margins together. If braking data are missing, keep the course locked.
-3. In `TrialSettings.java` replace the null value of **REAL_COURSE** with the expression below. Replace every placeholder with signed decimal numbers from the plan. Add one **new TrialCourse.Box** per rectangle, separated by commas. At least one valid rectangle is required on this field. Leave the terminating semicolon in place.
+1. Walk the perimeter of every structure with a partner. Drop a plumb line from the outermost edges of feet, supports, tilted faces and overhangs. Include anything the robot can strike. For an angled or irregular shape, enclose the entire projection with one rectangle or a set of overlapping rectangles.
+2. Measure perpendicular from X = 0 to each drop for X and from Y = 0 for Y. Convert millimeters to meters by dividing by 1000. Record the smallest X and Y and largest X and Y for each box on page 12. Give each box a unique name. Include any intentional extra no-go space. Leave the robot's own safety margin for page 6.
+3. In File Explorer open **2027Prototyping → MechaRAMS vision system → tools**. Double-click **field-creator.html** or right-click **Open with → Microsoft Edge**. Use the trial branch copy. For a new field use workbook pages 8-9 first. Keep that tab open after downloading the tag file.
+4. For an existing layout click **Open practice-field.json**. Navigate to **VisionTestingAndCalibration → src → main → deploy → apriltags**. Select the approved **practice-field.json → Open → OK**. Confirm **locked layout**, dimensions and tag IDs. Opening a field clears old areas and preserves the original layout bytes. To revise an existing map, click **Open practice-areas.json** and select its matching file.
+5. Under **Define restricted areas**, click **+ Add restricted area**. Type its name, then press Tab between **Min X m**, **Min Y m**, **Max X m** and **Max Y m**. Both minima must be below their maxima. Use **Remove** for a wrong row. Repeat for every footprint. Correct validation messages and check the final count.
+6. In the plan, +X points right and +Y up. Match every red A-number to its row. Keep green arrows pointing away from printed faces. Have a second student check all four corners. Click **Download practice-areas.json**. Record the displayed areas SHA-256 before changing any inputs. Archive both downloads with the survey.
+
+**File destinations.** Both Pis and the robot use the same practice-field.json. Only the robot receives practice-areas.json. Changing a tag or the layout requires a fresh pair and both Pi imports. An areas-only change leaves the camera file untouched.
+
+## 6. Review clearances and configure motion
+
+1. Press **Ctrl+J** in the browser. Click the folder icon beside the latest areas download. In File Explorer turn on **View → Show → File name extensions**. Back up the previous pair. Copy the new file into **VisionTestingAndCalibration → src → main → deploy → apriltags** beside the matching field. Remove any browser-added (1) suffix. Confirm the name is exactly **practice-areas.json**.
+2. Measure the largest radius from O to any robot part at any heading. Add worst stopping distance including detection delay, slip, localization error, survey uncertainty and mentor reserve. This total is **CLEARANCE**. **CORRIDOR** is the allowed center deviation from each leg or turning point. Missing braking data means stay locked.
+3. In the creator, enter their sum in **Preview margin (m)**. Orange shading and dashed edges show the planned center limits. Check every leg including the return. Touching a limit fails. The preview does not change the file. The robot uses the reviewed clearance and corridor in the code. Do not add them again to the red rectangles.
+4. In VS Code press **Ctrl+P**, open **TrialSettings.java** and replace `null` after **REAL_COURSE =** with the expression below. Substitute the actual numbers and keep the terminating semicolon. The program loads the boxes from disk at startup. Never enter rectangle coordinates in Java.
 ```
 new TrialCourse(
     new Pose2d(X, Y, Rotation2d.fromDegrees(HEADING)),
     STEP, TURN, SPEED, ACCEL, YAW_RATE, YAW_ACCEL,
-    CLEARANCE, CORRIDOR, START_M, START_DEG,
-    List.of(new TrialCourse.Box(MIN_X, MIN_Y, MAX_X, MAX_Y)))
+    CLEARANCE, CORRIDOR, START_M, START_DEG)
 ```
-4. STEP is distance in meters along each selected axis. TURN is a positive angle under 180°. Use the actual start heading in degrees. Enter positive speed and acceleration in m/s and m/s², and yaw rate and acceleration in degrees/s and degrees/s². Software ceilings are 1, 1, 90 and 180 respectively. These ceilings do not establish a safe speed.
-5. Set allowed start errors START_M at most CORRIDOR and START_DEG in degrees. STEP and TURN must exceed twice their respective start tolerances. Select a meaningful displacement beyond the 4 cm and 1.5° finish tolerances. Each precision leg has four seconds. Shorten an infeasible trial.
-6. Plot every segment and inflated box. Touching a boundary fails. Walk the route with power isolated. Have another student verify signs and units. Record the route and limits, including clearance calculations. Reapprove after any change.
+5. Measure the start center and heading as on workbook page 16. STEP is meters along each selected axis. TURN is a positive angle under 180°. Use positive speed and acceleration in m/s and m/s², and yaw rate and acceleration in degrees/s and degrees/s². Software ceilings are 1, 1, 90 and 180 respectively. They cannot establish a safe speed.
+6. Set START_M at most CORRIDOR and START_DEG in degrees. STEP and TURN must exceed twice their respective start tolerances. Choose displacements beyond the 4 cm and 1.5° finish tolerances. Each precision leg has four seconds. Shorten an infeasible trial.
+7. Walk the entire planned route with power isolated. Check signs, measurements, margins and every obstacle with the mentor. Record the approved plan. After any change, repeat review, redeploy and verify the new revision before enabling.
 
-## 6. Deploy and check the starting mark
+## 7. Deploy and check the starting mark
 
-1. After reviewing the field, run the command below in the **VisionTestingAndCalibration** terminal. Copy the 64-character result inside the quotes of `REVIEWED_FIELD_SHA256` in `TrialSettings.java`. This verifies the robot file against your approved copy. It cannot check either Pi or the room.
+1. After mentor review, run this command in the **VisionTestingAndCalibration** terminal. Match all 64 characters to the creator’s checksum, ignoring letter case. Copy the result between the quotes of `REVIEWED_AREAS_SHA256` in `TrialSettings.java`. The reviewed areas file contains the checksum of the exact camera layout. This one approval covers both files. Check both Pis separately.
 ```
-(Get-FileHash .\src\main\deploy\apriltags\practice-field.json).Hash
+(Get-FileHash .\src\main\deploy\apriltags\practice-areas.json).Hash
 ```
 2. Save all files. In **Source Control** inspect every change with the mentor. Build and run tests as on page 1. For stationary-only testing keep the course null. Log the exact revision and any local changes. Keep a known-good backup.
 3. Power isolated, place the robot on its wheels at the surveyed start. Remeasure F, B and O as on workbook page 16. Confirm the full route, stopping area and turning envelope are clear. Remove tools and all laser equipment. Assign a mentor to the power cutoff and a driver ready to disable. Clear people before applying power.
 4. Close simulation. Connect to the robot network. In **FRC Driver Station → Setup** confirm team **999** and **SmartDashboard**. In SmartDashboard click **File → Preferences**, double-click **Team Number**, replace localhost with **999** and click outside the box. Confirm the Xbox shows on **USB Devices → 0** and both bumper indicators work separately. Release both.
 5. Select **Operation → Disable → Teleoperated**. Leave disabled. In VS Code press **Ctrl+Shift+P → WPILib: Deploy Robot Code**. Verify the target, wait for deploy success and green Communications and Robot Code. Require **Robot Profile = 2026 GUARDED TRIALS**, the correct **Survey Field**, and cameras 0-3 **CONFIGURED**. Confirm no FMS connection.
 6. Verify fresh frames from both Pis in AdvantageScope. Compare **Drive → Pose** and individual MultiTag positions to the independent start, including heading. If wrong, stop and revisit calibration. While stationary and disabled click **Trial - Reference (Disabled Only)** once. Check **Multi Age s**, **Wheel Difference m** and **Localization Health**. Reference clears comparison history.
-7. For monitoring only, remain disabled. For authorized motion select **Trial Route → FORWARD** initially. Wait for **HEALTHY / OK** and **Trial Preflight = OK**. Confirm the selected route with the observer. Do not enable on a failed preflight.
+7. For monitoring only, remain disabled. Before motion require **Trial Areas = LOADED** with the correct count and first 12 checksum characters. If anything differs, stop. Select **Trial Route → FORWARD** initially. Wait for **HEALTHY / OK** and **Trial Preflight = OK**. Confirm the selected route with the observer. Do not enable on a failed preflight.
 
-## 7. Run one supervised trial
+## 8. Run one supervised trial
 
 **Emergency procedure.** Release either bumper and click **Disable** immediately on danger, unexpected movement, noise or lost clearance. Use Driver Station emergency stop and the team's power cutoff procedure if needed. Allow stopping distance. Do not approach until power is isolated.
 
@@ -95,11 +106,11 @@ new TrialCourse(
 3. Only on the mentor's signal, hold **LB + RB** together. Watch for **RUNNING**. Keep both pressed only while safe. Both bumpers are the motion permission. The joystick sticks do not steer. On the first short run deliberately release one bumper early to verify **ABORTED / RELEASED**. Disable immediately.
 4. Release both and click **Disable** at any finish or abort. Record the exact reason. Re-pressing cannot restart a run. The whole run is limited to 20 s, each precision phase and forward follower phase to 4 s. A missed 80 ms output refresh stops requests on the Phoenix control thread while it is running. This is not a physical stopping guarantee.
 5. Save the log before isolating power for measurement. Measure the actual final O and heading. Record physical miss and uncertainty on worksheet 33. **COMPLETE** means all controller stops qualified. Only independent evidence can establish actual placement.
-6. With power isolated, return to the original surveyed mark, check every obstacle, repeat page 6 start checks and take a fresh Reference for each motion. If no configuration changed, skip rebuild and deployment. Never use an old arm or an automatic pose reset.
+6. With power isolated, return to the original surveyed mark, check every obstacle, repeat page 7 start checks and take a fresh Reference for each motion. If no configuration changed, skip rebuild and deployment. Never use an old arm or an automatic pose reset.
 
 **In order of difficulty.** Run FORWARD and REVERSE, LEFT and RIGHT, CCW and CW, OUT_BACK, SQUARE_LEFT and SQUARE_RIGHT, then DIAGONAL_TURN. All offsets follow the original chassis axes. Squares travel forward, sideways, backward and home with constant heading. Diagonal moves one step forward and left while turning CCW. Each waypoint stops. FOLLOW_FORWARD tests the PathPlanner controller on a straight trapezoid and transfers to precision inside 40% remaining.
 
-## 8. Read the health and motion logs
+## 9. Read the health and motion logs
 
 1. Open **AdvantageScope → File → Connect to Robot → NetworkTables**. For simulation use **Connect to Simulator**. Expand **AdvantageKit → RealOutputs** live or **RealOutputs** in a saved file. Click **+ → Line Graph**. Drag **LocalizationHealth → State**, **Reason** and **Trial → Phase**, **Reason** to Discrete Fields. Drag **MultiAgeSeconds** and **TravelSinceMultiArrivalM** to Left Axis.
 2. Expand **LocalizationHealth → Camera0**. Graph **StreamAgeSeconds**, **AgeSeconds**, **TagCount**, **ResidualX**, **ResidualY** and **ResidualYawDeg** on appropriate separate axes. Repeat for slots 1-3. Stream age measures arrival of any frame. AgeSeconds measures time since the last accepted capture. Minus one means unavailable. Residual is camera minus estimated pose at capture before that update. Missing history produces NaN.
@@ -110,15 +121,27 @@ new TrialCourse(
 
 See [AdvantageScope logging](https://docs.advantagescope.org/overview/log-files/) and [WPILib pose estimation](https://docs.wpilib.org/en/stable/docs/software/advanced-controls/state-space/state-space-pose-estimators.html).
 
-## 9. Stop reasons and recovery
+## 10. Stop reasons and recovery
 
 **HEALTHY** means the checks currently agree within the configured limits. It cannot certify every instant of motion. A shared tag-layout error, bad survey, slipping wheels, blind spots or an unmodeled obstacle can defeat the comparison. Stop on independent evidence of trouble, even if the display is green.
 
-1. **UNCONFIGURED / SET_LIMITS**, **COURSE_LOCKED** or **CHECK_LAYOUT_HASH**. Return to pages 3-6. Check measured values, all four transforms, actual JSON file bytes and approval. A stationary-only build intentionally cannot run. Never use a dummy obstacle or simulator constants to bypass the lock.
-2. **SELECT_ROUTE**, **BLOCKED_PATH**, **KEEP_OUT** or **OFF_COURSE**. Verify the start, robot axes, step, heading, bounds and all rectangles. The plan expands each box by clearance plus corridor. Runtime checks both the wheel and fused centers against the corridor and checks the line between them against obstacles with clearance. Choose a different start or shorter route after review.
+1. **SET_LIMITS** or **COURSE_LOCKED**. Review pages 3-7. **READ_AREA_FILES** means check filenames and JSON. **FIELD_MISMATCH** requires reopening the exact field and exporting areas again. **INVALID_AREAS** or **INVALID_AREA_N** requires checking all rows and bounds. **REVIEW_AREAS** means verify the pair and the mentor approval. Redeploy and restart. No file is reloaded while moving.
+2. **SELECT_ROUTE**, **BLOCKED_PATH**, **KEEP_OUT** or **OFF_COURSE**. Read **Trial Blocker** for the planned leg and obstacle. Check start, axes, step, angles and bounds. The plan expands each box by clearance plus corridor. Runtime checks both the wheel and fused centers against the corridor and checks the line between them against obstacles with clearance. Choose a different start or shorter route after review.
 3. **CAMERA_OFFLINE**. Inspect each slot's **OnlineAndMounted** and **StreamAgeSeconds**. Check both Pi URLs, cameras, serials, power, USB and NetworkTables. A camera facing away can still deliver empty frames. **MULTITAG_GAP** requires checking age, travel since arrival, clocks, tag visibility and rejections. Single-tag observations alone cannot keep a run active.
 4. **RESIDUAL_OR_HISTORY_N** or **ODOMETRY_DISAGREEMENT**. Check timestamps, range, field origin, tag and camera calibration, wheel scale and slipping. **SENSOR_OR_CLOCK** requires reviewing **LocalizationHealth → SensorFault**, **LastSensorFault**, gyro, odometry and Phoenix Tuner X device faults. Isolate power before mechanical checks. Never re-reference to hide drift.
 5. **RECOVERING** requires three fresh MultiTag updates on distinct qualifying cycles. **CHECK_SURVEYED_START** requires the fresh MultiTag, wheel and fused estimates to agree with the measured start. **REFERENCE_REQUIRED** means take a new stationary baseline. **DS_XBOX_OR_FMS** means inspect the DS link, Xbox type, port, buttons and FMS state.
-6. **OUTPUT_WATCHDOG**, timeout or abnormal movement. Disable. Inspect loop overruns, CAN faults, saturation and log timing before a repeat. **CANCEL_OR_MODE_EXIT**, **RELEASED** or **ROUTE_CHANGED** ends the attempt. Review the cause with a mentor, verify the start again and rearm only after correction. Never extend a timeout to mask a fault.
+6. **OUTPUT_WATCHDOG**, timeout or abnormal movement. Disable. Inspect loop overruns, CAN faults, saturation and log timing before a repeat. **MODE_OR_DISABLE**, **CANCEL_OR_MODE_EXIT**, **RELEASED** or **ROUTE_CHANGED** ends the attempt. Review the cause with a mentor, verify the start again and rearm only after correction. Never extend a timeout to mask a fault.
 
 **Rollback.** Preserve the logs and site changes, then use the saved tested calibration revision and its matching deploy files. Rebuild and redeploy disabled. Require **2026 CALIBRATION ONLY** before following the original calibration procedures again.
+
+## 11. Prove the route is blocked in simulation
+
+**Desktop exercise only.** Use a clean copy of the trial branch with its two demo files. Disconnect the real robot. Keep demonstration data separate from the team's measured field and approved files. Perform this exercise before transferring site measurements.
+
+1. Close any running simulation. In File Explorer open **VisionTestingAndCalibration → src → main → deploy → apriltags**. Copy both practice JSON files into a new backup folder outside the project. Leave the originals in place.
+2. Open the creator on page 5. Click **Open practice-field.json** and choose the demo layout in the deploy folder. Confirm the replacement. Click **Open practice-areas.json** and open the adjacent demo map. Confirm the single **Demo tag board** row. The board stays in the file.
+3. Click **+ Add restricted area**. Enter **Crossbar** as the area name. For this desktop exercise only, enter **3.95**, **1.90**, **4.10**, **2.10** in Min X, Min Y, Max X, Max Y order. Enter **0.90** as the preview margin. Confirm A2, two areas and the shaded envelope.
+4. Click **Download practice-areas.json** and replace only the demo areas file in the deploy folder with that download. Check exact names. Start simulation as on page 2. Require **Trial Areas = LOADED / 2** followed by the first 12 checksum characters. The simulator checks the file pair but does not require a hardware approval.
+5. Still disabled, select **Trial Route → FORWARD**. Require **Trial Preflight = BLOCKED_PATH** and **Trial Blocker = Leg 1 / Crossbar**. The demonstration route ends at X = 3.10 m. The protected edge begins at 3.95 - 0.90 = 3.05 m. That overlap blocks the route even though the center never reaches the physical box.
+6. In the simulator only, click **Trial - Arm (Disabled Only)** with bumpers released. Require **ABORTED / BLOCKED_PATH**. Remain disabled. Select **REVERSE**, take a stationary **Reference** and wait for fresh frames. This route should pass preflight with the same two rectangles. No motion is required.
+7. Stop simulation. Restore both backed-up files. Restart and confirm **LOADED / 1** for the demo. Stop again. Never deploy these example values. If the obstacle or label differs from these results, check the branch, field pair, browser filename, restart and dashboard connection before proceeding.

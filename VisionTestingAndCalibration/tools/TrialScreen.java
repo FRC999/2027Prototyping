@@ -50,6 +50,15 @@ public class TrialScreen {
     key("Trial Route/selected").setString(route);
     for (int i=0;i<70;i++) tick();
     press("Reference");
+    if (action.equals("blocked")) {
+      waitFor("Trial Preflight","BLOCKED_PATH",100);
+      String name = get("Trial Blocker");
+      if (!name.startsWith("Leg ")) throw new AssertionError("Missing blocker: " + name);
+      press("Arm");
+      waitFor("Trial Status","ABORTED / BLOCKED_PATH",90);
+      System.out.println("SCREEN PASS blocked " + name);
+      return;
+    }
     waitFor("Trial Preflight","OK",450);
     press("Arm");
     waitFor("Trial Status","ARMED",90);

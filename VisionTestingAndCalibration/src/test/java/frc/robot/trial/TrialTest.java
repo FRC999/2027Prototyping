@@ -12,7 +12,8 @@ import org.junit.jupiter.api.Test;
 
 class TrialTest {
   private final TrialGuard g = new TrialGuard();
-  private final TrialCourse c = TrialSettings.SIM_COURSE;
+  private final TrialCourse c = TrialSettings.SIM_COURSE.withAreas(
+      List.of(new TrialCourse.Box(5.9,.5,6.1,3.5,"Fixture")));
   private final LocalizationHealth h = new LocalizationHealth(4, TrialSettings.SIM_LIMITS);
 
   @Test void mustReleaseThenHoldOnce() {
@@ -103,13 +104,13 @@ class TrialTest {
     assertTrue(c.inCorridor(c.start(),end,end));
     assertFalse(c.inCorridor(c.start(),c.start(),end));
     assertFalse(c.inCorridor(c.start(),end,c.targets(Route.LEFT).get(0)));
-    var box = new TrialCourse.Box(2.7,1.8,2.8,2.2);
+    var box = new TrialCourse.Box(2.7,1.8,2.8,2.2,"Example");
     assertTrue(box.intersects(c.start(),end,0));
     assertTrue(box.intersects(end,c.start(),0));
     assertFalse(box.intersects(c.start(),c.start(),0));
-    assertFalse(new TrialCourse.Box(2.7,2.2,2.8,2.3).intersects(c.start(),end,0));
-    assertTrue(new TrialCourse.Box(2.7,2.2,2.8,2.3).intersects(c.start(),end,.21));
-    assertFalse(new TrialCourse.Box(2,1,1,3).valid());
+    assertFalse(new TrialCourse.Box(2.7,2.2,2.8,2.3,"Example").intersects(c.start(),end,0));
+    assertTrue(new TrialCourse.Box(2.7,2.2,2.8,2.3,"Example").intersects(c.start(),end,.21));
+    assertFalse(new TrialCourse.Box(2,1,1,3,"Example").valid());
     var rotated = new TrialCourse(new Pose2d(2,2,Rotation2d.fromDegrees(90)),
         .6,15,.5,.5,35,90,.65,.25,.1,5,List.of(box));
     assertEquals(2.6,rotated.targets(Route.FORWARD).get(0).getY(),1e-8);

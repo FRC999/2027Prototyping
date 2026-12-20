@@ -1,0 +1,3 @@
+# The field creator pairs the downloaded files by exact bytes on every OS.
+practice-field.json -text
+practice-areas.json -text

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "fieldSha256": "3c306c6ff948c293698561122182026b122f06b0e7222d9f608aa4141ce47dea",
+  "areas": [
+    {
+      "name": "Demo tag board",
+      "xMin": 5.9,
+      "yMin": 0.5,
+      "xMax": 6.1,
+      "yMax": 3.5
+    }
+  ]
+}
