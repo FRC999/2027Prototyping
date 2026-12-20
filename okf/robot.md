@@ -7,6 +7,8 @@ tags: [swerve, photonvision, localization]
 
 # Robot and calibration state
 
+The [manual profile](../MechaRAMS%20vision%20system/DRIVER_PRACTICE.md) defaults to driver practice on this branch. Both real drive options are locked. The vision profile below runs separately.
+
 Use only Team 999's 2026 Worlds chassis. The mentor reports no relevant changes
 to CAN IDs, modules or marks since Worlds. Verify them physically. Quest was
 removed. Four PhotonVision cameras on two Orange Pis replace the earlier setup.

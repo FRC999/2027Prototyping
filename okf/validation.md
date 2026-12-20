@@ -5,7 +5,44 @@ description: Lists reproducible checks for the reviewed plan implementation and 
 tags: [testing, simulation, localization]
 ---
 
-# Validation at implementation 7925be6
+# Driver practice at 422f6d3 | 2026-12-20
+
+WPILib 2026 compilation, 117 JUnit tests, JaCoCo gate and JAR passed.
+[Driver practice](../MechaRAMS%20vision%20system/DRIVER_PRACTICE.md) is the
+new default. No hardware was connected, enabled or deployed by the assistant.
+
+- DriveScreen exercised the full Robot lifecycle with simulated Driver Station
+  packets and Phoenix. It checked the default, centered sticks, fresh hold,
+  both release paths, mode change, disconnect, disable and no restart.
+- Straight Check requested ±0.45 m/s with zero lateral and yaw requests despite
+  off-axis inputs. Practice requested 0.73 m/s at half forward. Strafe and
+  turn signs agreed with simulated feedback.
+- The first full-stick run stopped on SENSOR_FAULT. The saved log ended before
+  the specific fault. Added LastSensorFault to the harness failure message.
+  Nine fresh runs passed. The last requested 5.85 m/s and sampled 4.94 m/s in
+  simulation. Startup CAN freshness warnings occurred. Root cause remains open.
+  Do not waive the interlock or infer physical speed or safe stopping distance.
+- TrialScreen automatically selects the separate vision simulation. FORWARD
+  release and finish passed. The older precision timeout remains unresolved.
+
+From VisionTestingAndCalibration use the WPILib 2026 JDK with the robot
+disconnected. Start with FRC999_LEGACY_SIM and FRC999_TRIAL_SIM unset.
+
+```powershell
+$env:JAVA_HOME = 'C:\Users\Public\wpilib\2026\jdk'
+.\gradlew.bat compileJava test jacocoTestCoverageVerification jar
+$jni = (Resolve-Path 'build/jni/release').Path
+$env:PATH = $jni + ';' + $env:PATH
+$jar = 'build/libs/VisionTestingAndCalibration.jar'
+New-Item -ItemType Directory -Force build/desktop-validation
+& "$env:JAVA_HOME/bin/javac.exe" -cp $jar -d build/desktop-validation tools/DriveScreen.java
+foreach ($case in 'straight','practice','full','switch','unplug','disable') {
+  & "$env:JAVA_HOME/bin/java.exe" "-Djava.library.path=$jni" -cp "$jar;build/desktop-validation" DriveScreen $case
+  if ($LASTEXITCODE -ne 0) { throw "DriveScreen failed for $case" }
+}
+```
+
+## Earlier validation at implementation 7925be6
 
 The Gradle build, 112 JUnit tests, JaCoCo gate and JAR passed. The browser
 and Java independently checked all targets and first blockers against

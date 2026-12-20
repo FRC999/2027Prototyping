@@ -2,6 +2,9 @@
 
 [Team 999 chassis measurements](MechaRAMS%20vision%20system/CHASSIS_2026.md) supersede the original square pivot spacing in the workbook.
 
+[Driver practice and straight checks](MechaRAMS%20vision%20system/DRIVER_PRACTICE.md)
+are the default on this site branch. Both real drive modes remain locked.
+
 **New laptop** · [Continuation prompt and open questions](CONTINUE.md) ·
 [Google Open Knowledge Format bundle](okf/index.md) ·
 [Initial calibration workbook](MechaRAMS%20vision%20system/CALIBRATION_WORKBOOK_2026.pdf)

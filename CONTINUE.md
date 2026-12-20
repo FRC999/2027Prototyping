@@ -13,6 +13,15 @@ the printed workbook, predate the measurement. Keep their historical values
 separate. The immediate priority is camera-independent drive validation.
 See [session state](MechaRAMS%20vision%20system/SESSION_STATE.md) for the sequence.
 
+### Current startup profile
+
+[Driver practice](MechaRAMS%20vision%20system/DRIVER_PRACTICE.md) starts by default.
+Use SmartDashboard Drive Mode in Teleoperated. Both real drive choices are
+locked. Preserve the independent Test steering guard. In simulation set
+`$env:FRC999_TRIAL_SIM = '1'` for the older vision trials. The printed trial
+packet assumes that profile. Check [desktop evidence](okf/validation.md) for
+the intermittent full-stick simulated sensor stop before hardware review.
+
 ## Get the right branch on a different laptop
 
 Use Git with access to FRC999. In a new parent folder run these commands.
@@ -58,8 +67,9 @@ file is absent. Open the repository root in your assistant and the
 | `1df6bae` on `codex/2026-worlds-four-camera` | Initial calibration, guarded Test steering and two Pis with four PhotonVision cameras |
 | `5b3cacb` | Guarded Teleop trials and continuous localization checks |
 | `e751554` | Robot-only restricted areas paired with the tag layout |
-| `f5db4c9` | Remeasured steering pivot spacings in CTRE and PathPlanner |
 | `7925be6` | All 11 routes previewed and checked with a reviewed v2 start, heading, step, turn and map |
+| `f5db4c9` | Remeasured steering pivot spacings in CTRE and PathPlanner |
+| `422f6d3` | Camera-independent driver practice and separate straight check, both locked on hardware |
 
 All future work uses the 2026 Worlds chassis. The 2025 robot and older BLine
 experiments are historical. See the [other teams and prototype review](MechaRAMS%20vision%20system/REVIEW_2026.md).
@@ -88,7 +98,7 @@ $env:JAVA_HOME = 'C:\Users\Public\wpilib\2026\jdk'
 ```
 
 - See [validation](okf/validation.md) for browser checks and simulator diagnostics.
-  Run the desktop harness with the robot disconnected. The 112 tests and
+  Run the desktop harness with the robot disconnected. At the earlier trial checkpoint 112 tests and
   coverage passed. One clear FORWARD attempt timed out, then three completed.
   The cause is open. Reproduce with logs before changing PID or deadlines.
 - Rebuild the trial PDF on Windows with Python 3, ReportLab and the standard
@@ -96,6 +106,11 @@ $env:JAVA_HOME = 'C:\Users\Public\wpilib\2026\jdk'
   `python "MechaRAMS vision system/tools/build-post-calibration.py"` from the root.
 
 ## Questions for the next session
+
+Start with the firmware inventory and independent wheel checks. Can the
+[full-stick simulated sensor stop](okf/validation.md) be isolated? After
+drive validation, preserve both Pi cards, review ChArUco calibration at the
+operating resolution and remeasure all four mount positions and angles.
 
 1. Has the team saved a newer calibration commit or site branch? Where are the
    four measured transforms, wheel checks, Pi exports, surveyed tag file, logs and

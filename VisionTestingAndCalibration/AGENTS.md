@@ -9,6 +9,10 @@ This repository is a Team 999 MechaRAMS FRC vision, localization, trajectory, an
 
 ## Current Architecture
 
+- The [driver practice profile](../MechaRAMS%20vision%20system/DRIVER_PRACTICE.md)
+  is the site default. Preserve independent hardware locks and the steering-only Test.
+  Use FRC999_TRIAL_SIM=1 for guarded vision simulation on this branch.
+
 - Robot code: Java WPILib 2026 command robot.
 - Active branch `codex/2026-worlds-measured-chassis`. Read `../MechaRAMS vision system/POST_CALIBRATION.md` before trials. Keep hardware locked until the mentor enters approved site data. The original calibration branch is `codex/2026-worlds-four-camera`. All hardware work uses Team 999's 2026 Worlds chassis.
   CTRE Phoenix 6, bus `can`, Pigeon 40, 250 Hz. Use [measured geometry](../MechaRAMS%20vision%20system/CHASSIS_2026.md) for this chassis. The a19f756 pivot spacing is historical.

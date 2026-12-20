@@ -1,5 +1,11 @@
 # Team 999 | Post-calibration trials
 
+**Measured chassis branch.** [Driver practice](DRIVER_PRACTICE.md) starts by default.
+For the trial simulator set `$env:FRC999_TRIAL_SIM = '1'` in the launching
+terminal and start `.\gradlew.bat simulateJava` there. Confirm **TRIAL SIM**.
+Hardware ignores the environment setting. A separate reviewed trial build is
+required for the real trial sections. The default manual build has no vision.
+
 ## 1. Keep the calibration build and test build separate
 
 **For the 2026 Worlds robot.** Complete the calibration workbook on `codex/2026-worlds-four-camera` first. Keep its tested commit, four approved camera transforms, offsets, field JSON, both Pi exports and logs. This branch has no measured site or camera data at publication. It cannot start real trajectories as shipped.

@@ -2,6 +2,14 @@
 
 Wheel Zero uses the same four encoder offsets as before. [Measured pivot spacing](CHASSIS_2026.md) changes drivetrain geometry only.
 
+## Default on the measured chassis branch
+
+[Driver practice](DRIVER_PRACTICE.md) starts without cameras. The dashboard
+defaults to DRIVER PRACTICE. STRAIGHT CHECK isolates forward and reverse.
+Both use cubic sticks, disabled arming and both bumpers. Hardware drive is
+locked. Test remains steering only. The trial instructions below are for
+the separate vision profile.
+
 ## Post-calibration branch for the 2026 Worlds chassis
 
 The [field creator](tools/field-creator.html) previews all 11 trials. Open the exact
@@ -13,7 +21,7 @@ Only the field goes to both Pis. Older v1 maps must be completed and re-exported
 does not arm or select a robot route. See [student pages 5-7 and 11-13](POST_CALIBRATION.md).
 
 Use [student instructions](POST_CALIBRATION.md) or the [printable guide](POST_CALIBRATION.pdf)
-on `codex/localization-health-trajectories`. The shipped hardware profile is locked.
+for the vision trial profile. The shipped hardware profile is locked.
 The calibration-only branch remains available separately. Earlier fixed courses below are historical.
 
 Select Teleoperated while disabled, choose a Trial Route and take a stationary Trial Reference.

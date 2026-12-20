@@ -5,7 +5,8 @@
 
 Java WPILib 2026, Phoenix 6 and four PhotonVision cameras on two Orange Pis.
 The only current hardware target is the **2026 Team 999 Worlds chassis**.
-Use `codex/2026-worlds-four-camera` for initial calibration, then
+Start with [driver practice and straight checks](../MechaRAMS%20vision%20system/DRIVER_PRACTICE.md).
+Use the separate calibration-only profile for initial camera work, then
 `codex/2026-worlds-measured-chassis` for [guarded post-calibration trials](../MechaRAMS%20vision%20system/POST_CALIBRATION.md).
 The new profile has no legacy drive bindings. Hardware motion defaults to locked.
 
@@ -16,8 +17,8 @@ The new profile has no legacy drive bindings. Hardware motion defaults to locked
 
 The deploy field is `src/main/deploy/apriltags/practice-field.json`.
 Replace its example with a surveyed layout. Real mounts in `Constants.VisionConstants.REAL_MOUNTS`
-start empty. Real `RobotContainer.CALIBRATION_ONLY` blocks ordinary driving,
-aim, SysId and legacy autos. Only the guarded steering check can move modules.
+start empty. The manual profile excludes camera fusion, aim, SysId and autos.
+Real drive approval and straight-check speed are unset. Test is steering only.
 Competition mechanisms, Quest and Limelights are absent.
 
 ## Prior experiments and desktop comparisons

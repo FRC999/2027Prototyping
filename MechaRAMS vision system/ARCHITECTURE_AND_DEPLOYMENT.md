@@ -1,5 +1,13 @@
 # Architecture and Deployment
 
+## Default on the measured chassis branch
+
+[Driver practice](DRIVER_PRACTICE.md) starts without cameras. The dashboard
+defaults to DRIVER PRACTICE. STRAIGHT CHECK isolates forward and reverse.
+Both use cubic sticks, disabled arming and both bumpers. Hardware drive is
+locked. Test remains steering only. The trial instructions below are for
+the separate vision profile.
+
 ## Post-calibration branch for the 2026 Worlds chassis
 
 The [field creator](tools/field-creator.html) previews all 11 trials. Open the exact
@@ -18,7 +26,7 @@ A missing motion profile keeps the runner locked. No dashboard setting overrides
 the file. Reference resets only the parallel odometry on hardware.
 
 Use [student instructions](POST_CALIBRATION.md) or the [printable guide](POST_CALIBRATION.pdf)
-on `codex/localization-health-trajectories`. The shipped hardware profile is locked.
+for the vision trial profile. The shipped hardware profile is locked.
 The calibration-only branch remains available separately. Earlier fixed courses below are historical.
 
 Each accepted observation is compared to Phoenix history at its converted capture time before

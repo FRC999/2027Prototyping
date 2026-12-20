@@ -2,6 +2,9 @@
 
 ## 2026-12-20
 
+- Added [driver practice and straight checks](../MechaRAMS%20vision%20system/DRIVER_PRACTICE.md)
+  at `422f6d3`. See [desktop evidence and unresolved sensor stop](validation.md).
+
 - Team 999 remeasured the Worlds chassis. Geometry commit `f5db4c9` updates the
   [drivetrain dimensions](robot.md) on `codex/2026-worlds-measured-chassis`.
   All 113 tests, coverage, JAR and offline creator checks passed. No hardware run.

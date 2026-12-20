@@ -1,5 +1,22 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-20 | Driver practice desktop checks at 422f6d3
+
+[Manual driving](DRIVER_PRACTICE.md) is now the default. The camera pipeline
+is absent in this profile. SmartDashboard Drive Mode selects DRIVER PRACTICE
+or STRAIGHT CHECK. Use Teleoperated. Driver Station Practice is a match sequence.
+The 117 tests, coverage and JAR passed. [Desktop evidence](../okf/validation.md)
+records one full-stick sensor stop and nine subsequent passes. Preserve the
+fault checks and diagnose with logs. Real manual approvals remain unset. No
+robot run or deployment. Firmware inventory, mechanical zero, straight-line
+checks and independent measurements are still pending before camera work.
+
+## 2026-12-20 | Driver practice started
+
+Use the site branch after `a268434`. Keep driver practice at full stick range
+with cubic Xbox inputs on port 0, both bumpers held, and a separate straight
+check. Keep calibration limits separate. No deployment or hardware approval.
+
 ## 2026-12-20 | Measured chassis recorded at f5db4c9
 
 [Team measurements](CHASSIS_2026.md) are in CTRE and PathPlanner. All 113 JUnit

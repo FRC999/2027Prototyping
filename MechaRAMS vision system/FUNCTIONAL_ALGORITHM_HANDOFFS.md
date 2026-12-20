@@ -1,5 +1,13 @@
 # How the robot navigates a trajectory
 
+## Default on the measured chassis branch
+
+[Driver practice](DRIVER_PRACTICE.md) starts without cameras. The dashboard
+defaults to DRIVER PRACTICE. STRAIGHT CHECK isolates forward and reverse.
+Both use cubic sticks, disabled arming and both bumpers. Hardware drive is
+locked. Test remains steering only. The trial instructions below are for
+the separate vision profile.
+
 ## Post-calibration branch for the 2026 Worlds chassis
 
 The [field creator](tools/field-creator.html) previews all 11 trials. Open the exact
@@ -16,7 +24,7 @@ rotated example. Include every leg, heading and first conflict. Check a stationa
 turn, return leg, just-touching limit and the independent live corridor check.
 
 Use [student instructions](POST_CALIBRATION.md) or the [printable guide](POST_CALIBRATION.pdf)
-on `codex/localization-health-trajectories`. The shipped hardware profile is locked.
+for the vision trial profile. The shipped hardware profile is locked.
 The calibration-only branch remains available separately. Earlier fixed courses below are historical.
 
 TrialCourse checks every straight segment, turn and return against inflated keep-outs and

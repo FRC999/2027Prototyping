@@ -7,6 +7,8 @@ tags: [handoff, git, frc999]
 
 # Resume development
 
+Start with the [manual profile](../MechaRAMS%20vision%20system/DRIVER_PRACTICE.md) and [current evidence](validation.md) on the measured chassis branch.
+
 Clone `https://github.com/FRC999/2027Prototyping.git` with
 `--branch codex/2026-worlds-measured-chassis`. For a clean existing checkout
 on that branch, run `git pull --ff-only`. Preserve local site changes. Use

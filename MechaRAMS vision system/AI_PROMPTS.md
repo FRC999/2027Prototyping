@@ -1,5 +1,12 @@
 # AI Prompt Log
 
+## 2026-12-20 | Xbox controls and mode selection
+
+The mentor selected Xbox port 0 with both bumpers, left stick translation
+and right stick turn. Use cubic response and the full competition range for
+driver practice. Limit speed separately for straight checks. Default to
+practice and show a clear single-choice selector and status on SmartDashboard.
+
 ## 2026-12-20 | Measured chassis and drive priority
 
 Team 999 confirmed the remeasured wheelbase, track and bare frame and requested

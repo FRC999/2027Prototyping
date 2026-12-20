@@ -2,6 +2,14 @@
 
 Check [measured pivot spacing](CHASSIS_2026.md) with ChassisGeometryTest before comparing motion logs. Record the geometry commit with each run. Earlier trial results used square spacing.
 
+## Default on the measured chassis branch
+
+[Driver practice](DRIVER_PRACTICE.md) starts without cameras. The dashboard
+defaults to DRIVER PRACTICE. STRAIGHT CHECK isolates forward and reverse.
+Both use cubic sticks, disabled arming and both bumpers. Hardware drive is
+locked. Test remains steering only. The trial instructions below are for
+the separate vision profile.
+
 ## Post-calibration branch for the 2026 Worlds chassis
 
 The [field creator](tools/field-creator.html) previews all 11 trials. Open the exact
@@ -18,7 +26,7 @@ preflight. Record any discrepancy and stop. Preserve controller and pose logs
 for the intermittent FORWARD timeout described in [desktop evidence](TRIAL_EVIDENCE.md).
 
 Use [student instructions](POST_CALIBRATION.md) or the [printable guide](POST_CALIBRATION.pdf)
-on `codex/localization-health-trajectories`. The shipped hardware profile is locked.
+for the vision trial profile. The shipped hardware profile is locked.
 The calibration-only branch remains available separately. Earlier fixed courses below are historical.
 
 TrialCourse checks every straight segment, turn and return against inflated keep-outs and
@@ -26,10 +34,10 @@ field edges. Runtime verifies fused and wheel positions. FOLLOW_FORWARD uses Pat
 feedback over a trapezoidal line until 40% remains, then the profiled precision stop.
 All other routes use profiled precision legs directly. Every stop must qualify within four
 seconds. The output lease lasts at most 80 ms. A trial has 20 seconds from the hold.
-Use the default simulation for guarded trials and the original demo JSON. Synthetic cameras
+On this site branch set `$env:FRC999_TRIAL_SIM = '1'` for guarded trials with the demo JSON. Synthetic cameras
 follow simulated wheel and gyro motion. `SIM Hide Tags` masks observations after draining.
 For historical desktop routines only, set `$env:FRC999_LEGACY_SIM = '1'` before starting
-the simulator from that terminal. Remove the variable to restore trial simulation.
+the simulator from that terminal. Unset both variables for driver practice.
 See [desktop checks](TRIAL_EVIDENCE.md). Hardware ignores this variable.
 
 ## Separate calibration branch
