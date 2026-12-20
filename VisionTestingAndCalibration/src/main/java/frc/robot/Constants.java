@@ -84,9 +84,10 @@ public final class Constants {
     public static final double PIGEON_YAW_RATE_UPDATE_FREQUENCY_HZ = 100.0;
     public static final double POSE_HISTORY_SECONDS = 0.6;
 
-    // Worlds DriveSubsystem.createDrivetrain places each pivot at +/-10.335 inches.
-    public static final double TRACK_WIDTH_METERS = 0.525018;
-    public static final double WHEEL_BASE_METERS = 0.525018;
+    // Team 999 remeasured the 2026 Worlds steering pivots on 2026-12-20.
+    // From the pivot rectangle center, +X is forward and +Y is left.
+    public static final double TRACK_WIDTH_METERS = 0.567;
+    public static final double WHEEL_BASE_METERS = 0.565;
     public static final double MAX_SPEED_METERS_PER_SECOND = 5.85;
     public static final double MAX_ANGULAR_RATE_RADIANS_PER_SECOND = 4.71238898038469;
     public static final double DRIVE_DEADBAND_RATIO = 0.05;
