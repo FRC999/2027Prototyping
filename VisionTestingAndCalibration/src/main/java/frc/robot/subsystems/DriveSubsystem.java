@@ -50,7 +50,7 @@ import frc.robot.Constants.SwerveConstants;
 import frc.robot.Constants.SwerveConstants.ModuleConfig;
 
 /**
- * CTRE Phoenix 6 swerve drivetrain wrapper for the 2025 chassis.
+ * CTRE Phoenix 6 swerve drivetrain wrapper for the 2026 chassis.
  *
  * <p>This class intentionally extends CTRE's {@link SwerveDrivetrain} instead of building an
  * independent odometry/kinematics stack. That keeps hardware bring-up close to the vendor examples,
@@ -95,7 +95,7 @@ public class DriveSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder>
   /*
    * SysId is wired directly into CTRE's swerve characterization requests. Keeping translation,
    * steering, and rotation separate follows CTRE's generated-project guidance and makes it possible
-   * to characterize the 2025 chassis before trusting autonomous tuning.
+   * to characterize the 2026 chassis before trusting autonomous tuning.
    */
   private final SysIdRoutine sysIdTranslation = new SysIdRoutine(
       new SysIdRoutine.Config(null, Volts.of(4), null,
@@ -130,9 +130,9 @@ public class DriveSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder>
   private double lastSimTimeSeconds;
 
   /**
-   * Builds the four CTRE module constants from the 2025 module map in {@link SwerveConstants}.
+   * Builds the four CTRE module constants from the 2026 module map in {@link SwerveConstants}.
    *
-   * <p>Idea traceability: this is intentionally boring and explicit. The 2025 chassis already has
+   * <p>Idea traceability: this is intentionally boring and explicit. The 2026 chassis already has
    * known CAN IDs and offsets; hiding them behind loops or generated arrays would make pit-side
    * verification harder.
    */

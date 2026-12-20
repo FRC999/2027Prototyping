@@ -22,17 +22,17 @@ class VisionPolicyTest {
   private static PoseObservation obs(double x, double y, double z, double ambiguity, int tagCount, double dist) {
     return new PoseObservation(
         0.0, new Pose3d(x, y, z, new Rotation3d()), ambiguity, tagCount, dist,
-        VisionConstants.LEFT_BOARD_TAG_ID);
+        1);
   }
 
   @Test
   void acceptsGoodMultiTagPose() {
-    assertEquals(RejectionReason.ACCEPTED, VisionPolicy.rejectionReason(obs(4.0, 2.0, 0.0, 0.0, 2, 2.0)));
+    assertEquals(RejectionReason.ACCEPTED, VisionPolicy.rejectionReason(obs(0.0, 0.0, 0.0, 0.0, 2, 2.0)));
   }
 
   @Test
   void rejectsNoTags() {
-    assertEquals(RejectionReason.NO_TAGS, VisionPolicy.rejectionReason(obs(4.0, 2.0, 0.0, 0.0, 0, 2.0)));
+    assertEquals(RejectionReason.NO_TAGS, VisionPolicy.rejectionReason(obs(0.0, 0.0, 0.0, 0.0, 0, 2.0)));
   }
 
   @Test
@@ -46,21 +46,21 @@ class VisionPolicyTest {
   void rejectsNonFiniteDistance() {
     // A NaN average tag distance would make standardDeviations emit NaN std devs into CTRE.
     assertEquals(
-        RejectionReason.NON_FINITE, VisionPolicy.rejectionReason(obs(4.0, 2.0, 0.0, 0.0, 2, Double.NaN)));
+        RejectionReason.NON_FINITE, VisionPolicy.rejectionReason(obs(0.0, 0.0, 0.0, 0.0, 2, Double.NaN)));
   }
 
   @Test
   void rejectsNonFiniteAmbiguity() {
     // A NaN ambiguity would silently pass the "> MAX_SINGLE_TAG_AMBIGUITY" gate (NaN comparisons false).
     assertEquals(
-        RejectionReason.NON_FINITE, VisionPolicy.rejectionReason(obs(4.0, 2.0, 0.0, Double.NaN, 1, 2.0)));
+        RejectionReason.NON_FINITE, VisionPolicy.rejectionReason(obs(0.0, 0.0, 0.0, Double.NaN, 1, 2.0)));
   }
 
   @Test
   void rejectsImpossibleZ() {
     assertEquals(
         RejectionReason.BAD_Z,
-        VisionPolicy.rejectionReason(obs(4.0, 2.0, VisionConstants.MAX_ACCEPTED_Z_METERS + 0.5, 0.0, 2, 2.0)));
+        VisionPolicy.rejectionReason(obs(0.0, 0.0, VisionConstants.MAX_ACCEPTED_Z_METERS + 0.5, 0.0, 2, 2.0)));
   }
 
   @Test
@@ -74,7 +74,7 @@ class VisionPolicyTest {
     assertEquals(
         RejectionReason.TOO_FAR,
         VisionPolicy.rejectionReason(
-            obs(4.0, 2.0, 0.0, 0.0, 2, VisionConstants.MAX_AVERAGE_TAG_DISTANCE_METERS + 1.0)));
+            obs(0.0, 0.0, 0.0, 0.0, 2, VisionConstants.MAX_AVERAGE_TAG_DISTANCE_METERS + 1.0)));
   }
 
   @Test
@@ -82,7 +82,7 @@ class VisionPolicyTest {
     assertEquals(
         RejectionReason.SINGLE_TAG_AMBIGUOUS,
         VisionPolicy.rejectionReason(
-            obs(4.0, 2.0, 0.0, VisionConstants.MAX_SINGLE_TAG_AMBIGUITY + 0.1, 1, 2.0)));
+            obs(0.0, 0.0, 0.0, VisionConstants.MAX_SINGLE_TAG_AMBIGUITY + 0.1, 1, 2.0)));
   }
 
   @Test
@@ -90,7 +90,7 @@ class VisionPolicyTest {
     // PhotonVision reports -1 when ambiguity is uncomputable; a single-tag frame we can't verify must
     // not pass the gate ( -1 > threshold is false, so this used to slip through).
     assertEquals(
-        RejectionReason.SINGLE_TAG_AMBIGUOUS, VisionPolicy.rejectionReason(obs(4.0, 2.0, 0.0, -1.0, 1, 2.0)));
+        RejectionReason.SINGLE_TAG_AMBIGUOUS, VisionPolicy.rejectionReason(obs(0.0, 0.0, 0.0, -1.0, 1, 2.0)));
   }
 
   @Test
@@ -150,7 +150,7 @@ class VisionPolicyTest {
     assertEquals(
         VisionConstants.FUSE_VISION_ROTATION_WHILE_ENABLED,
         VisionPolicy.shouldFuseRotation(0, 2, true));
-    assertFalse(VisionPolicy.shouldFuseRotation(1, 2, false));
+    assertEquals(VisionConstants.CAMERA_ROTATION_TRUST_ENABLED[1], VisionPolicy.shouldFuseRotation(1, 2, false));
     assertFalse(VisionPolicy.shouldFuseRotation(99, 2, false));
   }
 

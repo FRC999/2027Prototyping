@@ -16,7 +16,7 @@ fusion, AdvantageKit replay, or the vision simulation.
 subsystems/vision/
   VisionIO.java                 @AutoLog inputs + PoseObservation/TargetObservation records
   VisionIOPhotonVision.java     real camera: getAllUnreadResults -> multi-tag + single-tag pose solves
-  VisionIOPhotonVisionSim.java  VisionSystemSim + PhotonCameraSim (fed true sim pose each loop)
+  VisionIOPhotonVisionSim.java  VisionSystemSim + PhotonCameraSim (fed the estimated sim pose once per loop)
   Vision.java                   validation + covariance + timestamped fusion via VisionConsumer
 ```
 Pattern source: official AdvantageKit PhotonVision template (6328-authored, shipped by 1768). Select the
@@ -24,10 +24,8 @@ sim IO in `RobotBase.isSimulation()`, real IO otherwise (see `RobotContainer.cre
 
 ## Design Rules (non-negotiable — these are our 2025/2026 bug fixes)
 
-- Consume ALL unread frames per camera (`getAllUnreadResults`). Fuse each observation **at its own
-  PhotonVision timestamp** — CTRE's odometry pose-history buffer aligns it in time, so no explicit
-  cross-frame sort is needed (insertion order within a loop does not change the result). Only refactor to
-  an explicit merge/sort if you replace CTRE's estimator with a sequential custom one (6328-style).
+- Drain every unread result. Keep only the newest solvable robot candidate per
+  camera burst. Record superseded counts. Never queue observations across loops.
 - **Convert timestamps to the CTRE time base** with `Utils.fpgaToCurrentTime(...)` before
   `addVisionMeasurement` (PhotonVision uses FPGA time; CTRE's estimator uses Phoenix time). Idea: CTRE
   swerve+vision integration requirement; getting this wrong silently breaks latency compensation.
@@ -42,8 +40,8 @@ sim IO in `RobotBase.isSimulation()`, real IO otherwise (see `RobotContainer.cre
 
 - Orange Pi only (no Mac mini). Cameras run ~30–50 fps; the 250 Hz figure is the roboRIO/CANivore
   odometry thread, not a camera/Pi rate.
-- Start with 2 cameras / 1 Orange Pi; code scales to 4 cameras / 2 Pis (uncomment in `RobotContainer`,
-  transforms already in `VisionConstants`).
+- Four slots on two Orange Pis. Start each real camera in survey-only mode.
+  Use the measured field file and 2026 mount survey. Never reuse old mounts.
 
 ## Verification
 

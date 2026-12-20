@@ -19,6 +19,7 @@ import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.VisionConstants;
 import frc.robot.subsystems.vision.VisionPolicy.CovarianceModel;
@@ -80,6 +81,13 @@ public class Vision extends SubsystemBase {
   private final Alert[] disconnectedAlerts;
   private final PoseJitterAccumulator[] jitterAccumulators;
   private boolean jitterCaptureActive;
+  private final boolean[] jitterSelected;
+  private final double[] lastAccepted;
+  private double jitterStart;
+
+  public Optional<Transform3d> mount(int i) { return io[i].mount(); }
+
+  VisionIO.VisionIOInputs surveyInput(int i) { return inputs[i]; }
 
   // Freshest accepted observation with a trustworthy heading (MultiTag only). This is intentionally
   // separate from the fused drivetrain pose so an operator can explicitly re-anchor the estimator from
@@ -118,9 +126,18 @@ public class Vision extends SubsystemBase {
 
     inputs = new VisionIOInputsAutoLogged[io.length];
     disconnectedAlerts = new Alert[io.length];
+    lastAccepted = new double[io.length];
+    java.util.Arrays.fill(lastAccepted, Double.NEGATIVE_INFINITY);
+    jitterSelected = new boolean[io.length];
     jitterAccumulators = new PoseJitterAccumulator[io.length];
     for (int i = 0; i < io.length; i++) {
       inputs[i] = new VisionIOInputsAutoLogged();
+      String name = VisionConstants.CAMERA_NAMES[i];
+      SmartDashboard.putBoolean("Jitter Include " + i, i < 2);
+      SmartDashboard.putString("Camera " + i, name + (mount(i).isPresent() ? " CONFIGURED" : " SURVEY ONLY"));
+      Logger.recordOutput("Vision/Camera" + i + "/Name", name);
+      Logger.recordOutput("Vision/Camera" + i + "/Configured", mount(i).isPresent());
+      if (mount(i).isPresent()) Logger.recordOutput("Vision/Camera" + i + "/Mount", mount(i).get());
       disconnectedAlerts[i] =
           new Alert("Vision camera " + i + " is disconnected.", AlertType.kWarning);
       jitterAccumulators[i] =
@@ -178,6 +195,18 @@ public class Vision extends SubsystemBase {
           "Camera jitter capture rejected: disable the robot and keep it stationary.", false);
       return;
     }
+    jitterCaptureActive = false;
+    boolean any = false;
+    for (int i = 0; i < io.length; i++) {
+      jitterSelected[i] = SmartDashboard.getBoolean("Jitter Include " + i, false);
+      if (jitterSelected[i] && mount(i).isEmpty()) {
+        DriverStation.reportWarning("Survey camera " + i + " before jitter capture", false);
+        return;
+      }
+      any |= jitterSelected[i];
+    }
+    if (!any) return;
+    jitterStart = Timer.getTimestamp();
     for (PoseJitterAccumulator accumulator : jitterAccumulators) {
       accumulator.reset();
     }
@@ -187,7 +216,8 @@ public class Vision extends SubsystemBase {
         false);
   }
 
-  /** Freezes the current camera-jitter sample sets. Safe while disabled only. */
+  public void stopCameraJitterCaptureForTest() { jitterCaptureActive = false; }
+
   public void stopCameraJitterCapture() {
     if (!DriverStation.isDisabled()) {
       DriverStation.reportWarning("Camera jitter capture stop rejected while enabled.", false);
@@ -268,11 +298,16 @@ public class Vision extends SubsystemBase {
         VisionConstants.CUSTOM_FIELD_LAYOUT.getTagPose(tagId).ifPresent(allTagPoses::add);
       }
 
+      if (Double.isFinite(inputs[cam].rawTimestamp)) {
+        Logger.recordOutput("Vision/Camera" + cam + "/LastMultiTagAgeMs",
+            (now - inputs[cam].rawTimestamp) * 1000);
+      }
       int accepted = 0;
       int rejected = 0;
       double fusionDurationMs = 0.0;
       for (var obs : inputs[cam].poseObservations) {
-        RejectionReason reason = VisionPolicy.rejectionReason(obs);
+        RejectionReason reason = VisionPolicy.fusionReason(
+            obs, inputs[cam].connected, mount(cam).isPresent(), now, lastAccepted[cam]);
         if (reason != RejectionReason.ACCEPTED) {
           allRejected.add(obs.pose());
           rejected++;
@@ -325,7 +360,8 @@ public class Vision extends SubsystemBase {
         // camera jitter from a moving trajectory because real robot motion and latency would inflate
         // the result. The dashboard start command is disabled-only and the operator holds the robot
         // stationary until each fixed-count accumulator freezes.
-        if (jitterCaptureActive && DriverStation.isDisabled() && multiTag) {
+        if (jitterCaptureActive && jitterSelected[cam] && DriverStation.isDisabled()
+            && multiTag && obs.timestamp() >= jitterStart) {
           jitterAccumulators[cam].add(fusedPose.toPose2d());
         }
 
@@ -339,6 +375,7 @@ public class Vision extends SubsystemBase {
         double fusionStartSeconds = Timer.getFPGATimestamp();
         consumer.accept(fusedPose.toPose2d(), obs.timestamp(), stdDevs);
         fusionDurationMs += (Timer.getFPGATimestamp() - fusionStartSeconds) * 1000.0;
+        lastAccepted[cam] = obs.timestamp();
         accepted++;
         // AcceptedPoses == frames actually fused (matches the AcceptedFrames count below).
         allAccepted.add(fusedPose);
@@ -363,10 +400,15 @@ public class Vision extends SubsystemBase {
         jitterAccumulators.length >= 2
             && jitterAccumulators[0].isReady()
             && jitterAccumulators[1].isReady();
-    // This calibration is specifically the measured front-left/front-right comparison. Do not end
-    // early merely because one camera disconnects, and do not wait for provisional rear cameras.
-    if (jitterCaptureActive && comparisonReady) {
-      jitterCaptureActive = false;
+    if (jitterCaptureActive) {
+      boolean complete = true;
+      for (int i = 0; i < io.length; i++) {
+        if (jitterSelected[i] && !jitterAccumulators[i].isReady()) complete = false;
+      }
+      if (complete || now - jitterStart > 15) {
+        jitterCaptureActive = false;
+        if (!complete) DriverStation.reportWarning("Jitter capture timed out", false);
+      }
     }
     double meanPoseDifferenceMeters = 0.0;
     double meanXDifferenceMeters = 0.0;
@@ -453,7 +495,7 @@ public class Vision extends SubsystemBase {
    * buffer cannot answer.
    */
   private Optional<Pose2d> trigSolve(int cameraIndex, VisionIO.PoseObservation obs) {
-    if (cameraIndex >= VisionConstants.ROBOT_TO_CAMERA_TRANSFORMS.length) {
+    if (mount(cameraIndex).isEmpty()) {
       return Optional.empty();
     }
     Optional<Pose3d> tagPose = VisionConstants.CUSTOM_FIELD_LAYOUT.getTagPose(obs.primaryTagId());
@@ -464,7 +506,7 @@ public class Vision extends SubsystemBase {
     if (heading.isEmpty()) {
       return Optional.empty();
     }
-    Transform3d robotToCamera = VisionConstants.ROBOT_TO_CAMERA_TRANSFORMS[cameraIndex];
+    Transform3d robotToCamera = mount(cameraIndex).orElseThrow();
     Transform3d cameraToTag =
         SingleTagTrigSolver.reconstructCameraToTag(obs.pose(), robotToCamera, tagPose.get());
     return Optional.of(

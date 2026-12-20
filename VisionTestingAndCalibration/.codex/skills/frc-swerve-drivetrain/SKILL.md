@@ -11,12 +11,12 @@ or the simulation thread.
 ## Architecture
 
 `DriveSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder> implements Subsystem`. Built from the
-2025 module map in `Constants.SwerveConstants` via `DriveSubsystem.create()` (explicit per-corner module
+2026 Worlds module map in `Constants.SwerveConstants` via `DriveSubsystem.create()` (explicit per-corner module
 constants — keep it boring and pit-verifiable). Idea: CTRE Phoenix 6 generated-project shape.
 
 ## Design Rules
 
-- Use the **2025 chassis** CAN IDs, bus name (`canivore1`), Pigeon ID (40), and module offsets exactly.
+- Use the **2026 Worlds chassis** CAN IDs, bus name (`can`), Pigeon ID (40), and module offsets exactly.
   Do not guess hardware constants; mark unmeasured values provisional.
 - Odometry at **250 Hz** (`ODOMETRY_UPDATE_FREQUENCY_HZ`) — this is the roboRIO/CANivore sampling thread,
   NOT a camera/Orange Pi rate.

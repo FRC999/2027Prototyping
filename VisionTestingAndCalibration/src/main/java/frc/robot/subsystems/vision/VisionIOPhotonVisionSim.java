@@ -25,7 +25,7 @@ import frc.robot.Constants.VisionConstants;
  * Arducam OV9782 instead of a perfect camera.
  *
  * <p>How it works: one shared {@link VisionSystemSim} holds the AprilTag layout. Each loop we feed it the
- * true simulated robot pose; it renders what each {@link PhotonCameraSim} would see and pushes synthetic
+ * estimated simulated robot pose; it renders what each {@link PhotonCameraSim} would see and pushes synthetic
  * results back through the very same {@link PhotonCamera} NetworkTables path the real pipeline uses. The
  * production {@link VisionIOPhotonVision#updateInputs} code then runs unchanged -- so simulation exercises
  * the real ingestion and fusion path, not a mock.
@@ -38,7 +38,7 @@ public class VisionIOPhotonVisionSim extends VisionIOPhotonVision {
 
   public VisionIOPhotonVisionSim(
       String name, Transform3d robotToCamera, Supplier<Pose2d> poseSupplier) {
-    super(name, robotToCamera);
+    super(name, java.util.Optional.of(robotToCamera));
     this.poseSupplier = poseSupplier;
 
     if (visionSim == null) {
@@ -66,8 +66,8 @@ public class VisionIOPhotonVisionSim extends VisionIOPhotonVision {
 
   @Override
   public void updateInputs(VisionIOInputs inputs) {
-    // Render the world from the current true robot pose, then let the real ingestion code read it.
-    visionSim.update(poseSupplier.get());
+    // Slot 0 renders the shared world once before all four cameras drain their queues.
+    if (poseSupplier != null) visionSim.update(poseSupplier.get());
     super.updateInputs(inputs);
   }
 }

@@ -1,5 +1,34 @@
 # Vision and Trajectory Test Plan
 
+## Active 2026 Worlds calibration build
+
+Start with [wheel zero and guarded Test](START_HERE_2026.md), then
+[custom field and two Pis](FIELD_AND_PHOTONVISION_2026.md) and
+[four camera surveys](CAMERA_SURVEY_2026.md). See [review and evidence](REVIEW_2026.md).
+Use `codex/2026-worlds-four-camera`. All subsequent work uses this chassis.
+The earlier robot, its measurements, controller experiments and deployment instructions
+below are historical. The real build offers No Auto and calibration tools only.
+
+A disabled wheel capture verifies CAN configuration and 20 fresh samples.
+A successful review permits one Test arm while disabled. Require a fresh two-bumper
+hold after enabling Test. Neutral drive throughout, steering zero for up to two
+seconds. Release, timeout, fault or leaving Test ends the check. The regular
+scheduler and route bindings are inactive in enabled Test.
+
+Four camera slots read the same deployed `practice-field.json`. Empty mounts
+supply only raw MultiTag survey data. A configured, connected camera must supply
+a distinct newer observation aged 0–250 ms before normal pose gates, reset and
+auto suppression, covariance and CTRE time conversion. MultiTag uses distinct
+known layout IDs and the solved lens-to-tag distances. The old per-camera weights
+are reset to unity. Enabled heading remains gyro-owned. Select jitter participants
+with `Jitter Include 0` through `3`. Completion waits for the selected set or
+times out at 15 seconds. The old pair comparison applies only to slots 0 and 1.
+
+First verify arm rejection, release, timeout and disable on stands. Collect four independent 100-frame surveys. Check a withheld pose, a return, Pi loss and reboot before any route trials.
+
+---
+
+
 ## Optional BLine comparison - October 12
 
 [BLine validation plan](BLINE_VALIDATION_TEST_PLAN.md) is the new implementation's

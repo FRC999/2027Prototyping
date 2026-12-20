@@ -29,6 +29,10 @@ public final class VisionPolicy {
   public enum RejectionReason {
     ACCEPTED,
     NO_TAGS,
+    BAD_TIMESTAMP,
+    DISCONNECTED,
+    UNMEASURED,
+    BAD_DISTANCE,
     NON_FINITE,
     BAD_Z,
     OUTSIDE_FIELD,
@@ -69,6 +73,28 @@ public final class VisionPolicy {
     ANISOTROPIC
   }
 
+  public static boolean knownMultiTag(java.util.List<Short> ids,
+      edu.wpi.first.apriltag.AprilTagFieldLayout field) {
+    if (ids.size() < 2) return false;
+    for (int i = 0; i < ids.size(); i++) {
+      short id = ids.get(i);
+      if (field.getTagPose(id).isEmpty() || ids.indexOf(id) != i) return false;
+    }
+    return true;
+  }
+
+  /** Reject unhealthy streams before the seed, jitter, or CTRE paths can consume a pose. */
+  public static RejectionReason fusionReason(VisionIO.PoseObservation obs, boolean connected,
+      boolean measured, double now, double lastAccepted) {
+    if (!measured) return RejectionReason.UNMEASURED;
+    if (!connected) return RejectionReason.DISCONNECTED;
+    if (!(obs.timestamp() > lastAccepted && obs.timestamp() <= now
+        && now - obs.timestamp() <= VisionConstants.VISION_SEED_MAX_STALENESS_SECONDS)) {
+      return RejectionReason.BAD_TIMESTAMP;
+    }
+    return rejectionReason(obs);
+  }
+
   /** Returns {@link RejectionReason#ACCEPTED} when the observation is usable, else the failing gate. */
   public static RejectionReason rejectionReason(VisionIO.PoseObservation obs) {
     if (obs.tagCount() == 0) {
@@ -98,6 +124,7 @@ public final class VisionPolicy {
         || y > VisionConstants.FIELD_WIDTH_METERS + m) {
       return RejectionReason.OUTSIDE_FIELD;
     }
+    if (obs.averageTagDistance() <= 0) return RejectionReason.BAD_DISTANCE;
     if (obs.averageTagDistance() > VisionConstants.MAX_AVERAGE_TAG_DISTANCE_METERS) {
       return RejectionReason.TOO_FAR;
     }

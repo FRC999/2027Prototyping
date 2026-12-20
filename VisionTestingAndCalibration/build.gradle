@@ -98,6 +98,7 @@ dependencies {
 }
 
 test {
+    inputs.file('src/main/deploy/apriltags/practice-field.json')
     useJUnitPlatform()
     systemProperty 'junit.jupiter.extensions.autodetection.enabled', 'true'
     finalizedBy jacocoTestReport // always produce the coverage report with test results
@@ -121,6 +122,9 @@ jacocoTestCoverageVerification {
         rule {
             element = 'CLASS'
             includes = [
+                'frc.robot.subsystems.WheelZero',
+                'frc.robot.subsystems.SteerGuard',
+                'frc.robot.subsystems.vision.CameraCalibration',
                 'frc.robot.subsystems.vision.VisionPolicy',
                 'frc.robot.subsystems.vision.SingleTagTrigSolver',
                 'frc.robot.subsystems.vision.PoseJitterAccumulator',

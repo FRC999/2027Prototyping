@@ -41,6 +41,9 @@ import frc.robot.commands.GuardedBLineTravelCommand;
 import frc.robot.lib.BLine.FollowPath;
 import frc.robot.util.BLineRouteFactory;
 import frc.robot.subsystems.DriveSubsystem;
+import frc.robot.subsystems.WheelZeroCheck;
+import frc.robot.subsystems.SteerCheck;
+import frc.robot.subsystems.vision.CameraSurvey;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.RelativeLocalizationCheck;
 import frc.robot.subsystems.vision.VisionPolicy.CovarianceModel;
@@ -104,24 +107,48 @@ public class RobotContainer {
   // Registered automatically with the CommandScheduler via SubsystemBase. Referenced by the A/B autos
   // (single-tag strategy + covariance-model toggles) and by future boresight hooks (vision.getTargetX).
   private final Vision vision = createVision();
+  private final WheelZeroCheck wheelCapture = new WheelZeroCheck(drive);
+  final SteerCheck steerCheck = new SteerCheck(drive, driverController.getHID(), wheelCapture);
+
+  void enterSteerTest() {
+    vision.stopCameraJitterCaptureForTest();
+    survey.stop("CANCELLED - Test");
+    relativeLocalizationCheck.abortForTest();
+    steerCheck.tick();
+  }
   // Diagnostic notebook only: no drivetrain command/reset, and no changes to fusion or auto tuning.
   private final RelativeLocalizationCheck relativeLocalizationCheck =
-      new RelativeLocalizationCheck(vision, drive::getPose, drive::getLastResetTimeSeconds, () -> {
-        double rate = drive.getGyroYawRateRadiansPerSecond();
-        if (!Double.isFinite(rate) || Math.abs(rate) > Math.toRadians(1.0)) return false;
-        for (var module : drive.getState().ModuleStates) {
-          if (!Double.isFinite(module.speedMetersPerSecond)
-              || Math.abs(module.speedMetersPerSecond) > 0.03) return false;
-        }
-        return true;
-      });
+      new RelativeLocalizationCheck(vision, drive::getPose, drive::getLastResetTimeSeconds,
+          this::stationary);
+  private final CameraSurvey survey = new CameraSurvey(vision, this::stationary);
+
+  private boolean stationary() {
+    double rate = drive.getGyroYawRateRadiansPerSecond();
+    if (!Double.isFinite(rate) || Math.abs(rate) > Math.toRadians(1.0)) return false;
+    for (var module : drive.getState().ModuleStates) {
+      if (!Double.isFinite(module.speedMetersPerSecond)
+          || Math.abs(module.speedMetersPerSecond) > 0.03) return false;
+    }
+    return true;
+  }
+
   // LoggedDashboardChooser (not SendableChooser) so the SELECTED auto name is written to the log every
   // loop -- the 2026-07-01 sim log could not tell which chooser option produced each auto period.
   private final LoggedDashboardChooser<Command> autoChooser =
       new LoggedDashboardChooser<>("Autonomous Mode");
   private boolean pathPlannerWarmupComplete = false;
 
+  // The legacy route coordinates and gains are unqualified on the new field/chassis.
+  private static final boolean CALIBRATION_ONLY = true;
+
   public RobotContainer() {
+    if (RobotBase.isReal() && CALIBRATION_ONLY) {
+      SmartDashboard.putString("Robot Profile", "2026 CALIBRATION ONLY");
+      autoChooser.addDefaultOption("No Auto", Commands.none());
+      configureCalibrationDashboard();
+      steerCheck.cancel();
+      return;
+    }
     /*
      * The default command gives the driver control in teleop. In autonomous, or with a neutral
      * joystick, it preserves the completed precision stop instead of replacing its wheel angles.
@@ -200,6 +227,7 @@ public class RobotContainer {
 
   /** Publishes a no-motion start check so the operator can verify VisionTest before enabling. */
   public void logVisionTestStartPreflight() {
+    if (RobotBase.isReal() && CALIBRATION_ONLY) return;
     var trustedStart = vision.getFreshTrustedSeedPose();
     boolean freshMultiTagAvailable = trustedStart.isPresent();
     boolean safeStart = freshMultiTagAvailable && isSafeVisionTestStart(trustedStart.get());
@@ -310,7 +338,19 @@ public class RobotContainer {
         .whileTrue(drive.sysIdDynamic(SysIdRoutine.Direction.kForward));
   }
 
+  private void configureCalibrationDashboard() {
+    SmartDashboard.putData("Wheel Zero - Capture (Disabled Only)",
+        wheelCapture.beforeStarting(steerCheck::disarmForCapture).ignoringDisable(true));
+    SmartDashboard.putData(
+        "Start Camera Jitter Capture (Disabled Only)",
+        Commands.runOnce(vision::startCameraJitterCapture).ignoringDisable(true));
+    SmartDashboard.putData(
+        "Stop Camera Jitter Capture (Disabled Only)",
+        Commands.runOnce(vision::stopCameraJitterCapture).ignoringDisable(true));
+  }
+
   private void configureDashboard() {
+    configureCalibrationDashboard();
     /*
      * Dashboard commands duplicate the critical controller actions so the same tests can be run
      * from simulation, a driver laptop, or an AI-assisted checklist without needing an Xbox
@@ -322,12 +362,6 @@ public class RobotContainer {
         Commands.runOnce(this::seedPoseFromVision, drive).ignoringDisable(true));
     SmartDashboard.putData("Precision Drive To Tag Board", new DriveToPosePrecisionCommand(drive, TAG_BOARD_TEST_POSE));
     SmartDashboard.putData("Aim At Goal - Stationary", new AimAtGoalCommand(drive));
-    SmartDashboard.putData(
-        "Start Camera Jitter Capture (Disabled Only)",
-        Commands.runOnce(vision::startCameraJitterCapture).ignoringDisable(true));
-    SmartDashboard.putData(
-        "Stop Camera Jitter Capture (Disabled Only)",
-        Commands.runOnce(vision::stopCameraJitterCapture).ignoringDisable(true));
     SmartDashboard.putData(
         "Static Localization - PnP + Iso (Disabled Only)",
         selectStaticVisionMode(SingleTagStrategy.PNP));
@@ -805,7 +839,7 @@ public class RobotContainer {
                 "PathPlanner/VisionTest/ExpectedFinalCameraXDistanceToBoardMeters",
                 VisionConstants.TAG_BOARD_X_METERS
                     - TAG_BOARD_TEST_POSE.getX()
-                    - VisionConstants.ROBOT_TO_FRONT_LEFT_CAMERA.getX());
+                    - vision.mount(0).map(m -> m.getX()).orElse(Double.NaN));
             Logger.recordOutput(
                 "PathPlanner/VisionTest/GeneratedPath",
                 path.getPathPoses().toArray(Pose2d[]::new));
@@ -1319,7 +1353,7 @@ public class RobotContainer {
    *
    * <p>- AdvantageKit IO-layer pattern (6328 / 1768 template): pick {@link VisionIOPhotonVisionSim} in
    * simulation and {@link VisionIOPhotonVision} on the real robot, behind one {@link VisionIO} interface.
-   * In simulation the sim IO is fed the true drivetrain pose so PhotonVision renders synthetic frames.
+   * In simulation the sim IO is fed the estimated drivetrain pose so PhotonVision renders synthetic frames.
    *
    * <p>- BUG FIX (this review): PhotonVision timestamps are in the WPILib FPGA time base, but CTRE's
    * {@code SwerveDrivetrain} odometry buffer is on the Phoenix time base. They must be converted with
@@ -1331,51 +1365,16 @@ public class RobotContainer {
         (pose, timestampSeconds, stdDevs) ->
             drive.addVisionMeasurement(pose, Utils.fpgaToCurrentTime(timestampSeconds), stdDevs);
 
-    /*
-     * ACTIVE CONFIG: 2 cameras on 1 Orange Pi -- the recommended starting point for the pilot. It is the
-     * established-safe OPi5 budget and the simplest thing that proves the localization + precision + sim
-     * pipeline. The fusion code is camera-count-agnostic (varargs), so scaling to 4 cameras / 2 Orange
-     * Pis is just uncommenting the two BACK cameras below (their transforms + std-dev factors already
-     * exist in VisionConstants). Camera index here must match VisionConstants.CAMERA_STD_DEV_FACTORS.
-     */
-    if (RobotBase.isSimulation()) {
-      return new Vision(
-          consumer,
-          drive::getPose,
-          drive::getLastResetTimeSeconds,
-          drive::sampleHeadingAt,
-          new VisionIOPhotonVisionSim(
-              VisionConstants.FRONT_LEFT_CAMERA_NAME,
-              VisionConstants.ROBOT_TO_FRONT_LEFT_CAMERA,
-              drive::getPose),
-          new VisionIOPhotonVisionSim(
-              VisionConstants.FRONT_RIGHT_CAMERA_NAME,
-              VisionConstants.ROBOT_TO_FRONT_RIGHT_CAMERA,
-              drive::getPose)
-          // Scale to 4 cameras / 2 Orange Pis -- uncomment:
-          // , new VisionIOPhotonVisionSim(
-          //     VisionConstants.BACK_LEFT_CAMERA_NAME,
-          //     VisionConstants.ROBOT_TO_BACK_LEFT_CAMERA, drive::getPose)
-          // , new VisionIOPhotonVisionSim(
-          //     VisionConstants.BACK_RIGHT_CAMERA_NAME,
-          //     VisionConstants.ROBOT_TO_BACK_RIGHT_CAMERA, drive::getPose)
-          );
+    VisionIO[] cameras = new VisionIO[VisionConstants.CAMERA_NAMES.length];
+    for (int i = 0; i < cameras.length; i++) {
+      String name = VisionConstants.CAMERA_NAMES[i];
+      var mount = VisionConstants.REAL_MOUNTS.get(i);
+      cameras[i] = RobotBase.isSimulation()
+          ? new VisionIOPhotonVisionSim(name, mount.orElse(VisionConstants.SIM_MOUNTS.get(i)),
+              i == 0 ? drive::getPose : null)
+          : new VisionIOPhotonVision(name, mount);
     }
-
-    return new Vision(
-        consumer,
-        drive::getPose,
-        drive::getLastResetTimeSeconds,
-        drive::sampleHeadingAt,
-        new VisionIOPhotonVision(
-            VisionConstants.FRONT_LEFT_CAMERA_NAME, VisionConstants.ROBOT_TO_FRONT_LEFT_CAMERA),
-        new VisionIOPhotonVision(
-            VisionConstants.FRONT_RIGHT_CAMERA_NAME, VisionConstants.ROBOT_TO_FRONT_RIGHT_CAMERA)
-        // Scale to 4 cameras / 2 Orange Pis -- uncomment:
-        // , new VisionIOPhotonVision(
-        //     VisionConstants.BACK_LEFT_CAMERA_NAME, VisionConstants.ROBOT_TO_BACK_LEFT_CAMERA)
-        // , new VisionIOPhotonVision(
-        //     VisionConstants.BACK_RIGHT_CAMERA_NAME, VisionConstants.ROBOT_TO_BACK_RIGHT_CAMERA)
-        );
+    return new Vision(consumer, drive::getPose, drive::getLastResetTimeSeconds,
+        drive::sampleHeadingAt, cameras);
   }
 }

@@ -1,5 +1,23 @@
 # VisionTestingAndCalibration Robot Controls
 
+## Active 2026 Worlds calibration build
+
+Start with [wheel zero and guarded Test](START_HERE_2026.md), then
+[custom field and two Pis](FIELD_AND_PHOTONVISION_2026.md) and
+[four camera surveys](CAMERA_SURVEY_2026.md). See [review and evidence](REVIEW_2026.md).
+Use `codex/2026-worlds-four-camera`. All subsequent work uses this chassis.
+The earlier robot, its measurements, controller experiments and deployment instructions
+below are historical. The real build offers No Auto and calibration tools only.
+
+A disabled wheel capture verifies CAN configuration and 20 fresh samples.
+A successful review permits one Test arm while disabled. Require a fresh two-bumper
+hold after enabling Test. Neutral drive throughout, steering zero for up to two
+seconds. Release, timeout, fault or leaving Test ends the check. The regular
+scheduler and route bindings are inactive in enabled Test.
+
+---
+
+
 ## Optional BLine travel plus precision - October 12
 
 Four new chooser entries: `BLine 1 - Forward Entry + Precision`,

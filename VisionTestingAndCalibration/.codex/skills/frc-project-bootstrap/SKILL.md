@@ -20,7 +20,7 @@ layout. This is the "frame" the other skills (vision, drivetrain, trajectory, ai
 
 ## Constants
 
-One `Constants.java` with nested classes: `OperatorConstants`, `SwerveConstants` (2025 hardware),
+One `Constants.java` with nested classes: `OperatorConstants`, `SwerveConstants` (2026 Worlds hardware),
 `VisionConstants` (layout, camera names/transforms, gates, covariance baselines + per-camera factors,
 sim-camera model), `AutoConstants` (precision gains/profile/tolerances/timeout), `AimConstants`
 (configurable goal, heading gains, shoot-on-move model). Comment provenance of each adopted idea.

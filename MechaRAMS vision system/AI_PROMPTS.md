@@ -1667,3 +1667,18 @@ Validate the deployed confirmation and separate residual pre-hold/post-command m
 hold cancellation. Outcome: zero releases in both H4/H5 runs; H3 had one legitimate pose escape.
 Retain the code, document results, and require precise physical X/Y before another control or
 localization adjustment. No extra logging or cameras. No build/test/deploy performed.
+
+## 2026-12-20 | Mentor request (summary)
+
+Pull the project, revisit the reference teams, optimize vision, provide swerve
+zero calibration and student instructions. Switch all future work and READMEs
+to the 2026 Worlds competition chassis. Use four newly placed PhotonVision
+cameras on two Pis. Provide detailed click-by-click surveying, validation and
+calibration steps and publish the code on a branch.
+
+Follow-up decisions — use active Worlds module centers and radius in CTRE and
+PathPlanner pending measurement. Quest removed, hardware otherwise expected
+unchanged except the new Pis and cameras. Use WPILib SmartDashboard, include
+line and horizontal/vertical plane laser options and a separately armed one-use
+Test check on both port-0 Xbox bumpers. Provide a field creator for an unknown
+practice layout, check newer reference-team code and reevaluate the overall prototype.

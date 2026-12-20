@@ -1,5 +1,17 @@
 # Camera mounting calibration: X, Y, Z, roll, pitch and yaw
 
+## Active 2026 Worlds calibration build
+
+Start with [wheel zero and guarded Test](START_HERE_2026.md), then
+[custom field and two Pis](FIELD_AND_PHOTONVISION_2026.md) and
+[four camera surveys](CAMERA_SURVEY_2026.md). See [review and evidence](REVIEW_2026.md).
+Use `codex/2026-worlds-four-camera`. All subsequent work uses this chassis.
+The earlier robot, its measurements, controller experiments and deployment instructions
+below are historical. The real build offers No Auto and calibration tools only.
+
+---
+
+
 October 3, 2026. For the build/programming team. This procedure works on the
 prototype and on a different chassis. It estimates the pose of each camera
 relative to the robot; it is not another trajectory PID tuning exercise.

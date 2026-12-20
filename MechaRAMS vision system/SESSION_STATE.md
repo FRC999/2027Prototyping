@@ -1,5 +1,29 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-20 | 2026 Worlds calibration branch ready for supervised checks
+
+Use [student start](START_HERE_2026.md), [field and Pi configuration](FIELD_AND_PHOTONVISION_2026.md),
+[camera survey](CAMERA_SURVEY_2026.md), [worksheet](CALIBRATION_SHEET_2026.md)
+and [review](REVIEW_2026.md). The 2026 Worlds chassis is the only ongoing calibration target.
+The mentor selected live drivetrain geometry for CTRE and PathPlanner pending physical checks.
+Keep all REAL_MOUNTS empty until independent measurements pass. Replace the demonstration
+practice-field.json on the robot and both Pis with a common surveyed file.
+
+103 tests passed on the included and generated custom layouts. Java compile,
+JaCoCo gate, JAR, WPILib JSON round trip and four-camera CTRE/PV desktop screen passed.
+An initial CAN config timeout led to bounded retries and mandatory capture before Test.
+Final simulation showed 100 fresh frames in each slot and the one-use steering sequence.
+Desktop overruns and intermittent simulated CAN warnings remain. No hardware deployment,
+physical validation or Pi timing checks. Local file browser preview was blocked.
+The real calibration profile suppresses legacy driving and auto commands.
+Continue on codex/2026-worlds-four-camera.
+
+## 2026-12-20 | 2026 Worlds conversion started
+
+Pulled main 67d4dfb (already current). Working on codex/2026-worlds-four-camera
+with Worlds a19f756 as the drivetrain source. Retire the 2025 hardware and mounts.
+No new physical measurements supplied. Keep unsurveyed cameras out of localization.
+
 ## 2026-10-12 original-laptop BLine continuation completed
 
 Mentor: pull the repository and perform BLINE_LAPTOP_HANDOFF.md instructions.

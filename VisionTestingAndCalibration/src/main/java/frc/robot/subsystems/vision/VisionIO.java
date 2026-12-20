@@ -1,6 +1,8 @@
 package frc.robot.subsystems.vision;
 
 import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Transform3d;
+import java.util.Optional;
 import edu.wpi.first.math.geometry.Rotation2d;
 
 import org.littletonrobotics.junction.AutoLog;
@@ -34,7 +36,12 @@ public interface VisionIO {
     public TargetObservation latestTargetObservation =
         new TargetObservation(Rotation2d.kZero, Rotation2d.kZero, false, 0.0);
 
-    /** Every full-robot pose solve produced since the last loop (multi-tag and single-tag). */
+    /** Independent field-to-camera MultiTag solve. NaN timestamp means none this loop. */
+    public Pose3d rawFieldCamera = new Pose3d();
+    public double rawTimestamp = Double.NaN;
+    public int invalidMultiTagCount = 0;
+
+    /** At most the newest solvable robot observation. Empty for unsurveyed cameras. */
     public PoseObservation[] poseObservations = new PoseObservation[0];
 
     /** Number of PhotonVision results drained from NetworkTables during this robot loop. */
@@ -82,6 +89,10 @@ public interface VisionIO {
       int tagCount,
       double averageTagDistance,
       int primaryTagId) {}
+
+  default Optional<Transform3d> mount() {
+    return Optional.empty();
+  }
 
   public default void updateInputs(VisionIOInputs inputs) {}
 }

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MechaRAMS • Field creator</title>
+<style>
+*{box-sizing:border-box}body{background:#f1f5f8;color:#132e42;font:16px/1.45 system-ui;margin:0}
+main{max-width:1100px;margin:auto;padding:24px}header{background:#122f45;color:white;padding:22px 0}
+header main{padding-block:0}small{letter-spacing:.13em;font-weight:700;color:#80e4ca}
+h1,h2,p{margin:.3em 0 .6em}h1{font-size:2.1rem}h2{font-size:1.15rem}
+section{border:1px solid #d6e1e7;background:white;margin:14px 0;border-radius:12px;padding:18px}
+input,button{font:inherit;border-radius:6px;padding:8px;border:1px solid #91a6b2}
+input{width:110px}input:invalid{border-color:#b32a23}button{cursor:pointer;background:white;color:#124969;font-weight:600}
+button:hover{background:#e8f2f9}#save{background:#046859;color:white;padding-inline:20px}
+#save:disabled{background:#617888;cursor:default}table{border-collapse:collapse;width:100%}
+th,td{padding:5px;text-align:left}th{font-size:.88rem}td input{width:100%;min-width:78px}
+.flex{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.scroll{overflow:auto;margin:12px 0}
+#msg{font-weight:600;color:#9e361b}#msg.ok{color:#046859}canvas{width:100%;height:auto;background:#f7fafc;border-radius:8px}
+</style></head><body>
+<header><main><small>TEAM 999 &nbsp; / &nbsp; VISION LAB</small><h1>AprilTag field creator</h1>
+One local file for the roboRIO and both PhotonVision devices. All distances in meters.</main></header>
+<main>
+<section><h2>1 &nbsp; Choose a fixed floor origin</h2>
+<p>Look along +X. +Y runs to your left and +Z points up. Measure to each tag’s center. Keep this origin for every camera survey.</p>
+<div class="flex"><label>Length X <input id="length" type="number" step="any" min="0" required></label>
+<label>Width Y <input id="width" type="number" step="any" min="0" required></label>
+<button id="example">Load example board</button></div></section>
+<section><h2>2 &nbsp; Enter the tag centers and orientations</h2>
+<p>Use the printed face’s outward normal. Yaw 0° faces +X, +90° faces +Y, 180° faces −X. A vertical upright tag has zero roll and pitch. Negative pitch tips the normal up. Enter all angles in degrees.</p>
+<div class="scroll"><table><thead><tr><th>ID</th><th>X m</th><th>Y m</th><th>Z m</th><th>Roll °</th><th>Pitch °</th><th>Yaw °</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<button id="add">+ Add tag</button></section>
+<section><h2>3 &nbsp; Check the plan view</h2>
+<p>Arrows point out of each printed face. Check that IDs and directions agree with the room. This map does not move any autonomous targets.</p>
+<canvas id="plan" width="1200" height="480" aria-label="Top view with X right and Y up"></canvas>
+<div class="flex"><button id="save" disabled>Download practice-field.json</button><span role="status" id="msg"></span></div>
+<p>Save before closing. This page stores nothing. Use identical copies on all three devices.</p></section>
+</main>
+<script>
+"use strict";
+function buildField(length,width,rows){
+  if(![length,width].every(n=>Number.isFinite(n)&&n>0)) throw Error("Enter positive field dimensions.");
+  if(rows.length<2) throw Error("Add at least two distinct tags for MultiTag.");
+  const seen=new Set(), locations=new Set();
+  const tags=rows.map((row,i)=>{
+    const [ID,x,y,z,r,p,a]=row;
+    const err=text=>{throw Error("Row "+(i+1)+" • "+text)};
+    if(row.length!==7||!row.every(Number.isFinite))err("Complete every box.");
+    if(!Number.isInteger(ID)||ID<0||ID>586||seen.has(ID))err("Use a unique 36h11 ID from 0 to 586.");
+    if(x<0||x>length||y<0||y>width||z<0)err("Center outside the field or below the floor.");
+    if(locations.has([x,y,z].join()))err("Duplicate tag center.");
+    if(Math.abs(r)>180||Math.abs(p)>90||Math.abs(a)>180)err("Check signed degrees.");
+    seen.add(ID);locations.add([x,y,z].join());
+    const [R,P,A]=[r,p,a].map(deg=>deg*Math.PI/360);
+    const [cr,cp,ca]=[R,P,A].map(Math.cos), [sr,sp,sa]=[R,P,A].map(Math.sin);
+    const quaternion={W:cr*cp*ca+sr*sp*sa,X:sr*cp*ca-cr*sp*sa,
+      Y:cr*sp*ca+sr*cp*sa,Z:cr*cp*sa-sr*sp*ca};
+    return {ID,pose:{translation:{x,y,z},rotation:{quaternion}}};
+  });
+  return {field:{length,width},tags};
+}
+const el=id=>document.getElementById(id);
+const body=el("rows"),save=el("save"),msg=el("msg"),ctx=el("plan").getContext("2d");
+function add(values=["","","","",0,0,""]){
+  const tr=body.insertRow();
+  for(const [i,val] of values.entries()){
+    const input=document.createElement("input");
+    input.type="number";input.step="any";input.required=true;input.value=val;
+    input.setAttribute("aria-label",["ID","X","Y","Z","Roll","Pitch","Yaw"][i]);
+    tr.insertCell().appendChild(input);
+  }
+  const del=document.createElement("button");del.textContent="Remove";
+  del.onclick=()=>{tr.remove();update()};tr.insertCell().appendChild(del);update();
+}
+function draw(l,w,rows){
+  const k=Math.min(1020/l,350/w),x=n=>84+n*k,y=n=>411-n*k;
+  ctx.strokeStyle="#297199";ctx.lineWidth=2;ctx.strokeRect(x(0),y(w),l*k,w*k);
+  ctx.font="20px system-ui";ctx.fillStyle="#123148";ctx.fillText("0,0",28,437);
+  ctx.fillText("+X",x(l)+20,y(0)+12);ctx.fillText("+Y",x(0)-40,y(w)-15);
+  for(const [id,u,v,z,r,p,a] of rows){
+    ctx.save();ctx.translate(x(u),y(v));ctx.fillStyle="#073f57";ctx.fillText("#"+id,10,-15);
+    ctx.rotate(-a*Math.PI/180);ctx.fillStyle="#067e69";ctx.fillRect(-4,-12,8,24);
+    if(Math.abs(p)<90){ctx.fillRect(0,-2,32,4);ctx.beginPath();ctx.moveTo(42,0);ctx.lineTo(27,8);ctx.lineTo(27,-8);ctx.fill()}
+    ctx.restore();
+  }
+}
+function update(){
+  ctx.clearRect(0,0,1200,480);save.disabled=true;msg.className="";
+  const l=el("length").valueAsNumber,w=el("width").valueAsNumber;
+  const rows=Array.from(body.rows,tr=>Array.from(tr.querySelectorAll("input"),n=>n.valueAsNumber));
+  try{
+    const data=buildField(l,w,rows);draw(l,w,rows);save.disabled=false;msg.className="ok";
+    msg.textContent=data.tags.length+" tags • Check the physical measurements before use.";return data;
+  }catch(e){msg.textContent=e.message}
+}
+el("add").onclick=()=>add();
+el("example").onclick=()=>{
+  if(!confirm("Replace the current entries with the historical two-tag example?"))return;
+  el("length").value=8;el("width").value=4;body.replaceChildren();
+  add([1,6,2.25,1.5,0,0,180]);add([2,6,1.75,1.5,0,0,180]);
+};
+save.onclick=()=>{
+  const data=update();if(!data)return;
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  const link=document.createElement("a");link.download="practice-field.json";link.href=url;link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+document.addEventListener("input",update);add();add();
+</script></body></html>

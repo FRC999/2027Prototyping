@@ -7,7 +7,6 @@ import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.Constants.SwerveConstants;
 import frc.robot.Constants.VisionConstants;
 import java.util.Arrays;
 import java.util.function.BooleanSupplier;
@@ -55,10 +54,9 @@ public final class RelativeLocalizationCheck extends SubsystemBase {
     this.lastResetTime = lastResetTime;
     this.stationary = stationary;
     included = new boolean[vision.getCameraCount()];
-    // Measured prototype edge-to-wheel-center = 0.075m on both sides (mentor).
-    // Editable diagnostic geometry; never changes drivetrain/module geometry.
-    SmartDashboard.putNumber(UI + "RearFrameWidthMeters", SwerveConstants.TRACK_WIDTH_METERS + 0.150);
-    SmartDashboard.putNumber(UI + "CenterToRearFrameMeters", SwerveConstants.WHEEL_BASE_METERS / 2 + 0.075);
+    // Measure the actual frame. Zero is deliberately invalid until both entries are supplied.
+    SmartDashboard.putNumber(UI + "RearFrameWidthMeters", 0);
+    SmartDashboard.putNumber(UI + "CenterToRearFrameMeters", 0);
     for (int i = 0; i < included.length; i++) {
       SmartDashboard.putBoolean(UI + "IncludeCamera" + i, true);
     }
@@ -110,7 +108,7 @@ public final class RelativeLocalizationCheck extends SubsystemBase {
       boolean any = false;
       for (int i = 0; i < requested.length; i++) {
         requested[i] = SmartDashboard.getBoolean(UI + "IncludeCamera" + i, true);
-        if (requested[i] && (i >= VisionConstants.ROBOT_TO_CAMERA_TRANSFORMS.length
+        if (requested[i] && (vision.mount(i).isEmpty()
             || i >= VisionConstants.CAMERA_NAMES.length)) {
           publishState("REQUEST_REJECTED: camera has no configured transform");
           return;
@@ -190,7 +188,7 @@ public final class RelativeLocalizationCheck extends SubsystemBase {
         if (Double.isFinite(obs.timestamp()) && obs.timestamp() >= started + 0.5
             && obs.timestamp() <= now && now - obs.timestamp() <= 0.25
             && obs.timestamp() > lastFrameTime[i] && StationaryPose3dAccumulator.isFinite(obs.pose())) {
-          Pose3d rawCamera = obs.pose().transformBy(VisionConstants.ROBOT_TO_CAMERA_TRANSFORMS[i]);
+          Pose3d rawCamera = obs.pose().transformBy(vision.mount(i).orElseThrow());
           if (StationaryPose3dAccumulator.isFinite(rawCamera)) {
             cameraSamples[i].add(obs.pose());
             rawCameraSamples[i].add(rawCamera);
@@ -243,7 +241,7 @@ public final class RelativeLocalizationCheck extends SubsystemBase {
       Logger.recordOutput(key + "FieldToCameraMean3d", rawCameraSamples[i].mean());
       Logger.recordOutput(key + "FieldToCameraSamples", rawCameraSamples[i].samples());
       Logger.recordOutput(key + "RobotPoseSamples", cameraSamples[i].samples());
-      Logger.recordOutput(key + "ConfiguredRobotToCamera", VisionConstants.ROBOT_TO_CAMERA_TRANSFORMS[i]);
+      Logger.recordOutput(key + "ConfiguredRobotToCamera", vision.mount(i).orElseThrow());
       Logger.recordOutput(key + "Name", VisionConstants.CAMERA_NAMES[i]);
       Logger.recordOutput(key + "FirstFrameTimeSeconds", firstFrameTime[i]);
       Logger.recordOutput(key + "LastFrameTimeSeconds", lastFrameTime[i]);
@@ -312,6 +310,10 @@ public final class RelativeLocalizationCheck extends SubsystemBase {
   private void publishNumber(String suffix, double value) {
     Logger.recordOutput(LOG + suffix, value);
     SmartDashboard.putNumber(UI + suffix, value);
+  }
+
+  public void abortForTest() {
+    if (active) cancel("CAPTURE_ABORTED: entered Test");
   }
 
   private void cancel(String reason) {

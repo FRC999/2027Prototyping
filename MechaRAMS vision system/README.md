@@ -1,5 +1,17 @@
 # MechaRAMS Vision System — Localization & Trajectory Analysis
 
+## Active 2026 Worlds calibration build
+
+Start with [wheel zero and guarded Test](START_HERE_2026.md), then
+[custom field and two Pis](FIELD_AND_PHOTONVISION_2026.md) and
+[four camera surveys](CAMERA_SURVEY_2026.md). See [review and evidence](REVIEW_2026.md).
+Use `codex/2026-worlds-four-camera`. All subsequent work uses this chassis.
+The earlier robot, its measurements, controller experiments and deployment instructions
+below are historical. The real build offers No Auto and calibration tools only.
+
+---
+
+
 Research and design notes for the 2027 vision/localization effort, produced from a
 review of top FRC teams' public code (6328, 3467, 1768, 2910, 1678, 5687).
 
@@ -26,7 +38,7 @@ the [A0 aiming baseline](AIMING_BASELINE_2026-10-05.md). Repository copies of th
 [AdvantageScope layouts](advantage-scope-layouts/README.md) no longer depend on
 the original PC's temp directory. Raw WPILOGs must be copied separately for replay.
 
-**Next prototype work:** [Generic commissioning tests](GENERIC_COMMISSIONING_NEXT_TESTS_2026-10-03.md)
+**Earlier work plan:** [Generic commissioning tests](GENERIC_COMMISSIONING_NEXT_TESTS_2026-10-03.md)
 — demonstrate transferable procedures instead of continuing route-specific tuning.
 [Start here: relative localization test card](RELATIVE_LOCALIZATION_TEST_CARD.md)
 — new start/point buttons, manual rear-frame offsets, and a separate AdvantageScope layout.
@@ -34,7 +46,7 @@ Absolute mount calibration is deferred until the next chassis' surveyed setup.
 [Camera mounting manual](CAMERA_MOUNT_CALIBRATION_MANUAL.md) includes X/Y/Z,
 roll/pitch/yaw verification, added-camera checks, a blank worksheet and offline calculator.
 
-**Current classroom restart:** [October 3 test card](CLASSROOM_TEST_CARD_2026-10-03.md)
+**Historical classroom restart:** [October 3 test card](CLASSROOM_TEST_CARD_2026-10-03.md)
 — two measured H5 returns, one H4 comparison, exact capture/finalization steps.
 That baseline is now complete: [H5 results](H5_CLASSROOM_BASELINE_2026-10-03.md)
 and [H4 result](H4_DEB8_CLASSROOM_BASELINE_2026-10-03.md). No automatic repeat needed.

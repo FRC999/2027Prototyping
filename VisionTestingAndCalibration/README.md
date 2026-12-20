@@ -1,11 +1,21 @@
 # VisionTestingAndCalibration prototype
 
-Java WPILib/CTRE/PhotonVision prototype exercised on the Team999 2025 chassis.
-The sibling research area in this same repository is the durable source of
-calibration methodology, experiment results and algorithm rationale.
+Java WPILib 2026, Phoenix 6 and four PhotonVision cameras on two Orange Pis.
+The only current hardware target is the **2026 Team 999 Worlds chassis**.
+Use `codex/2026-worlds-four-camera` for further work.
 
-**Continuing on another computer:** start with
-[Research handoff](../MechaRAMS%20vision%20system/RESEARCH_HANDOFF.md).
+**Calibration day** — [Wheels and Test](../MechaRAMS%20vision%20system/START_HERE_2026.md)
+→ [Field creator and both Pis](../MechaRAMS%20vision%20system/FIELD_AND_PHOTONVISION_2026.md)
+→ [Four camera mounts](../MechaRAMS%20vision%20system/CAMERA_SURVEY_2026.md).
+[Review and verification](../MechaRAMS%20vision%20system/REVIEW_2026.md).
+
+The deploy field is `src/main/deploy/apriltags/practice-field.json`.
+Replace its example with a surveyed layout. Real mounts in `Constants.VisionConstants.REAL_MOUNTS`
+start empty. Real `RobotContainer.CALIBRATION_ONLY` blocks ordinary driving,
+aim, SysId and legacy autos. Only the guarded steering check can move modules.
+Competition mechanisms, Quest and Limelights are absent.
+
+## Prior experiments and desktop comparisons
 
 For the new optional follower, read the
 [BLine laptop handoff](../MechaRAMS%20vision%20system/BLINE_LAPTOP_HANDOFF.md) and

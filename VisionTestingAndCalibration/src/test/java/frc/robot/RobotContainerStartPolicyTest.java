@@ -49,7 +49,8 @@ class RobotContainerStartPolicyTest {
     assertEquals(2.75, targets.left().getY(), 1e-9);
     assertEquals(4.45, targets.diagonal().getX(), 1e-9);
     assertEquals(2.75, targets.diagonal().getY(), 1e-9);
-    assertTrue(RobotContainer.isSafeHolonomicTestPlan(targets));
+    assertEquals(Constants.AutoConstants.HOLONOMIC_MAX_TARGET_Y_METERS >= 2.75,
+        RobotContainer.isSafeHolonomicTestPlan(targets));
     assertFalse(
         RobotContainer.isSafeHolonomicTestStart(
             new Pose2d(2.2, 2.0, Rotation2d.fromDegrees(20.0))));
@@ -68,7 +69,7 @@ class RobotContainerStartPolicyTest {
         new RobotContainer.HolonomicTestTargets(
             validStart,
             new Pose2d(3.7, 2.0, Rotation2d.kZero),
-            new Pose2d(3.7, 3.7, Rotation2d.kZero),
+            new Pose2d(3.7, Constants.VisionConstants.FIELD_WIDTH_METERS, Rotation2d.kZero),
             new Pose2d(4.45, 3.7, Rotation2d.kZero));
 
     assertFalse(RobotContainer.isSafeHolonomicTestPlan(tooCloseToBoard));

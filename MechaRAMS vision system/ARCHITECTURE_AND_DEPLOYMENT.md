@@ -1,5 +1,32 @@
 # Architecture and Deployment
 
+## Active 2026 Worlds calibration build
+
+Start with [wheel zero and guarded Test](START_HERE_2026.md), then
+[custom field and two Pis](FIELD_AND_PHOTONVISION_2026.md) and
+[four camera surveys](CAMERA_SURVEY_2026.md). See [review and evidence](REVIEW_2026.md).
+Use `codex/2026-worlds-four-camera`. All subsequent work uses this chassis.
+The earlier robot, its measurements, controller experiments and deployment instructions
+below are historical. The real build offers No Auto and calibration tools only.
+
+A disabled wheel capture verifies CAN configuration and 20 fresh samples.
+A successful review permits one Test arm while disabled. Require a fresh two-bumper
+hold after enabling Test. Neutral drive throughout, steering zero for up to two
+seconds. Release, timeout, fault or leaving Test ends the check. The regular
+scheduler and route bindings are inactive in enabled Test.
+
+Four camera slots read the same deployed `practice-field.json`. Empty mounts
+supply only raw MultiTag survey data. A configured, connected camera must supply
+a distinct newer observation aged 0–250 ms before normal pose gates, reset and
+auto suppression, covariance and CTRE time conversion. MultiTag uses distinct
+known layout IDs and the solved lens-to-tag distances. The old per-camera weights
+are reset to unity. Enabled heading remains gyro-owned. Select jitter participants
+with `Jitter Include 0` through `3`. Completion waits for the selected set or
+times out at 15 seconds. The old pair comparison applies only to slots 0 and 1.
+
+---
+
+
 ## Optional BLine branch - October 12
 
 Stable BLine-Lib v0.9.2 is a pinned vendordep; JSON Simple is an explicit runtime
@@ -145,7 +172,7 @@ Companion docs: `CODEX_CODE_REVIEW_AND_GAP_ANALYSIS.md` (why the code is shaped 
 
 ## 1.1 What the system is
 
-A testbed for **high-precision localization, precision driving, and chassis aiming** on Team 999's 2025
+A testbed for **high-precision localization, precision driving, and chassis aiming** on Team 999's 2026 Worlds
 swerve chassis, built so the entire pipeline can be validated **in simulation before hardware**. It
 deliberately adopts the measurement discipline of top published teams (6328, 3467, 1768, 6995) without
 their custom compute hardware.
@@ -205,9 +232,7 @@ NetworkTables path. Everything downstream (fusion, control, logging) runs identi
 
 ## 1.4 Hardware baseline
 
-- **Coprocessor:** Orange Pi running PhotonVision (NOT a Mac mini). Start with **1 Pi**.
-- **Cameras:** **2** Arducam OV9782 (1280×800 global-shutter color USB2) to start. Code scales to **4
-  cameras / 2 Pis** (2 per Pi — the established-safe Orange Pi budget) by uncommenting two lines.
+- Two Orange Pis host four PhotonVision cameras. Measure each processing mode and mount.
 - **roboRIO + CANivore:** runs the Java program, the 250 Hz odometry thread, fusion, and control.
 - **Important:** the 250 Hz figure is the roboRIO/CANivore odometry sampling rate (gyro + encoders over
   CAN FD). It is **not** a camera or Orange Pi rate — cameras run ~30–50 fps and are fused by timestamp
@@ -221,7 +246,7 @@ NetworkTables path. Everything downstream (fusion, control, logging) runs identi
 
 | File | Role |
 | --- | --- |
-| `Constants.java` | All tunables: swerve hardware (2025 CAN IDs/offsets), `VisionConstants` (layout, camera names/transforms, gates, covariance, sim-camera model), `AutoConstants` (precision gains/profile/timeout), `AimConstants` (goal, gains, shoot-on-move model) |
+| `Constants.java` | All tunables: swerve hardware (2026 Worlds CAN IDs/offsets), `VisionConstants` (layout, camera names/transforms, gates, covariance, sim-camera model), `AutoConstants` (precision gains/profile/timeout), `AimConstants` (goal, gains, shoot-on-move model) |
 | `Robot.java` | `LoggedRobot` lifecycle; starts AdvantageKit (WPILOG + NT4); schedules autonomous |
 | `RobotContainer.java` | Builds subsystems, selects real/sim vision IO, wires the `VisionConsumer` (with the timestamp fix), controller bindings, dashboard, auto chooser |
 | `subsystems/DriveSubsystem.java` | CTRE Phoenix 6 `SwerveDrivetrain`; 250 Hz odometry; PathPlanner `AutoBuilder`; SysId; 5 ms sim thread; logs the fused pose |
@@ -310,15 +335,8 @@ the first pass.)
   under CTRE's default `OpenLoopVoltage` mode.
 - **PathPlanner:** `AutoBuilder.configure(...)` wires pose/reset/speeds/output once, with CTRE force
   feedforwards passed through.
-- **Measured distance scale (2026-08-10):** effective wheel radius is 2.100 in / 0.05334 m in both
-  CTRE and PathPlanner. This replaces the nominal 2.000 in value after 1 m and 2 m tests both measured
-  +5% physical travel. Revalidate after wheel/tread changes.
-- **Measured front-camera extrinsics (2026-08-12):** left translation `(0.152, +0.266, 0.420)` m
-  with rotation `(roll 0, pitch -18.88, yaw -14.80)` degrees; right translation
-  `(0.152, -0.266, 0.435)` m with rotation `(roll 0, pitch -17.10, yaw +15.74)` degrees. Translation
-  comes from physical measurements; pitch came from the squared-board solve. Right yaw was corrected
-  by the measured 2.054 degree signed difference over 78 paired stationary camera samples analyzed
-  on 2026-08-24; the new jitter capture validates that one-variable correction.
+- **Worlds baseline** — 0.525018 m pivot spacing and 0.049724814952 m effective wheel radius.
+  Both require verification. No old camera calibration is active.
 - **Simulation:** a 5 ms `Notifier` runs `updateSimState(...)`.
 - **Logging:** `periodic()` logs `Drive/Pose`, `Drive/Speeds`, and module states/targets (this was the
   missing fused-pose logging).
@@ -407,7 +425,9 @@ Measurement validity has separate explicit controls: `CAMERA_STD_DEV_FACTORS` sc
 `CAMERA_ANGULAR_STD_DEV_FACTORS` adds camera-specific theta weighting, and
 `CAMERA_ROTATION_TRUST_ENABLED` can make one camera's theta infinite-uncertainty without discarding its
 XY. These are configuration outputs in every log. They are not adapted automatically from moving data;
-changes require a stationary capture and one-variable validation. The front-right yaw is +15.74
+changes require a stationary capture and one-variable validation.
+
+**Retired hardware example only.** The old front-right yaw was +15.74
 degrees after the measured 2026-08-24 two-camera correction; its measured XYZ and pitch are unchanged.
 
 The 2026-08-31 two-distance validation established the first non-neutral front-camera policy.
@@ -566,7 +586,7 @@ untrusted. The command runs while disabled but is blocked during enabled autonom
 | 6328 `AutoCommands` | Coarse→precise spatial handoff | `handoffFrom`, handoff auto |
 | 6995 `TurretS` / 1768 `ShootingUtil` / 6328 `LaunchCalculator` | Chassis aim to a field goal; shoot-on-move lookahead | `AimingCalculator`, aim commands |
 | 2910/254/1678 lineage | Coarse trajectory + dedicated final controller | precision + handoff |
-| Team 999 2025 robot code | Real CAN IDs, bus name, Pigeon ID, module offsets | `Constants.SwerveConstants` |
+| Team 999 2026 Worlds robot code | Real CAN IDs, bus name, Pigeon ID, module offsets | `Constants.SwerveConstants` |
 | 360/1868/6238/4050 AI templates | Repo AI contracts, skills, prompt templates, session-state discipline | `AGENTS.md`, `.codex/skills`, `.claude/commands`, `AI_REGENERATION_PROMPTS.md` |
 
 What we did **not** adopt (custom estimator, skid/tilt logic, turret, Choreo-as-active, Mac-mini offboard)
@@ -597,18 +617,9 @@ active writer is forbidden because its open file would continue consuming space 
 
 ## 4.2 Orange Pi(s) (PhotonVision)
 
-Start with **1 Pi, 2 cameras**:
-
-1. Image/install PhotonVision; connect both Arducams.
-2. Name cameras exactly `front-left`, `front-right` (must match `VisionConstants`).
-3. Calibrate each camera at the test resolution (`CALIBRATION_AND_TEST_PROCESS.md` Stage 2).
-4. Set each camera's robot→camera transform from measured mounts (Stage 3).
-5. Load the custom layout `src/main/deploy/apriltags/mecharams-two-tag-layout.json`.
-6. Put the Pi on the robot network so the roboRIO receives NetworkTables.
-
-Scale to **4 cameras / 2 Pis** later: add `back-left`/`back-right` on a second Pi, uncomment the two IO
-lines in `RobotContainer`, and measure/confirm the `ROBOT_TO_BACK_*` transforms. Each Pi independently
-publishes — one Pi failing does not blind the robot.
+Use [the field and Pi setup](FIELD_AND_PHOTONVISION_2026.md) for both Pis and
+the [mount survey](CAMERA_SURVEY_2026.md) for all four slots. Start with all
+four cameras in survey-only mode. The deployed JSON is authoritative.
 
 ## 4.3 Driver/programming laptop
 
@@ -619,11 +630,10 @@ paths), and the PhotonVision web UI.
 
 | Item | Robot code | Physical / PhotonVision |
 | --- | --- | --- |
-| Camera names | `front-left`, `front-right` (+ `back-*` at 4 cams) | Must match exactly, globally unique |
-| Tag IDs / size | 1 and 2, 6.5 in (0.1651 m) | Printed tags |
-| Tag poses | `VisionConstants.CUSTOM_FIELD_LAYOUT` + deploy JSON | Board placement |
-| Camera transforms | `VisionConstants.ROBOT_TO_*` | Measured after mounting |
-| CAN bus / Pigeon | `canivore1` / ID 40 | 2025 chassis wiring |
+| Camera names | `front-left`, `front-right`, `back-left`, `back-right` | Must match globally |
+| Tag IDs and poses | `apriltags/practice-field.json` | Same on both Pis, measured 36h11 tags at 6.5 in |
+| Camera transforms | `VisionConstants.REAL_MOUNTS` | Individually verified after installation |
+| CAN bus and Pigeon | `can`, ID 40 | 2026 Worlds wiring |
 
 ---
 

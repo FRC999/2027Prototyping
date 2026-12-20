@@ -1,5 +1,26 @@
 # VisionTest configuration reference — not generic navigation
 
+## Active 2026 Worlds calibration build
+
+Start with [wheel zero and guarded Test](START_HERE_2026.md), then
+[custom field and two Pis](FIELD_AND_PHOTONVISION_2026.md) and
+[four camera surveys](CAMERA_SURVEY_2026.md). See [review and evidence](REVIEW_2026.md).
+Use `codex/2026-worlds-four-camera`. All subsequent work uses this chassis.
+The earlier robot, its measurements, controller experiments and deployment instructions
+below are historical. The real build offers No Auto and calibration tools only.
+
+Four camera slots read the same deployed `practice-field.json`. Empty mounts
+supply only raw MultiTag survey data. A configured, connected camera must supply
+a distinct newer observation aged 0–250 ms before normal pose gates, reset and
+auto suppression, covariance and CTRE time conversion. MultiTag uses distinct
+known layout IDs and the solved lens-to-tag distances. The old per-camera weights
+are reset to unity. Enabled heading remains gyro-owned. Select jitter participants
+with `Jitter Include 0` through `3`. Completion waits for the selected set or
+times out at 15 seconds. The old pair comparison applies only to slots 0 and 1.
+
+---
+
+
 October 12 optional BLine1-H4 counterparts now share H1-H4 start translation,
 destinations and final 4 cm/1.5 degree placement. Their main route is a polyline
 through shared anchors, with 0.10 m projected intermediate handoffs and 0.60 m/s

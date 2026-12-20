@@ -1,19 +1,29 @@
-# 2027Prototyping
+# 2027Prototyping | Team 999 MechaRAMS
 
-Team999's vision/localization and trajectory prototype, exercised on a 2025 chassis.
+All new vision work uses the **2026 Worlds robot**, four PhotonVision cameras
+and two Orange Pis. The calibration build has no Quest or Limelight dependency.
+Use branch `codex/2026-worlds-four-camera`. Do not deploy the historical example field
+as a measured layout or enter camera values from a previous robot.
 
-**Continue research on another computer:**
-[Research handoff and current findings](MechaRAMS%20vision%20system/RESEARCH_HANDOFF.md).
+## Start here on calibration day
 
-**Latest BLine continuation:**
-[Laptop handoff and next-assistant message](MechaRAMS%20vision%20system/BLINE_LAPTOP_HANDOFF.md)
-and [validation test plan](MechaRAMS%20vision%20system/BLINE_VALIDATION_TEST_PLAN.md).
-Optional code and documentation travel together with a pull of `main`.
+1. [Prepare the robot, straighten the wheels and check steering](MechaRAMS%20vision%20system/START_HERE_2026.md)
+2. [Survey the field, export the JSON and configure both Pis](MechaRAMS%20vision%20system/FIELD_AND_PHOTONVISION_2026.md)
+   with the offline [field creator](MechaRAMS%20vision%20system/tools/field-creator.html). Open the local file in a browser.
+3. [Measure each camera and verify all six mount coordinates](MechaRAMS%20vision%20system/CAMERA_SURVEY_2026.md)
+4. [Record sheet](MechaRAMS%20vision%20system/CALIBRATION_SHEET_2026.md) · [Team comparison and code review](MechaRAMS%20vision%20system/REVIEW_2026.md)
 
-- [Robot project](VisionTestingAndCalibration/README.md): implementation and links to tested methods.
-- [Research and algorithms](MechaRAMS%20vision%20system/README.md): commissioning procedures, decision maps and experiment reports.
-- [6328 vision and power-management study](6328-2026-Conceptual-Research/README.md): source-based walkthroughs, GitHub diagrams, a student guide, and a MechaRAMS research roadmap.
+The real robot starts in **calibration only**. Unmeasured cameras can collect
+survey data but cannot affect the robot estimate. Normal driving, SysId, aiming
+and legacy autos remain available in desktop simulation. Requalify the field,
+limits, gains and camera transforms before enabling motion beyond the steering check.
 
-Both areas are versioned together. Pull `main` to obtain the knowledge and portable
-viewer layouts. Raw robot logs are stored separately; the handoff explains how
-to bring them along if you want to repeat an analysis.
+## Project and prior evidence
+
+- [Robot project](VisionTestingAndCalibration/README.md)
+- [Research and algorithms](MechaRAMS%20vision%20system/README.md)
+- [6328 vision and power study](6328-2026-Conceptual-Research/README.md)
+- [Earlier BLine experiments](MechaRAMS%20vision%20system/BLINE_LAPTOP_HANDOFF.md)
+
+The earlier chassis is retired. Its logs, measurements and experiments remain as
+historical evidence. Raw robot logs are stored separately from source control.

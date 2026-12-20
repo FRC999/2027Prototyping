@@ -31,7 +31,7 @@ public class Robot extends LoggedRobot {
   public Robot() {
     Logger.recordMetadata("ProjectName", "VisionTestingAndCalibration");
     Logger.recordMetadata("Team", "999 MechaRAMS");
-    Logger.recordMetadata("Architecture", "2025 CTRE swerve + PhotonVision + AdvantageKit");
+    Logger.recordMetadata("Architecture", "2026 Worlds CTRE swerve + PhotonVision + AdvantageKit");
 
     /*
      * Real robot logs go to the roboRIO filesystem. Simulation logs stay inside the project so
@@ -53,7 +53,9 @@ public class Robot extends LoggedRobot {
 
   @Override
   public void robotPeriodic() {
+    if (DriverStation.isTestEnabled()) return;
     CommandScheduler.getInstance().run();
+    if (DriverStation.isDisabled()) robotContainer.steerCheck.disabled();
     robotContainer.logVisionTestStartPreflight();
     Logger.recordOutput("Logging/RotationPending", logWriter.isRotationPending());
     Logger.recordOutput("Logging/PurgePending", logWriter.isPurgePending());
@@ -104,6 +106,7 @@ public class Robot extends LoggedRobot {
 
   @Override
   public void autonomousInit() {
+    robotContainer.steerCheck.cancel();
     autonomousCommand = robotContainer.getAutonomousCommand();
     if (autonomousCommand != null) {
       CommandScheduler.getInstance().schedule(autonomousCommand);
@@ -112,6 +115,7 @@ public class Robot extends LoggedRobot {
 
   @Override
   public void teleopInit() {
+    robotContainer.steerCheck.cancel();
     if (autonomousCommand != null) {
       CommandScheduler.getInstance().cancel(autonomousCommand);
     }
@@ -120,5 +124,14 @@ public class Robot extends LoggedRobot {
   @Override
   public void testInit() {
     CommandScheduler.getInstance().cancelAll();
+    CommandScheduler.getInstance().disable();
+    robotContainer.enterSteerTest();
+  }
+
+  @Override public void testPeriodic() { robotContainer.steerCheck.tick(); }
+
+  @Override public void testExit() {
+    robotContainer.steerCheck.cancel();
+    CommandScheduler.getInstance().enable();
   }
 }

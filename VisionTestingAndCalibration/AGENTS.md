@@ -5,11 +5,12 @@ This repository is a Team 999 MechaRAMS FRC vision, localization, trajectory, an
 ## Current Architecture
 
 - Robot code: Java WPILib 2026 command robot.
-- Drivetrain: 2025 chassis, CTRE Phoenix 6 `SwerveDrivetrain`, SDS MK4 L3 modules, 2025 CAN IDs, 250 Hz
-  odometry (roboRIO/CANivore rate — NOT a camera/Orange Pi rate).
-- Vision: PhotonVision on Orange Pi(s) with Arducam OV9782 global-shutter color USB2 cameras, behind the
-  **AdvantageKit IO-layer** (`subsystems/vision/{VisionIO, VisionIOPhotonVision, VisionIOPhotonVisionSim,
-  Vision}`). Start config = 2 cameras / 1 Pi; scalable to 4 cameras / 2 Pis.
+- Active branch `codex/2026-worlds-four-camera`. All hardware work uses Team 999's 2026 Worlds chassis.
+  CTRE Phoenix 6, bus `can`, Pigeon 40, 250 Hz. Use active Worlds a19f756 geometry.
+- Four PhotonVision slots on two Orange Pis. No Quest or Limelight. Use the same
+  `practice-field.json` on both Pis and the roboRIO. Real mounts stay empty until verified.
+- Read `../MechaRAMS vision system/START_HERE_2026.md` first. Real calibration mode
+  isolates motion to guarded steering. Keep archived routes, settings and measured mounts historical.
 - A **working PhotonVision simulation** (`VisionIOPhotonVisionSim`) means the whole pipeline is desktop-
   testable; validate in sim first.
 - Final fusion and drivetrain control stay on the roboRIO (no Mac-mini-style offboard brain).

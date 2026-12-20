@@ -7,6 +7,7 @@ import static edu.wpi.first.units.Units.MetersPerSecond;
 import static edu.wpi.first.units.Units.Volts;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
@@ -25,14 +26,11 @@ import com.ctre.phoenix6.swerve.SwerveModuleConstantsFactory;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.path.PathConstraints;
 
-import edu.wpi.first.apriltag.AprilTag;
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.geometry.Translation3d;
+import frc.robot.subsystems.vision.CameraCalibration;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.LinearVelocity;
@@ -44,9 +42,8 @@ import edu.wpi.first.units.measure.Voltage;
  *
  * <p>Idea traceability:
  *
- * <p>- Team 999 2025 robot code: The CAN bus name, Pigeon ID, motor IDs, CANCoder IDs, module
- * offsets, and drive inversion flags come from the 2025 chassis because this prototype is intended
- * to run on that robot.
+ * <p>- Team 999 2026Competition, Worlds-Championship a19f756. Use the live
+ * DriveSubsystem module centers and Constants.SwerveConstants hardware values.
  *
  * <p>- CTRE Phoenix 6 examples: The swerve constants are expressed through CTRE's
  * {@link SwerveModuleConstantsFactory} and {@link SwerveDrivetrainConstants}, matching the Phoenix
@@ -71,14 +68,6 @@ public final class Constants {
     private SwerveConstants() {}
 
     /**
-     * CTRE odometry update rate for the drivetrain estimator. The project keeps this higher than
-     * the normal 50 Hz robot loop so time-aligned vision samples have a dense odometry history to
-     * fuse against.
-     *
-     * <p>Idea traceability: mirrors the "odometry first, vision corrects pose history" principle
-     * used by 6328/Northstar and other high-performing localization stacks.
-     */
-    /**
      * roboRIO/CANivore odometry sampling rate -- this is the rate CTRE's background thread reads the
      * Pigeon + drive/steer encoders over the CAN FD bus. It is NOT a camera or Orange Pi rate.
      *
@@ -95,29 +84,26 @@ public final class Constants {
     public static final double PIGEON_YAW_RATE_UPDATE_FREQUENCY_HZ = 100.0;
     public static final double POSE_HISTORY_SECONDS = 0.6;
 
-    /**
-     * 2025 chassis geometry. These values are intentionally conservative placeholders until the
-     * actual center-to-center module spacing is remeasured on the robot.
-     */
-    public static final double TRACK_WIDTH_METERS = 0.4572;
-    public static final double WHEEL_BASE_METERS = 0.4572;
-    public static final double MAX_SPEED_METERS_PER_SECOND = 5.21;
-    public static final double MAX_ANGULAR_RATE_RADIANS_PER_SECOND = 2.0 * Math.PI;
-    public static final double DRIVE_DEADBAND_RATIO = 0.04;
+    // Worlds DriveSubsystem.createDrivetrain places each pivot at +/-10.335 inches.
+    public static final double TRACK_WIDTH_METERS = 0.525018;
+    public static final double WHEEL_BASE_METERS = 0.525018;
+    public static final double MAX_SPEED_METERS_PER_SECOND = 5.85;
+    public static final double MAX_ANGULAR_RATE_RADIANS_PER_SECOND = 4.71238898038469;
+    public static final double DRIVE_DEADBAND_RATIO = 0.05;
     public static final double ROTATION_DEADBAND_RATIO = 0.05;
 
     /**
-     * 2025 CANivore bus. The hoot log path enables CTRE low-level signal capture during bring-up.
+     * 2026 CANivore bus. The hoot log path enables CTRE low-level signal capture during bring-up.
      *
      * <p>Idea traceability: CTRE Phoenix 6 examples use CANBus objects and hoot logging as the
      * vendor-supported path for debugging device traffic and sim replay.
      */
-    public static final CANBus CAN_BUS = new CANBus("canivore1", "./logs/vision-test.hoot");
+    public static final CANBus CAN_BUS = new CANBus("can", "./logs/vision-test.hoot");
     public static final int PIGEON_ID = 40;
     public static final Pigeon2Configuration PIGEON_CONFIGS = null;
 
     /**
-     * Initial closed-loop gains for SDS MK4 L3 steering. These are startup values, not final
+     * Initial closed-loop gains for Worlds steering. These are startup values, not final
      * characterization output.
      *
      * <p>Idea traceability: CTRE generated swerve projects keep gains in the module factory so each
@@ -128,11 +114,11 @@ public final class Constants {
         .withKI(0.0)
         .withKD(0.5)
         .withKS(0.1)
-        .withKV(1.59)
+        .withKV(2.49)
         .withKA(0.0)
         .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseClosedLoopSign);
 
-    // The controlled 2026-08-24 0.20 V/rps experiment increased physical overshoot to 0.03 m,
+    // Historical chassis only. The controlled 2026-08-24 0.20 V/rps experiment increased physical overshoot to 0.03 m,
     // lengthened the command, and increased velocity reversals in 20011a08. Restore the generated
     // 0.10 V/rps value; do not try another low-level gain without translation characterization.
     public static final double DRIVE_KP = 0.10;
@@ -153,25 +139,16 @@ public final class Constants {
     public static final TalonFXConfiguration STEER_INITIAL_CONFIGS = new TalonFXConfiguration()
         .withCurrentLimits(
             new CurrentLimitsConfigs()
-                .withStatorCurrentLimit(Amps.of(60))
+                .withStatorCurrentLimit(Amps.of(40))
                 .withStatorCurrentLimitEnable(true));
     public static final CANcoderConfiguration CANCODER_INITIAL_CONFIGS = new CANcoderConfiguration();
 
-    /** SDS MK4 L3 drive ratio. Confirm against final installed gearing before competition use. */
-    public static final double DRIVE_GEAR_RATIO = 6.12;
-    public static final double STEER_GEAR_RATIO = 12.8;
-    public static final double COUPLE_RATIO = 3.5714285714285716;
-    /**
-     * Effective loaded wheel radius measured from straight-line robot travel on 2026-08-10.
-     *
-     * <p>With the previous 2.000 in value, odometry reported 1.00/2.00 m while the robot physically
-     * traveled 1.05/2.10 m. The repeatable 1.05 actual/reported ratio gives 2.000 * 1.05 = 2.100 in.
-     * Revalidate over several distances after deployment; this is an empirical rolling radius, not a
-     * nominal wheel-diameter claim.
-     */
-    public static final Distance WHEEL_RADIUS = Inches.of(2.1);
+    public static final double DRIVE_GEAR_RATIO = 6.03;
+    public static final double STEER_GEAR_RATIO = 26.09090909090909;
+    public static final double COUPLE_RATIO = 3.0;
+    public static final Distance WHEEL_RADIUS = Inches.of(2 * 0.97883494);
     public static final Current SLIP_CURRENT = Amps.of(80.0);
-    public static final LinearVelocity SPEED_AT_12_VOLTS = MetersPerSecond.of(MAX_SPEED_METERS_PER_SECOND);
+    public static final LinearVelocity SPEED_AT_12_VOLTS = MetersPerSecond.of(5.12064);
     public static final MomentOfInertia STEER_INERTIA = KilogramSquareMeters.of(0.01);
     public static final MomentOfInertia DRIVE_INERTIA = KilogramSquareMeters.of(0.01);
     public static final Voltage STEER_FRICTION_VOLTAGE = Volts.of(0.2);
@@ -208,7 +185,7 @@ public final class Constants {
             .withPigeon2Configs(PIGEON_CONFIGS);
 
     /**
-     * One physical swerve module from the 2025 chassis.
+     * One physical swerve module from the 2026 chassis.
      *
      * <p>The record keeps electrical identity, measured steering offset, motor inversions, and
      * module location together so the CTRE factory cannot accidentally mix constants from different
@@ -226,21 +203,21 @@ public final class Constants {
         double yMeters) {}
 
     public static final ModuleConfig FRONT_LEFT = new ModuleConfig(
-        3, 4, 31, 0.022582890625, false, false, false,
+        11, 12, 21, -0.474365, false, false, false,
         WHEEL_BASE_METERS / 2.0, TRACK_WIDTH_METERS / 2.0);
     public static final ModuleConfig FRONT_RIGHT = new ModuleConfig(
-        1, 2, 30, -0.3797604921875, true, false, false,
+        13, 14, 23, -0.498047, true, false, false,
         WHEEL_BASE_METERS / 2.0, -TRACK_WIDTH_METERS / 2.0);
     public static final ModuleConfig BACK_LEFT = new ModuleConfig(
-        7, 8, 33, 0.421386796875, false, false, false,
+        15, 16, 25, 0.003174, false, false, false,
         -WHEEL_BASE_METERS / 2.0, TRACK_WIDTH_METERS / 2.0);
     public static final ModuleConfig BACK_RIGHT = new ModuleConfig(
-        5, 6, 32, 0.088256890625, true, false, false,
+        17, 18, 27, 0.001953, true, false, false,
         -WHEEL_BASE_METERS / 2.0, -TRACK_WIDTH_METERS / 2.0);
 
     /**
      * Default teleop drive request. It is open-loop voltage for a forgiving first bring-up on the
-     * 2025 chassis; precise trajectory control uses separate robot-speed requests in
+     * 2026 chassis; precise trajectory control uses separate robot-speed requests in
      * {@code DriveSubsystem}.
      */
     public static final SwerveRequest.FieldCentric FIELD_CENTRIC_REQUEST =
@@ -253,82 +230,49 @@ public final class Constants {
   public static final class VisionConstants {
     private VisionConstants() {}
 
-    /**
-     * Custom two-tag layout for the offseason tag board.
-     *
-     * <p>Idea traceability: instead of relying on a season field layout, this prototype uses a
-     * deployable layout file and an identical in-code layout. That follows the calibration-board
-     * style used by many teams when they want a repeatable indoor localization target before the
-     * real field exists.
-     */
-    public static final String APRILTAG_LAYOUT_RESOURCE = "apriltags/mecharams-two-tag-layout.json";
-    public static final double FIELD_LENGTH_METERS = 8.0;
-    public static final double FIELD_WIDTH_METERS = 4.0;
+    // One deployed layout for real, sim and both PhotonVision devices.
+    public static final String APRILTAG_LAYOUT_RESOURCE = "apriltags/practice-field.json";
+    public static final AprilTagFieldLayout CUSTOM_FIELD_LAYOUT = loadLayout();
+    public static final double FIELD_LENGTH_METERS = CUSTOM_FIELD_LAYOUT.getFieldLength();
+    public static final double FIELD_WIDTH_METERS = CUSTOM_FIELD_LAYOUT.getFieldWidth();
+    // Historical route geometry is valid only for the included demo layout.
     public static final double TAG_BOARD_X_METERS = 6.0;
     public static final double TAG_SIZE_METERS = 0.1651;
-    public static final int LEFT_BOARD_TAG_ID = 1;
-    public static final int RIGHT_BOARD_TAG_ID = 2;
 
-    /*
-     * Camera roster. RECOMMENDED START: 2 cameras (front-left, front-right) on 1 Orange Pi -- simplest
-     * thing that proves the pipeline, and the established-safe OPi5 budget. The back-left/back-right
-     * entries exist so scaling to 4 cameras / 2 Orange Pis is a one-line uncomment in RobotContainer.
-     *
-     * PhotonVision camera names must be globally unique across all Pis; the robot connects to each by
-     * name over NetworkTables and does not care which Pi hosts it, so adding/moving a camera is just a
-     * name + transform change here.
-     *
-     * Hardware traceability: Team 999 runs Orange Pis (not a 6328-style Mac mini). The
-     * Chief-Delphi-established safe budget for an Orange Pi 5 is ~2 AprilTag streams at 1280x800; nobody
-     * documents 4 tag cameras on one Pi (research-log.md pt 4). So if/when 4 cameras are wanted (for
-     * competition field coverage + failure isolation), use 2 Pis at 2 cams each:
-     *   Orange Pi A -> front-left, front-right     Orange Pi B -> back-left, back-right
-     */
-    public static final String FRONT_LEFT_CAMERA_NAME = "front-left";
-    public static final String FRONT_RIGHT_CAMERA_NAME = "front-right";
-    public static final String BACK_LEFT_CAMERA_NAME = "back-left";
-    public static final String BACK_RIGHT_CAMERA_NAME = "back-right";
-    public static final String[] CAMERA_NAMES = {
-      FRONT_LEFT_CAMERA_NAME, FRONT_RIGHT_CAMERA_NAME, BACK_LEFT_CAMERA_NAME, BACK_RIGHT_CAMERA_NAME
-    };
+    private static AprilTagFieldLayout loadLayout() {
+      var path = edu.wpi.first.wpilibj.Filesystem.getDeployDirectory().toPath()
+          .resolve(APRILTAG_LAYOUT_RESOURCE);
+      try {
+        var field = new AprilTagFieldLayout(path);
+        if (!(field.getFieldLength() > 0 && field.getFieldWidth() > 0)
+            || field.getTags().isEmpty()) throw new java.io.IOException("Invalid field");
+        return field;
+      } catch (java.io.IOException ex) {
+        // Keep disabled drivetrain diagnostics available, with no usable tag IDs or fusion.
+        edu.wpi.first.wpilibj.DriverStation.reportError("Vision disabled: " + path + " " + ex, false);
+        return new AprilTagFieldLayout(List.of(), 0, 0);
+      }
+    }
 
-    /**
-     * Measured physical front-left camera transform (2026-08-12).
-     *
-     * <p>Translation was measured from the robot center; roll is constrained to zero. Pitch and yaw
-     * were derived from a stationary two-tag PhotonVision solve with the chassis squared to the known
-     * tag-board plane. Negative yaw toes this +Y (left-side) camera inward toward the centerline.
-     */
-    public static final Transform3d ROBOT_TO_FRONT_LEFT_CAMERA =
-        new Transform3d(
-            new Translation3d(0.152, 0.266, 0.420),
-            new Rotation3d(0.0, Math.toRadians(-18.88), Math.toRadians(-14.80)));
-    /**
-     * Measured physical front-right camera transform (translation/pitch 2026-08-12, yaw corrected from
-     * paired robot logs 2026-08-31). Translation was measured from the robot center; roll is
-     * constrained to zero. Positive yaw toes this -Y (right-side) camera inward.
-     */
-    public static final Transform3d ROBOT_TO_FRONT_RIGHT_CAMERA =
-        new Transform3d(
-            new Translation3d(0.152, -0.266, 0.435),
-            // 2026-08-24 stationary dual-camera comparison: the right camera reported robot yaw
-            // +2.054 deg relative to the left camera over 78 paired samples. Increasing this
-            // robot-to-camera yaw subtracts that measured bias from the resulting robot pose.
-            new Rotation3d(0.0, Math.toRadians(-17.10), Math.toRadians(15.74)));
+    // Stable slot labels, independent of the actual mounting locations. Pi A hosts 0,1 and B 2,3.
+    public static final String[] CAMERA_NAMES = {"front-left", "front-right", "back-left", "back-right"};
 
-    /**
-     * Provisional rear cameras, mirrored to look backward and slightly inward. Rear coverage keeps tags
-     * in view while the robot rotates or approaches a target backward, which is the main reason to go
-     * from 2 to 4 cameras. MEASURE these after mounting -- they are starting guesses, not surveyed.
-     */
-    public static final Transform3d ROBOT_TO_BACK_LEFT_CAMERA =
-        new Transform3d(
-            new Translation3d(-0.23, 0.24, 0.43),
-            new Rotation3d(0.0, Math.toRadians(-18.0), Math.toRadians(180.0 - 18.0)));
-    public static final Transform3d ROBOT_TO_BACK_RIGHT_CAMERA =
-        new Transform3d(
-            new Translation3d(-0.23, -0.24, 0.43),
-            new Rotation3d(0.0, Math.toRadians(-18.0), Math.toRadians(180.0 + 18.0)));
+    // 2026 survey ONLY. Replace each Optional.empty() with
+    // CameraCalibration.measured(xMeters, yMeters, zMeters, rollDeg, pitchDeg, yawDeg)
+    // after independent verification. Empty cameras publish survey data only.
+    public static final List<Optional<Transform3d>> REAL_MOUNTS = List.of(
+        Optional.empty(), // 0 front-left
+        Optional.empty(), // 1 front-right
+        Optional.empty(), // 2 back-left
+        Optional.empty()  // 3 back-right
+    );
+
+    // Synthetic fixtures for a two-sided visibility test. Never used on the robot.
+    public static final List<Transform3d> SIM_MOUNTS = List.of(
+        CameraCalibration.measured(.2, .2, .4, 0, -16, -8).orElseThrow(),
+        CameraCalibration.measured(.2, -.2, .4, 0, -16, 8).orElseThrow(),
+        CameraCalibration.measured(-.2, .2, .4, 0, -16, -172).orElseThrow(),
+        CameraCalibration.measured(-.2, -.2, .4, 0, -16, 172).orElseThrow());
 
     /**
      * Vision rejection gates. These should be tuned from AdvantageKit logs after the cameras are
@@ -361,32 +305,10 @@ public final class Constants {
     public static final double LINEAR_STD_DEV_BASELINE = 0.06;
     public static final double ANGULAR_STD_DEV_BASELINE = 0.08;
 
-    /**
-     * Per-camera XY trust multipliers (index matches camera order in {@code RobotContainer}). The
-     * front-left factor is a conservative rounded setting from the 2.38x and 1.93x stationary
-     * translation-sigma ratios measured against front-right at 3.9 m and 2.9 m tag distance on
-     * 2026-08-31.
-     */
-    public static final double[] CAMERA_STD_DEV_FACTORS = new double[] {2.15, 1.0, 1.0, 1.0};
-
-    /**
-     * Additional per-camera angular trust multipliers. A value larger than 1 makes that camera's
-     * MultiTag heading count less without discarding its XY measurement. Keep at unity until the
-     * disabled 100-sample jitter capture supplies measured evidence. Front-left measured 2.35x and
-     * 1.87x the front-right yaw sigma at the two stationary distances; 2.10 is the conservative
-     * rounded setting.
-     */
-    public static final double[] CAMERA_ANGULAR_STD_DEV_FACTORS =
-        new double[] {2.10, 1.0, 1.0, 1.0};
-
-    /**
-     * Per-camera MultiTag rotation eligibility for disabled fusion and explicit manual seeding. False
-     * makes theta std-dev infinite while retaining XY. Front-right theta is disabled after the
-     * two-distance stationary validation: its mean yaw moved by 0.47 degrees across the approximately
-     * 1 m X move versus 0.05 degrees for front-left. Its lower-noise XY remains fused.
-     */
-    public static final boolean[] CAMERA_ROTATION_TRUST_ENABLED =
-        new boolean[] {true, false, true, true};
+    // No prior chassis weighting. Refit from this installation after verification.
+    public static final double[] CAMERA_STD_DEV_FACTORS = {1, 1, 1, 1};
+    public static final double[] CAMERA_ANGULAR_STD_DEV_FACTORS = {1, 1, 1, 1};
+    public static final boolean[] CAMERA_ROTATION_TRUST_ENABLED = {true, true, true, true};
 
     /**
      * Camera theta is retained for disabled/manual pose seeding but withheld from the running
@@ -398,19 +320,6 @@ public final class Constants {
 
     /** Number of accepted MultiTag poses frozen by the disabled camera-jitter capture. */
     public static final int CAMERA_JITTER_CAPTURE_SAMPLES = 100;
-
-    /**
-     * Robot-to-camera transforms indexed by camera order in {@code RobotContainer} (same indexing rule
-     * as {@code CAMERA_STD_DEV_FACTORS}). Added 2026-07-16: the trig-solve single-tag strategy runs in
-     * {@code Vision} (not the IO layer) so it can use the odometry-buffer heading, and it needs each
-     * camera's mount transform to reconstruct the camera-to-tag transform from a logged observation.
-     */
-    public static final Transform3d[] ROBOT_TO_CAMERA_TRANSFORMS = new Transform3d[] {
-      ROBOT_TO_FRONT_LEFT_CAMERA,
-      ROBOT_TO_FRONT_RIGHT_CAMERA,
-      ROBOT_TO_BACK_LEFT_CAMERA,
-      ROBOT_TO_BACK_RIGHT_CAMERA
-    };
 
     /*
      * Anisotropic covariance model (5940-style, 2026-07-16 survey): sigma = COEFF * distance^EXP,
@@ -471,35 +380,13 @@ public final class Constants {
     public static final double SIM_CAMERA_AVG_LATENCY_MS = 30.0;
     public static final double SIM_CAMERA_LATENCY_STD_DEV_MS = 8.0;
 
-    /**
-     * In-code copy of the deploy layout. Keeping this here makes unit/sim use straightforward even
-     * when the deploy directory is not mounted the same way as on the roboRIO.
-     */
-    public static final AprilTagFieldLayout CUSTOM_FIELD_LAYOUT = new AprilTagFieldLayout(
-        List.of(
-            new AprilTag(
-                LEFT_BOARD_TAG_ID,
-                new Pose3d(
-                    TAG_BOARD_X_METERS,
-                    2.25,
-                    1.50,
-                    new Rotation3d(0.0, 0.0, Math.PI))),
-            new AprilTag(
-                RIGHT_BOARD_TAG_ID,
-                new Pose3d(
-                    TAG_BOARD_X_METERS,
-                    1.75,
-                    1.50,
-                    new Rotation3d(0.0, 0.0, Math.PI)))),
-        FIELD_LENGTH_METERS,
-        FIELD_WIDTH_METERS);
   }
 
   public static final class AutoConstants {
     private AutoConstants() {}
 
     /**
-     * Conservative constraints for early path testing on the 2025 chassis.
+     * Conservative constraints for early path testing on the 2026 chassis.
      *
      * <p>Idea traceability: use PathPlanner for the coarse move, then hand off to
      * {@code DriveToPosePrecisionCommand} for the final tolerance/settle behavior. This mirrors the
