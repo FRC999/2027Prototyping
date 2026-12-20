@@ -40,6 +40,8 @@ public class VisionIOPhotonVisionSim extends VisionIOPhotonVision {
       String name, Transform3d robotToCamera, Supplier<Pose2d> poseSupplier) {
     super(name, java.util.Optional.of(robotToCamera));
     this.poseSupplier = poseSupplier;
+    if (poseSupplier != null)
+      edu.wpi.first.wpilibj.smartdashboard.SmartDashboard.putBoolean("SIM Hide Tags", false);
 
     if (visionSim == null) {
       visionSim = new VisionSystemSim("main");
@@ -69,5 +71,11 @@ public class VisionIOPhotonVisionSim extends VisionIOPhotonVision {
     // Slot 0 renders the shared world once before all four cameras drain their queues.
     if (poseSupplier != null) visionSim.update(poseSupplier.get());
     super.updateInputs(inputs);
+    // Drain before masking. Recovery cannot replay the outage backlog.
+    if (edu.wpi.first.wpilibj.smartdashboard.SmartDashboard.getBoolean("SIM Hide Tags", false)) {
+      inputs.poseObservations = new PoseObservation[0];
+      inputs.rawTimestamp = Double.NaN;
+      inputs.tagIds = new int[0];
+    }
   }
 }

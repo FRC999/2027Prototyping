@@ -1,6 +1,17 @@
 # Calibration and Test Process
 
-## Active 2026 Worlds calibration build
+## Post-calibration branch for the 2026 Worlds chassis
+
+Use [student instructions](POST_CALIBRATION.md) or the [printable guide](POST_CALIBRATION.pdf)
+on `codex/localization-health-trajectories`. The shipped hardware profile is locked.
+The calibration-only branch remains available separately. Earlier fixed courses below are historical.
+
+Select Teleoperated while disabled, choose a Trial Route and take a stationary Trial Reference.
+Require healthy localization and a verified course. Arm once while disabled, enable Teleop,
+release both Xbox bumpers on port 0 and hold LB + RB together to run. Release either or
+disable to stop. Never run a trajectory in Test. No Auto and no manual drive.
+
+## Separate calibration branch
 
 Start with [wheel zero and guarded Test](START_HERE_2026.md), then
 [custom field and two Pis](FIELD_AND_PHOTONVISION_2026.md) and

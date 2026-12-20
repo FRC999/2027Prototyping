@@ -356,7 +356,16 @@
   </style>
 </head>
 <body>
-<aside style="background:#fff5d6;color:#172033;padding:16px 4%"><strong>2026 Worlds calibration only.</strong> <a href="START_HERE_2026.md">Current procedure</a>. A disabled wheel capture verifies CAN configuration and 20 fresh samples.
+<aside style="background:#e4f6f2;color:#172033;padding:16px 4%">
+<strong>Guarded post-calibration branch</strong>
+<a href="POST_CALIBRATION.md">Student instructions</a> · <a href="POST_CALIBRATION.pdf">Print</a>
+<details open><summary>Motion locked until site review</summary>TrialCourse checks every straight segment, turn and return against inflated keep-outs and
+field edges. Runtime verifies fused and wheel positions. FOLLOW_FORWARD uses PathPlanner
+feedback over a trapezoidal line until 40% remains, then the profiled precision stop.
+All other routes use profiled precision legs directly. Every stop must qualify within four
+seconds. The output lease lasts at most 80 ms. A trial has 20 seconds from the hold.
+</details></aside>
+<aside style="background:#fff5d6;color:#172033;padding:16px 4%"><strong>Separate calibration branch.</strong> <a href="START_HERE_2026.md">Current procedure</a>. A disabled wheel capture verifies CAN configuration and 20 fresh samples.
 A successful review permits one Test arm while disabled. Require a fresh two-bumper
 hold after enabling Test. Neutral drive throughout, steering zero for up to two
 seconds. Release, timeout, fault or leaving Test ends the check. The regular

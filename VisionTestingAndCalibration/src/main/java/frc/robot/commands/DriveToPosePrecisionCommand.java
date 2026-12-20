@@ -57,6 +57,24 @@ public class DriveToPosePrecisionCommand extends Command {
   }
 
   private final DriveSubsystem drive;
+  private java.util.function.BiConsumer<ChassisSpeeds, Boolean> trialOutput;
+  private double maxSpeed = AutoConstants.PRECISION_MAX_SPEED_METERS_PER_SECOND;
+  private double maxOmega = AutoConstants.PRECISION_MAX_OMEGA_RADIANS_PER_SECOND;
+  private double maxAcceleration = AutoConstants.PRECISION_MAX_ACCEL_METERS_PER_SECOND_SQUARED;
+
+  /** The supervised trial owns its watchdog, including zero-speed holds and interruptions. */
+  public void configureTrial(frc.robot.trial.TrialCourse course,
+                             java.util.function.BiConsumer<ChassisSpeeds, Boolean> output) {
+    trialOutput = java.util.Objects.requireNonNull(output);
+    maxSpeed = course.speed();
+    maxAcceleration = course.acceleration();
+    maxOmega = Math.toRadians(course.yawRateDeg());
+    var translation = new TrapezoidProfile.Constraints(maxSpeed, maxAcceleration);
+    xController.setConstraints(translation);
+    yController.setConstraints(translation);
+    thetaController.setConstraints(new TrapezoidProfile.Constraints(
+        maxOmega, Math.toRadians(course.yawAccelDeg())));
+  }
   private final Pose2d targetPose;
   private final YawPrecision yawPrecision;
   private final double rotationToleranceDegrees;
@@ -345,10 +363,10 @@ public class DriveToPosePrecisionCommand extends Command {
     Logger.recordOutput("DriveToPose/Controller/DriveRequestType", "Velocity");
     Logger.recordOutput(
         "DriveToPose/Controller/ConfiguredMaxSpeedMetersPerSecond",
-        AutoConstants.PRECISION_MAX_SPEED_METERS_PER_SECOND);
+        maxSpeed);
     Logger.recordOutput(
         "DriveToPose/Controller/ConfiguredMaxAccelerationMetersPerSecondSquared",
-        AutoConstants.PRECISION_MAX_ACCEL_METERS_PER_SECOND_SQUARED);
+        maxAcceleration);
     Logger.recordOutput(
         "DriveToPose/Controller/ConfiguredTranslationKp",
         AutoConstants.PRECISION_DRIVE_KP);
@@ -512,13 +530,13 @@ public class DriveToPosePrecisionCommand extends Command {
         clampTranslationToMax(
             xSpeedUnclamped,
             ySpeedUnclamped,
-            AutoConstants.PRECISION_MAX_SPEED_METERS_PER_SECOND);
+            maxSpeed);
     double xSpeed = clamped[0];
     double ySpeed = clamped[1];
     double omega = MathUtil.clamp(
         omegaUnclamped,
-        -AutoConstants.PRECISION_MAX_OMEGA_RADIANS_PER_SECOND,
-        AutoConstants.PRECISION_MAX_OMEGA_RADIANS_PER_SECOND);
+        -maxOmega,
+        maxOmega);
 
     ChassisSpeeds rawProfileVelocityField =
         new ChassisSpeeds(xSetpoint.velocity, ySetpoint.velocity, thetaSetpoint.velocity);
@@ -637,7 +655,9 @@ public class DriveToPosePrecisionCommand extends Command {
             requestedVelocityRobot.vyMetersPerSecond - measuredVelocityRobot.vyMetersPerSecond,
             requestedVelocityRobot.omegaRadiansPerSecond - measuredVelocityRobot.omegaRadiansPerSecond);
 
-    if (atGoal) {
+    if (trialOutput != null) {
+      trialOutput.accept(requestedVelocityRobot, atGoal);
+    } else if (atGoal) {
       drive.holdPrecisionModuleAngles();
     } else {
       drive.driveRobotRelativeVelocity(requestedVelocityRobot);
@@ -792,10 +812,10 @@ public class DriveToPosePrecisionCommand extends Command {
     Logger.recordOutput(
         "DriveToPose/Controller/TranslationCommandClamped",
         Math.hypot(xSpeedUnclamped, ySpeedUnclamped)
-            > AutoConstants.PRECISION_MAX_SPEED_METERS_PER_SECOND);
+            > maxSpeed);
     Logger.recordOutput(
         "DriveToPose/Controller/RotationCommandClamped",
-        Math.abs(omegaUnclamped) > AutoConstants.PRECISION_MAX_OMEGA_RADIANS_PER_SECOND);
+        Math.abs(omegaUnclamped) > maxOmega);
     Logger.recordOutput(
         "DriveToPose/Controller/LoopDtMilliseconds", controllerLoopDtSeconds * 1000.0);
     Logger.recordOutput(
@@ -823,9 +843,15 @@ public class DriveToPosePrecisionCommand extends Command {
     return finishQualified;
   }
 
+  public Pose2d profilePose() {
+    return new Pose2d(xController.getSetpoint().position, yController.getSetpoint().position,
+        new Rotation2d(thetaController.getSetpoint().position));
+  }
+
   @Override
   public void end(boolean interrupted) {
-    drive.stop();
+    if (trialOutput == null) drive.stop();
+    else trialOutput.accept(new ChassisSpeeds(), true);
     Logger.recordOutput("DriveToPose/Controller/Active", false);
     Logger.recordOutput("DriveToPose/Finished", true);
     Logger.recordOutput("DriveToPose/TimedOut",

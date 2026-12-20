@@ -1,8 +1,14 @@
 # 2027Prototyping | Team 999 MechaRAMS
 
+**After calibration**, use `codex/localization-health-trajectories` for guarded
+Teleop evaluations. [Student steps](MechaRAMS%20vision%20system/POST_CALIBRATION.md)
+· [Printable packet](MechaRAMS%20vision%20system/POST_CALIBRATION.pdf)
+· [Validation and limits](MechaRAMS%20vision%20system/TRIAL_EVIDENCE.md).
+Real motion requires an approved course, calibrated robot and measured limits.
+
 All new vision work uses the **2026 Worlds robot**, four PhotonVision cameras
 and two Orange Pis. The calibration build has no Quest or Limelight dependency.
-Use branch `codex/2026-worlds-four-camera`. Do not deploy the historical example field
+For initial calibration use `codex/2026-worlds-four-camera`. Do not deploy the historical example field
 as a measured layout or enter camera values from a previous robot.
 
 ## Start here on calibration day

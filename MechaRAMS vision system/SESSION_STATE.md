@@ -1,5 +1,22 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-20 | Desktop evaluation complete, real trials locked
+
+Use [student steps](POST_CALIBRATION.md), [print packet](POST_CALIBRATION.pdf)
+and [desktop evidence](TRIAL_EVIDENCE.md). This is codex/localization-health-trajectories.
+The separate calibration branch is unchanged. 108 unit tests, coverage and JAR passed.
+All 11 routes and four abort scenarios passed in desktop screening. No real deployment.
+The guarded profile explicitly registers drive telemetry. Real settings are unset.
+Carry over reviewed calibration data, record the site exclusions and verify limits
+before the first supervised run. Never treat simulated placement as field accuracy.
+
+## 2026-12-20 | Post-calibration validation started
+
+Pulled 1df6bae on the 2026 calibration branch. Work isolated to
+codex/localization-health-trajectories. Add capture-time checks, independent
+wheel/gyro comparison and bounded post-calibration trials. No field measurements
+or hardware deployment supplied.
+
 ## 2026-12-20 | 2026 Worlds calibration branch ready for supervised checks
 
 Use [student start](START_HERE_2026.md), [field and Pi configuration](FIELD_AND_PHOTONVISION_2026.md),

@@ -56,7 +56,8 @@ public class Robot extends LoggedRobot {
     if (DriverStation.isTestEnabled()) return;
     CommandScheduler.getInstance().run();
     if (DriverStation.isDisabled()) robotContainer.steerCheck.disabled();
-    robotContainer.logVisionTestStartPreflight();
+    if (robotContainer.station != null) robotContainer.station.periodic();
+    else robotContainer.logVisionTestStartPreflight();
     Logger.recordOutput("Logging/RotationPending", logWriter.isRotationPending());
     Logger.recordOutput("Logging/PurgePending", logWriter.isPurgePending());
     Logger.recordOutput("Logging/RotationCount", logWriter.getRotationCount());
@@ -106,6 +107,7 @@ public class Robot extends LoggedRobot {
 
   @Override
   public void autonomousInit() {
+    if (robotContainer.station != null) robotContainer.station.cancel();
     robotContainer.steerCheck.cancel();
     autonomousCommand = robotContainer.getAutonomousCommand();
     if (autonomousCommand != null) {
@@ -126,6 +128,10 @@ public class Robot extends LoggedRobot {
     CommandScheduler.getInstance().cancelAll();
     CommandScheduler.getInstance().disable();
     robotContainer.enterSteerTest();
+  }
+
+  @Override public void teleopExit() {
+    if (robotContainer.station != null) robotContainer.station.cancel();
   }
 
   @Override public void testPeriodic() { robotContainer.steerCheck.tick(); }

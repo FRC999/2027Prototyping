@@ -229,7 +229,7 @@ public class DriveSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder>
                   .withWheelForceFeedforwardsX(feedforwards.robotRelativeForcesXNewtons())
                   .withWheelForceFeedforwardsY(feedforwards.robotRelativeForcesYNewtons()));
           },
-          new PPHolonomicDriveController(new PIDConstants(5.0, 0.0, 0.0), new PIDConstants(7.0, 0.0, 0.0)),
+          pathController(),
           config,
           () -> false,
           this);
@@ -334,6 +334,60 @@ public class DriveSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder>
     }
   }
 
+  /** Unlike the precision controller's fallback, the trial interlock requires actual gyro data. */
+  public boolean trialSensorsValid() {
+    String fault = trialSensorFault();
+    Logger.recordOutput("LocalizationHealth/SensorFault", fault);
+    if (!fault.isEmpty()) Logger.recordOutput("LocalizationHealth/LastSensorFault", fault);
+    return fault.isEmpty();
+  }
+
+  private boolean motorClear(TalonFX motor) {
+    var flags = motor.getFaultField();
+    if (!motor.isConnected()) return false;
+    if (SteerCheck.clear(flags)) return true;
+    // Only the desktop Phoenix 26.3.0 fixture: isolated bit 9 was verified against
+    // getFault_StatorCurrLimit during simulated steering. Never waive any real fault.
+    return edu.wpi.first.wpilibj.RobotBase.isSimulation()
+        && flags.getStatus().isOK() && flags.getTimestamp().getLatency() < 1
+        && flags.getValue() == 512 && motor.getFault_StatorCurrLimit().getValue();
+  }
+
+  private String trialSensorFault() {
+    var state = getState();
+    pigeonYawRateSignal.refresh(false);
+    double age = Utils.getCurrentTimeSeconds() - state.Timestamp;
+    for (var m : getModules()) {
+      var drive = m.getDriveMotor();
+      var steer = m.getSteerMotor();
+      var encoder = m.getEncoder();
+      if (!motorClear(drive))
+        return "DRIVE_" + drive.getDeviceID() + "_FAULTS_" + drive.getFaultField().getValue();
+      if (!motorClear(steer))
+        return "STEER_" + steer.getDeviceID() + "_FAULTS_" + steer.getFaultField().getValue();
+      if (!encoder.isConnected() || !SteerCheck.clear(encoder.getFaultField()))
+        return "ENCODER_" + encoder.getDeviceID();
+    }
+    Logger.recordOutput("LocalizationHealth/OdometryAge", age);
+    Logger.recordOutput("LocalizationHealth/OdometryValid", isOdometryValid());
+    Logger.recordOutput("LocalizationHealth/GyroAge", pigeonYawRateSignal.getTimestamp().getLatency());
+    if (!isOdometryValid() || !(age >= 0 && age < .1)) return "ODOMETRY";
+    if (!pigeonYawRateSignal.getStatus().isOK()
+        || !(pigeonYawRateSignal.getTimestamp().getLatency() < .1)
+        || !Double.isFinite(pigeonYawRateSignal.getValueAsDouble() + state.RawHeading.getRadians()
+            + state.Speeds.omegaRadiansPerSecond)) return "GYRO";
+    for (int i = 0; i < state.ModuleStates.length; i++) {
+      if (!Double.isFinite(state.ModuleStates[i].speedMetersPerSecond
+          + state.ModuleStates[i].angle.getRadians() + state.ModulePositions[i].distanceMeters
+          + state.ModulePositions[i].angle.getRadians())) return "MODULE_" + i;
+    }
+    return "";
+  }
+
+  public static PPHolonomicDriveController pathController() {
+    return new PPHolonomicDriveController(new PIDConstants(5.0, 0.0, 0.0), new PIDConstants(7.0, 0.0, 0.0));
+  }
+
   public Pose2d getPose() {
     return getState().Pose;
   }
@@ -378,7 +432,19 @@ public class DriveSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder>
         : getState().Speeds.omegaRadiansPerSecond;
   }
 
+  private edu.wpi.first.math.kinematics.SwerveDriveOdometry simulatedWheels;
+
+  /** Drive the simulated cameras from wheel motion, not their own corrections. */
+  public Pose2d simulatedWheelPose() {
+    var s = getStateCopy();
+    if (simulatedWheels == null)
+      simulatedWheels = new edu.wpi.first.math.kinematics.SwerveDriveOdometry(
+          getKinematics(), s.RawHeading, s.ModulePositions, s.Pose);
+    return simulatedWheels.update(s.RawHeading, s.ModulePositions);
+  }
+
   public void resetPose(Pose2d pose) {
+    simulatedWheels = null;
     super.resetPose(pose);
     // Record when the estimate was force-set so Vision can reject older, in-flight camera frames.
     lastResetTimeSeconds = Timer.getTimestamp();
@@ -453,7 +519,8 @@ public class DriveSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder>
     Command commandOwner = getCurrentCommand();
     Logger.recordOutput("Drive/CommandOwner", commandOwner == null ? "None" : commandOwner.getName());
     Logger.recordOutput("Drive/PrecisionAngleHoldActive", precisionAngleHold != null);
-    Logger.recordOutput("Drive/ManualDriveAllowed", DriverStation.isTeleopEnabled());
+    Logger.recordOutput("Drive/ManualDriveAllowed",
+        DriverStation.isTeleopEnabled() && getDefaultCommand() != null);
     pigeonYawRateSignal.refresh(false);
     double gyroYawRateDegreesPerSecond =
         pigeonYawRateSignal.getValue().in(DegreesPerSecond);

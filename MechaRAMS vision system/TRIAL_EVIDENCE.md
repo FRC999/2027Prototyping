@@ -1,0 +1,71 @@
+# 2026 Worlds post-calibration trials | Desktop verification
+
+Base revision `1df6bae`, branch `codex/localization-health-trajectories`. See the
+[student guide](POST_CALIBRATION.md) and [printable copy](POST_CALIBRATION.pdf).
+
+## What was checked
+
+On December 20, 2026, the WPILib 2026 JDK compiled the project and built the
+robot JAR. All 108 JUnit tests and the JaCoCo pure-logic coverage check passed.
+The guard tests cover mode changes, release, stale holds, recovery and timeouts.
+Geometry tests include an obstacle crossing between clear endpoints, inflated
+rectangles, rotation at one point, field bounds and a 90-degree start.
+
+The desktop harness runs the actual Robot lifecycle with simulated Driver Station
+packets, NetworkTables, Phoenix, four PhotonVision simulators, the checked-in
+8 × 4 m demo and synthetic mounts. It starts with both buttons held through enable,
+requires WAIT_RELEASE and READY before a fresh hold, looks for the terminal status
+and checks that a continued or renewed hold cannot restart motion. Each row below
+is a separate process. See [captured status transitions](evidence/trial-desktop-status.txt).
+
+| Screen | Expected and observed |
+|---|---|
+| FORWARD, REVERSE, LEFT, RIGHT | COMPLETE |
+| CCW, CW | COMPLETE |
+| OUT_BACK, SQUARE_LEFT, SQUARE_RIGHT | COMPLETE |
+| DIAGONAL_TURN, FOLLOW_FORWARD | COMPLETE |
+| FORWARD hide tags | ABORTED / MULTITAG_GAP |
+| OUT_BACK release | ABORTED / RELEASED |
+| FORWARD disable | ABORTED / MODE_OR_DISABLE |
+| FORWARD remove simulated controller buttons | ABORTED / DS_XBOX_OR_FMS |
+
+## Repeat on a Windows development PC
+
+From `VisionTestingAndCalibration`, with hardware disconnected and the demo layout intact,
+close any other simulator and run the following in PowerShell. The harness lives outside
+the robot source tree. Use a separate JVM for each case.
+
+```powershell
+$env:JAVA_HOME = 'C:\Users\Public\wpilib\2026\jdk'
+.\gradlew.bat compileJava test jacocoTestCoverageVerification jar
+$jni = (Resolve-Path 'build/jni/release').Path
+$env:PATH = $jni + ';' + $env:PATH
+$jar = 'build/libs/VisionTestingAndCalibration.jar'
+New-Item -ItemType Directory -Force build/desktop-validation
+& "$env:JAVA_HOME/bin/javac.exe" -cp $jar -d build/desktop-validation tools/TrialScreen.java
+& "$env:JAVA_HOME/bin/java.exe" "-Djava.library.path=$jni" -cp "$jar;build/desktop-validation" TrialScreen FORWARD finish
+```
+
+Require `SCREEN PASS` for the requested case. Replace the final two arguments with
+the route name and `finish`, or use `FORWARD gap`, `OUT_BACK release`,
+`FORWARD disable` or `FORWARD unplug`. Logs are under `logs/sim`.
+
+## What the checks do not establish
+
+- These screens verify control flow in simulation. They do not establish physical accuracy,
+  independence of the camera reference, real radio latency, stopping distance, safe gains,
+  motor current margins or hardware watchdog timing. No robot or Pi was deployed.
+- The first screen caught missing drive periodic calls without a default drive command.
+  The trial profile explicitly registers the subsystem and checks gyro freshness. The
+  original calibration branch was left untouched. Do the post-calibration drive-log
+  comparisons here if drive telemetry is absent in that earlier build.
+- Desktop runs emitted startup CAN freshness warnings and scheduler overruns. Inspect
+  the real logs before proceeding. A later screen stopped on simulated steering stator
+  limiting. The isolated Phoenix 26.3.0 flag 512 was checked against the named
+  `getFault_StatorCurrLimit` signal. Only simulation permits that flag alone on a
+  connected motor with fresh data. Hardware rejects all nonzero motor fault fields.
+  A current-limiting event may abort a real run. Investigate it before repeating.
+- The per-loop log is authoritative for timing. Dashboard summaries can lag by 0.2 s.
+  Real limits, obstacle coordinates, approved file hash and mount rows remain unset.
+  The software can check only the entered geometry. It cannot detect a moved obstacle.
+  The hardware monitor pauses for the isolated enabled Test steering procedure.

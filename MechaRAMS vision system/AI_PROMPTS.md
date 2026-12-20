@@ -1,5 +1,14 @@
 # AI Prompt Log
 
+## 2026-12-20 | Guarded trajectory trials
+
+Mentor requested continuous localization monitoring, trajectory routines on a
+separate branch and student steps after calibration. Approved one disabled
+Teleop arm then a fresh two-bumper hold on Xbox port 0. Stop on release,
+disable, loss, timeout or degraded localization. The practice area is roughly
+competition-sized. Restricted element footprints will be supplied after setup.
+Keep them configurable. No site positions assumed.
+
 ## 2026-10-12 original laptop resumes BLine handoff
 
 Mentor: "Ok, I did work on the other computer. Now you can pull the repo back.

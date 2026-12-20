@@ -122,6 +122,9 @@ jacocoTestCoverageVerification {
         rule {
             element = 'CLASS'
             includes = [
+                'frc.robot.trial.TrialGuard',
+                'frc.robot.trial.TrialCourse*',
+                'frc.robot.trial.LocalizationHealth*',
                 'frc.robot.subsystems.WheelZero',
                 'frc.robot.subsystems.SteerGuard',
                 'frc.robot.subsystems.vision.CameraCalibration',

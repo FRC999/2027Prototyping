@@ -72,6 +72,16 @@ public class Vision extends SubsystemBase {
     Optional<Rotation2d> headingAt(double fpgaTimestampSeconds);
   }
 
+  @FunctionalInterface
+  public interface CaptureListener {
+    void observe(int slot, double timestamp, int count, Pose2d pose);
+  }
+
+  private CaptureListener captureListener = (slot, timestamp, count, pose) -> {};
+  public void setCaptureListener(CaptureListener listener) { captureListener = listener; }
+  public boolean connected(int slot) { return inputs[slot].connected; }
+  public int framesThisLoop(int slot) { return inputs[slot].unreadResultCount; }
+
   private final VisionConsumer consumer;
   private final Supplier<Pose2d> robotPoseSupplier;
   private final DoubleSupplier lastResetTimeSupplier;
@@ -373,6 +383,7 @@ public class Vision extends SubsystemBase {
         }
 
         double fusionStartSeconds = Timer.getFPGATimestamp();
+        captureListener.observe(cam, obs.timestamp(), obs.tagCount(), fusedPose.toPose2d());
         consumer.accept(fusedPose.toPose2d(), obs.timestamp(), stdDevs);
         fusionDurationMs += (Timer.getFPGATimestamp() - fusionStartSeconds) * 1000.0;
         lastAccepted[cam] = obs.timestamp();

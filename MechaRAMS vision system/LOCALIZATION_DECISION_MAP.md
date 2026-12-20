@@ -1,6 +1,18 @@
 # MechaRAMS · Localization decisions
 
-## Active 2026 Worlds calibration build
+## Post-calibration branch for the 2026 Worlds chassis
+
+Use [student instructions](POST_CALIBRATION.md) or the [printable guide](POST_CALIBRATION.pdf)
+on `codex/localization-health-trajectories`. The shipped hardware profile is locked.
+The calibration-only branch remains available separately. Earlier fixed courses below are historical.
+
+Each accepted observation is compared to Phoenix history at its converted capture time before
+submission. Wheel/gyro odometry is a parallel check referenced to the current fused pose.
+All four configured streams, recent MultiTag, valid sensors, consistent residuals and bounded
+wheel disagreement are required. Three distinct qualifying update cycles restore health.
+Degradation aborts the trial. Recovery never restarts it. See `LocalizationHealth/*`.
+
+## Separate calibration branch
 
 Start with [wheel zero and guarded Test](START_HERE_2026.md), then
 [custom field and two Pis](FIELD_AND_PHOTONVISION_2026.md) and

@@ -50,7 +50,7 @@ public final class SteerCheck {
         && controller.isConnected() && DriverStation.getJoystickIsXbox(controller.getPort());
   }
 
-  private static boolean clear(com.ctre.phoenix6.StatusSignal<Integer> faults) {
+  static boolean clear(com.ctre.phoenix6.StatusSignal<Integer> faults) {
     return faults.getStatus().isOK() && faults.getTimestamp().getLatency() < 1
         && faults.getValue() == 0;
   }

@@ -111,6 +111,7 @@ public class RobotContainer {
   final SteerCheck steerCheck = new SteerCheck(drive, driverController.getHID(), wheelCapture);
 
   void enterSteerTest() {
+    if (station != null) station.enterTest();
     vision.stopCameraJitterCaptureForTest();
     survey.stop("CANCELLED - Test");
     relativeLocalizationCheck.abortForTest();
@@ -139,11 +140,16 @@ public class RobotContainer {
   private boolean pathPlannerWarmupComplete = false;
 
   // The legacy route coordinates and gains are unqualified on the new field/chassis.
-  private static final boolean CALIBRATION_ONLY = true;
+  private static final boolean TRIAL_PROFILE =
+      RobotBase.isReal() || !"1".equals(System.getenv("FRC999_LEGACY_SIM"));
+  final frc.robot.trial.TrialStation station;
 
   public RobotContainer() {
-    if (RobotBase.isReal() && CALIBRATION_ONLY) {
-      SmartDashboard.putString("Robot Profile", "2026 CALIBRATION ONLY");
+    station = TRIAL_PROFILE
+        ? new frc.robot.trial.TrialStation(drive, vision, driverController.getHID()) : null;
+    if (TRIAL_PROFILE) {
+      // No default drive command in this profile. Explicitly register periodic telemetry and gyro refresh.
+      drive.register();
       autoChooser.addDefaultOption("No Auto", Commands.none());
       configureCalibrationDashboard();
       steerCheck.cancel();
@@ -227,7 +233,7 @@ public class RobotContainer {
 
   /** Publishes a no-motion start check so the operator can verify VisionTest before enabling. */
   public void logVisionTestStartPreflight() {
-    if (RobotBase.isReal() && CALIBRATION_ONLY) return;
+    if (TRIAL_PROFILE) return;
     var trustedStart = vision.getFreshTrustedSeedPose();
     boolean freshMultiTagAvailable = trustedStart.isPresent();
     boolean safeStart = freshMultiTagAvailable && isSafeVisionTestStart(trustedStart.get());
@@ -1371,7 +1377,7 @@ public class RobotContainer {
       var mount = VisionConstants.REAL_MOUNTS.get(i);
       cameras[i] = RobotBase.isSimulation()
           ? new VisionIOPhotonVisionSim(name, mount.orElse(VisionConstants.SIM_MOUNTS.get(i)),
-              i == 0 ? drive::getPose : null)
+                i == 0 ? (TRIAL_PROFILE ? drive::simulatedWheelPose : drive::getPose) : null)
           : new VisionIOPhotonVision(name, mount);
     }
     return new Vision(consumer, drive::getPose, drive::getLastResetTimeSeconds,

@@ -1,6 +1,18 @@
 # Simulation Runbook
 
-## Active 2026 Worlds calibration build
+## Post-calibration branch for the 2026 Worlds chassis
+
+Use [student instructions](POST_CALIBRATION.md) or the [printable guide](POST_CALIBRATION.pdf)
+on `codex/localization-health-trajectories`. The shipped hardware profile is locked.
+The calibration-only branch remains available separately. Earlier fixed courses below are historical.
+
+Use the default simulation for guarded trials and the original demo JSON. Synthetic cameras
+follow simulated wheel and gyro motion. `SIM Hide Tags` masks observations after draining.
+For historical desktop routines only, set `$env:FRC999_LEGACY_SIM = '1'` before starting
+the simulator from that terminal. Remove the variable to restore trial simulation.
+See [desktop checks](TRIAL_EVIDENCE.md). Hardware ignores this variable.
+
+## Separate calibration branch
 
 Start with [wheel zero and guarded Test](START_HERE_2026.md), then
 [custom field and two Pis](FIELD_AND_PHOTONVISION_2026.md) and

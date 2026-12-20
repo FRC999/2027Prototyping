@@ -1,6 +1,23 @@
 # Vision and Trajectory Test Plan
 
-## Active 2026 Worlds calibration build
+## Post-calibration branch for the 2026 Worlds chassis
+
+Use [student instructions](POST_CALIBRATION.md) or the [printable guide](POST_CALIBRATION.pdf)
+on `codex/localization-health-trajectories`. The shipped hardware profile is locked.
+The calibration-only branch remains available separately. Earlier fixed courses below are historical.
+
+TrialCourse checks every straight segment, turn and return against inflated keep-outs and
+field edges. Runtime verifies fused and wheel positions. FOLLOW_FORWARD uses PathPlanner
+feedback over a trapezoidal line until 40% remains, then the profiled precision stop.
+All other routes use profiled precision legs directly. Every stop must qualify within four
+seconds. The output lease lasts at most 80 ms. A trial has 20 seconds from the hold.
+Use the default simulation for guarded trials and the original demo JSON. Synthetic cameras
+follow simulated wheel and gyro motion. `SIM Hide Tags` masks observations after draining.
+For historical desktop routines only, set `$env:FRC999_LEGACY_SIM = '1'` before starting
+the simulator from that terminal. Remove the variable to restore trial simulation.
+See [desktop checks](TRIAL_EVIDENCE.md). Hardware ignores this variable.
+
+## Separate calibration branch
 
 Start with [wheel zero and guarded Test](START_HERE_2026.md), then
 [custom field and two Pis](FIELD_AND_PHOTONVISION_2026.md) and
