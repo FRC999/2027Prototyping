@@ -14,7 +14,7 @@ Clone `https://github.com/FRC999/2027Prototyping.git` with
 on that branch, run `git pull --ff-only`. Preserve local site changes. Use
 [CONTINUE.md](https://github.com/FRC999/2027Prototyping/blob/codex/2026-worlds-measured-chassis/CONTINUE.md) for the full restart checklist and next questions.
 
-> Read CONTINUE.md at the repository root. Follow its restart checklist for Team 999, summarize the current branch, evidence and unresolved questions, then wait for my next task. Keep hardware disabled and do not deploy.
+> Read CONTINUE.md and follow the Team 999 restart checklist on codex/2026-worlds-measured-chassis. Review the four disabled wheel captures and timing CSVs. Summarize the 861 ms overrun, the left-side alignment shift and the next offline diagnostic step, then wait for me. Keep the existing offsets and all motion locks. Do not deploy, arm or enable.
 
 Read the repository's `VisionTestingAndCalibration/AGENTS.md`, then the newest
 sections of `SESSION_STATE.md` and `RESEARCH_HANDOFF.md` under `MechaRAMS vision system`.

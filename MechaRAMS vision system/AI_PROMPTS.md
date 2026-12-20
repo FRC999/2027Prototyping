@@ -1,5 +1,14 @@
 # AI Prompt Log
 
+## 2026-12-20 | Disabled wheel checks and handoff
+
+The mentor supplied six tag poses and usable limits, requested a verified Pi B
+clone, and deferred camera work. After verified log cleanup and a competition
+backup, the mentor authorized deployment of the locked drive build on blocks.
+Keep the Worlds offsets. Compare two captures before and two after a new laser
+alignment and power cycle, investigate timing before motion and publish a
+portable GitHub restart prompt. See [CONTINUE.md](../CONTINUE.md).
+
 ## 2026-12-20 | Xbox controls and mode selection
 
 The mentor selected Xbox port 0 with both bumpers, left stick translation

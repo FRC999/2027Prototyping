@@ -45,6 +45,10 @@ No automatic heading correction masks drift.
 
 ## Hardware status and later work
 
+On December 20 the team deployed `63a8056` and completed four disabled
+captures on blocks. Review [the measured angles and timing](wheel-checks/2026-12-20/README.md)
+before proceeding. Resolve the loop timing issue before any powered check.
+
 Both real drive options are locked in [PracticeStation](../VisionTestingAndCalibration/src/main/java/frc/robot/trial/PracticeStation.java).
 **LOCKED** is expected. Selection cannot grant approval. REAL_PRACTICE_APPROVED
 is false, REAL_CHECK_SPEED_MPS is zero and REAL_TRIAL_PROFILE is false.

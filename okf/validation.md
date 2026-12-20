@@ -7,6 +7,10 @@ tags: [testing, simulation, localization]
 
 # Driver practice at 422f6d3 | 2026-12-20
 
+**Later hardware evidence at `63a8056`** — [Four disabled wheel checks](../MechaRAMS%20vision%20system/wheel-checks/2026-12-20/README.md)
+show a peak 861.406 ms cycle on capture 3 and 20.369 ms on capture 4.
+Investigate before motion. The following results are desktop-only.
+
 WPILib 2026 compilation, 117 JUnit tests, JaCoCo gate and JAR passed.
 [Driver practice](../MechaRAMS%20vision%20system/DRIVER_PRACTICE.md) is the
 new default. No hardware was connected, enabled or deployed by the assistant.

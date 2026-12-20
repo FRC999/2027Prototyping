@@ -2,6 +2,10 @@
 
 ## 2026-12-20
 
+- Recorded [disabled wheel captures and timing](../MechaRAMS%20vision%20system/wheel-checks/2026-12-20/README.md)
+  from deployed `63a8056`. Added the six-tag draft, Pi B status and the
+  [cross-laptop restart](../CONTINUE.md). Offsets and motion locks unchanged.
+
 - Added [driver practice and straight checks](../MechaRAMS%20vision%20system/DRIVER_PRACTICE.md)
   at `422f6d3`. See [desktop evidence and unresolved sensor stop](validation.md).
 

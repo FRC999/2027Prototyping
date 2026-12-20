@@ -1,5 +1,75 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-20 | Deployed drive build and four disabled captures
+
+[Read the hardware record and portable CSVs](wheel-checks/2026-12-20/README.md)
+before using earlier notes. Team 999 deployed the build from `63a8056` over
+USB. Its hash was verified on the roboRIO. MOD0Turn was online again and the
+CANivore was updated to 26.1.0.0. Driver Station stayed disabled on blocks.
+All four captures reached REVIEW. No offsets were edited. Both real drive
+choices remain locked. The team has not run powered steering or driven.
+
+**Next** — Diagnose the 861.406 ms full cycle on capture 3 offline. It did not
+recur on capture 4, but shorter overruns continued. The front and rear left
+pair means changed by −0.714° and −0.483° after realignment and a power cycle.
+Separate these two effects before deciding whether to correct any offset.
+Keep all protections. No fresh permission to deploy, arm or enable is implied.
+
+### Vision work deferred until after drive validation
+
+The original laptop has `C:\MechaRAMS\Team999-Pi-A-original-2026-12-20.img`
+(63,998,787,584 bytes, original SHA-256
+`59bbd04de35e72bf68863ff77d9e44cb2583bb58159cf09c229469a664c97447`)
+and `C:\MechaRAMS\Team999-Pi-B-2026-12-20.img` (63,864,569,856 bytes).
+The second image was resized on a copy, checked and flashed. The team
+reported Etcher validation succeeded. Neither image is in Git. Pi B has
+not been boot-tested. With Pi A offline, verify Pi B boots, set a unique
+hostname (proposed `pv999-b`), check the address and team 999 and confirm
+rear camera identities before putting both on the same network.
+Follow [Pi setup](FIELD_AND_PHOTONVISION_2026.md). Check all four cameras
+at operating resolution with the available ChArUco board, recalibrate as
+needed and remeasure positions, roll, pitch and yaw. No camera calibration
+or custom layout was applied to the drive profile.
+
+## 2026-12-20 | Custom field survey draft
+
+Team 999 confirmed all coordinates are in meters. Tags 29 and 30 are
+vertical and face +X. Tags 31 and 32 are vertical and face +Y into the field.
+Angles follow the [field survey convention](FIELD_AND_PHOTONVISION_2026.md).
+Zero roll assumes upright printing.
+
+| AprilTag ID | X (m) | Y (m) | Z (m) | Facing | Roll | Pitch | Yaw |
+|---|---:|---:|---:|---|---:|---:|---:|
+| 19 | 7.5 | 1.022 | 0.686 | −X | 0° | 0° | 180° |
+| 20 | 7.5 | 0.667 | 0.687 | −X | 0° | 0° | 180° |
+| 29 | 0 | 3.021 | 0.551 | +X | 0° | 0° | 0° |
+| 30 | 0 | 3.453 | 0.556 | +X | 0° | 0° | 0° |
+| 31 | 4 | 0 | 0.54 | +Y | 0° | 0° | +90° |
+| 32 | 3.5682 | 0 | 0.54 | +Y | 0° | 0° | +90° |
+
+Tag 30 is 432 mm farther along +Y and 5 mm higher than tag 29.
+Tag 31 is 431.8 mm farther along +X than tag 32 at the same height.
+Tag 19 is 355 mm farther along +Y and 1 mm lower than tag 20.
+
+Tags 19 and 20 face straight along −X from X = 7.5 m. Their Y positions
+are offset from those of tags 29 and 30. The draft assumes upright, plumb
+mounts for zero roll and pitch.
+
+The [six-tag calibration layout](field-surveys/2026-12-20/practice-field.json)
+uses X = 7.5 m to include the far tag faces. Width Y = 5 m is provisional.
+Team 999 uses standard 2026 FRC 36h11 tags in custom locations. The field
+creator round trip preserved the bytes. WPILib 2026 loaded all six poses
+and verified their centers and rotations.
+
+A protrusion below tags 19 and 20 limits usable space to X = 7 m. Keep the
+last 0.5 m out of driving plans. The tag JSON cannot enforce this limit.
+Confirm the width and survey the full obstacle footprint before creating
+a robot-only restricted-area plan. Allow additional clearance for robot
+extent, tracking error and stopping distance. No motion approval.
+
+The demo field and paired areas remain unchanged. At survey time MOD0Turn
+was absent. It subsequently returned as ID 12. See the newer hardware record above.
+
 ## 2026-12-20 | Driver practice desktop checks at 422f6d3
 
 [Manual driving](DRIVER_PRACTICE.md) is now the default. The camera pipeline

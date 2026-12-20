@@ -2,9 +2,18 @@
 
 **Paste this into a new chat with the checkout open**
 
-> Read CONTINUE.md at the repository root. Follow its restart checklist for Team 999, summarize the current branch, evidence and unresolved questions, then wait for my next task. Keep hardware disabled and do not deploy.
+> Read CONTINUE.md and follow the Team 999 restart checklist on codex/2026-worlds-measured-chassis. Review the four disabled wheel captures and timing CSVs. Summarize the 861 ms overrun, the left-side alignment shift and the next offline diagnostic step, then wait for me. Keep the existing offsets and all motion locks. Do not deploy, arm or enable.
 
 ## Team 999 measured chassis | 2026-12-20
+
+**Latest checkpoint** — The drive JAR from `63a8056` was deployed and verified.
+All four wheel captures ran disabled on blocks. The last observed robot profile
+was `2026 MANUAL DRIVE`. Keep the existing offsets. Begin with the
+[wheel record and timing analysis](MechaRAMS%20vision%20system/wheel-checks/2026-12-20/README.md)
+and its two CSVs. No robot connection is needed. The 861 ms pause on capture
+3 did not recur on capture 4, but shorter overruns persisted. No powered
+steering or drive validation has occurred. The older workbook and calibration
+guide refer to a different branch and startup profile. Stay on this branch.
 
 Use this site branch for the [remeasured chassis](MechaRAMS%20vision%20system/CHASSIS_2026.md).
 It extends the locked trial profile at `9a837c8`. Geometry commit `f5db4c9` replaces
@@ -70,13 +79,14 @@ file is absent. Open the repository root in your assistant and the
 | `7925be6` | All 11 routes previewed and checked with a reviewed v2 start, heading, step, turn and map |
 | `f5db4c9` | Remeasured steering pivot spacings in CTRE and PathPlanner |
 | `422f6d3` | Camera-independent driver practice and separate straight check, both locked on hardware |
+| `63a8056` | Deployed source for both disabled wheel-check sessions. The handoff adds evidence and documentation. |
 
 All future work uses the 2026 Worlds chassis. The 2025 robot and older BLine
 experiments are historical. See the [other teams and prototype review](MechaRAMS%20vision%20system/REVIEW_2026.md).
 The site branch uses 567 mm track width and 565 mm wheelbase. Wheel radius is unverified.
 It ships with synthetic demo files, empty real mounts, no approved digest,
-`REAL_MOTION = null` and `REAL_LIMITS = null`. No encoder calibration or robot run
-was verified in this handoff. Preserve the locks. Simulator success cannot establish
+`REAL_MOTION = null` and `REAL_LIMITS = null`. Disabled captures verified sensor readback only.
+Preserve the locks. Simulator success cannot establish
 physical accuracy or safe stopping distance.
 
 ## Reproduce the work without a robot
@@ -107,14 +117,18 @@ $env:JAVA_HOME = 'C:\Users\Public\wpilib\2026\jdk'
 
 ## Questions for the next session
 
-Start with the firmware inventory and independent wheel checks. Can the
+Start offline with capture 3 at 19.778252 s in the second log. What caused the
+long user-code cycle? How can the team isolate power cycling from realignment
+when checking the left modules? Separately, can the
 [full-stick simulated sensor stop](okf/validation.md) be isolated? After
-drive validation, preserve both Pi cards, review ChArUco calibration at the
+drive validation, boot the cloned Pi B in isolation, review ChArUco calibration at the
 operating resolution and remeasure all four mount positions and angles.
 
-1. Has the team saved a newer calibration commit or site branch? Where are the
-   four measured transforms, wheel checks, Pi exports, surveyed tag file, logs and
-   independent reference measurements?
+1. Check for newer evidence since the [session notes](MechaRAMS%20vision%20system/SESSION_STATE.md).
+   The [six-tag survey](MechaRAMS%20vision%20system/field-surveys/2026-12-20/practice-field.json)
+   is a draft outside the deployment tree. X extends to 7.5 m at the tags
+   but only 7 m is usable before allowing for robot clearance. The measured
+   camera transforms, Pi identities and verified boundaries are pending.
 2. Where are the final field boundaries, named element footprints including
    overhangs, center and front survey marks, chosen step and turn? Which route
    should be evaluated first after the walkthrough?

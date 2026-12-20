@@ -17,8 +17,9 @@ Team 999 [remeasured this chassis](../MechaRAMS%20vision%20system/CHASSIS_2026.m
 At `f5db4c9`, CTRE and PathPlanner use 567 mm track width and 565 mm wheelbase.
 The bare frame is 698.5 mm square. Effective wheel radius still needs a roll test.
 
-Use `codex/2026-worlds-four-camera` for initial calibration. The
-[student procedure](https://github.com/FRC999/2027Prototyping/blob/codex/localization-health-trajectories/MechaRAMS%20vision%20system/START_HERE_2026.md) covers manual zeroing, disabled
+Stay on `codex/2026-worlds-measured-chassis`. See the [hardware record](../MechaRAMS%20vision%20system/wheel-checks/2026-12-20/README.md)
+for four disabled captures and the unresolved timing issue. The older
+[student procedure](../MechaRAMS%20vision%20system/START_HERE_2026.md) covers manual zeroing, disabled
 readback and a separate guarded Test steering check. Verify the physical
 forward mark to avoid a 180° reversal. Follow the laser label and manual.
 Each camera needs its own calibration and transform. There are no verified

@@ -15,4 +15,4 @@ latest recorded evidence when this snapshot ages.
 - [Change history](log.md) tracks this bundle.
 
 This directory is the Git copy of the [Open Knowledge Format bundle](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md).
-The human entry point is [CONTINUE.md](https://github.com/FRC999/2027Prototyping/blob/codex/localization-health-trajectories/CONTINUE.md) in the repository root.
+The human entry point is [CONTINUE.md](../CONTINUE.md) in the repository root.
