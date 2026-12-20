@@ -41,6 +41,7 @@ import frc.robot.commands.GuardedBLineTravelCommand;
 import frc.robot.lib.BLine.FollowPath;
 import frc.robot.util.BLineRouteFactory;
 import frc.robot.subsystems.DriveSubsystem;
+import frc.robot.trial.PracticeStation;
 import frc.robot.subsystems.WheelZeroCheck;
 import frc.robot.subsystems.SteerCheck;
 import frc.robot.subsystems.vision.CameraSurvey;
@@ -104,13 +105,19 @@ public class RobotContainer {
   private final CommandXboxController driverController =
       new CommandXboxController(OperatorConstants.DRIVER_CONTROLLER_PORT);
   private final DriveSubsystem drive = DriveSubsystem.create();
-  // Registered automatically with the CommandScheduler via SubsystemBase. Referenced by the A/B autos
-  // (single-tag strategy + covariance-model toggles) and by future boresight hooks (vision.getTargetX).
-  private final Vision vision = createVision();
+  // Manual driving starts without PhotonVision, cameras, surveys or a field layout.
+  private static final boolean DRIVE_ONLY = PracticeStation.selected();
+  private final Vision vision = DRIVE_ONLY ? null : createVision();
+  final PracticeStation practice;
   private final WheelZeroCheck wheelCapture = new WheelZeroCheck(drive);
   final SteerCheck steerCheck = new SteerCheck(drive, driverController.getHID(), wheelCapture);
 
   void enterSteerTest() {
+    if (practice != null) {
+      practice.cancel();
+      steerCheck.tick();
+      return;
+    }
     if (station != null) station.enterTest();
     vision.stopCameraJitterCaptureForTest();
     survey.stop("CANCELLED - Test");
@@ -119,9 +126,9 @@ public class RobotContainer {
   }
   // Diagnostic notebook only: no drivetrain command/reset, and no changes to fusion or auto tuning.
   private final RelativeLocalizationCheck relativeLocalizationCheck =
-      new RelativeLocalizationCheck(vision, drive::getPose, drive::getLastResetTimeSeconds,
+      DRIVE_ONLY ? null : new RelativeLocalizationCheck(vision, drive::getPose, drive::getLastResetTimeSeconds,
           this::stationary);
-  private final CameraSurvey survey = new CameraSurvey(vision, this::stationary);
+  private final CameraSurvey survey = DRIVE_ONLY ? null : new CameraSurvey(vision, this::stationary);
 
   private boolean stationary() {
     double rate = drive.getGyroYawRateRadiansPerSecond();
@@ -145,9 +152,10 @@ public class RobotContainer {
   final frc.robot.trial.TrialStation station;
 
   public RobotContainer() {
-    station = TRIAL_PROFILE
+    practice = DRIVE_ONLY ? new PracticeStation(drive, driverController.getHID()) : null;
+    station = !DRIVE_ONLY && TRIAL_PROFILE
         ? new frc.robot.trial.TrialStation(drive, vision, driverController.getHID()) : null;
-    if (TRIAL_PROFILE) {
+    if (DRIVE_ONLY || TRIAL_PROFILE) {
       // No default drive command in this profile. Explicitly register periodic telemetry and gyro refresh.
       drive.register();
       autoChooser.addDefaultOption("No Auto", Commands.none());
@@ -233,7 +241,7 @@ public class RobotContainer {
 
   /** Publishes a no-motion start check so the operator can verify VisionTest before enabling. */
   public void logVisionTestStartPreflight() {
-    if (TRIAL_PROFILE) return;
+    if (DRIVE_ONLY || TRIAL_PROFILE) return;
     var trustedStart = vision.getFreshTrustedSeedPose();
     boolean freshMultiTagAvailable = trustedStart.isPresent();
     boolean safeStart = freshMultiTagAvailable && isSafeVisionTestStart(trustedStart.get());
@@ -346,7 +354,11 @@ public class RobotContainer {
 
   private void configureCalibrationDashboard() {
     SmartDashboard.putData("Wheel Zero - Capture (Disabled Only)",
-        wheelCapture.beforeStarting(steerCheck::disarmForCapture).ignoringDisable(true));
+        wheelCapture.beforeStarting(() -> {
+          if (practice != null && DriverStation.isDisabled()) practice.cancel();
+          steerCheck.disarmForCapture();
+        }).ignoringDisable(true));
+    if (DRIVE_ONLY) return;
     SmartDashboard.putData(
         "Start Camera Jitter Capture (Disabled Only)",
         Commands.runOnce(vision::startCameraJitterCapture).ignoringDisable(true));

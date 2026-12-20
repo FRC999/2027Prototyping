@@ -3,6 +3,12 @@ package frc.robot.trial;
 /** One disabled arm permits one fresh Teleop hold. No automatic restart on recovery. */
 public final class TrialGuard {
   public enum Phase { IDLE, ARMED, WAIT_RELEASE, READY, RUNNING, ABORTED, COMPLETE }
+  // Only continuous manual practice can outlast a 20 s evaluation. Both retain the
+  // one-use disabled arm, 30 s ready window and release-to-abort behavior.
+  private final boolean practice;
+  public TrialGuard() { this(false); }
+  TrialGuard(boolean practice) { this.practice = practice; }
+
   private Phase phase = Phase.IDLE;
   private String reason = "NOT_RUN";
   private double deadline;
@@ -44,7 +50,7 @@ public final class TrialGuard {
     if (!active()) return false;
     if (!teleop || (!enabled && phase != Phase.ARMED)) abort("MODE_OR_DISABLE");
     else if (!fault.isEmpty()) abort(fault);
-    else if (!(now < deadline)) abort("TIMEOUT");
+    else if (!Double.isFinite(now) || !(now < deadline)) abort("TIMEOUT");
     else if (enabled) {
       switch (phase) {
         case ARMED, WAIT_RELEASE -> {
@@ -54,7 +60,7 @@ public final class TrialGuard {
         case READY -> {
           if (left && right) {
             phase = Phase.RUNNING;
-            deadline = now + 20;
+            deadline = practice ? Double.POSITIVE_INFINITY : now + 20;
             reason = "HOLD_TO_RUN";
           }
         }

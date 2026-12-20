@@ -1,0 +1,65 @@
+package frc.robot.trial;
+
+import com.ctre.phoenix6.StatusCode;
+import com.ctre.phoenix6.controls.NeutralOut;
+import com.ctre.phoenix6.swerve.SwerveModule;
+import com.ctre.phoenix6.swerve.SwerveRequest;
+import edu.wpi.first.math.kinematics.SwerveModuleState;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.Timer;
+import frc.robot.subsystems.DriveSubsystem;
+
+/** Shared Phoenix-side 80 ms output watchdog for mutually exclusive Teleop profiles. */
+final class TeleopOutput {
+  private final DriveSubsystem drive;
+  private final NeutralOut off = new NeutralOut();
+  private volatile double expires;
+  private volatile boolean tripped;
+
+  private final SwerveRequest neutral = (params, modules) -> {
+    for (var module : modules) module.apply(off, off);
+    return StatusCode.OK;
+  };
+
+  TeleopOutput(DriveSubsystem drive) { this.drive = drive; }
+
+  void begin() {
+    tripped = false;
+    expires = 0;
+  }
+
+  boolean expired(double now) { return tripped || (expires > 0 && now >= expires); }
+
+  void trip() { tripped = true; }
+
+  void stop() {
+    expires = 0;
+    drive.setControl(neutral);
+  }
+
+  void send(SwerveModuleState[] targets, double tick, double deadline) {
+    var requests = new SwerveModule.ModuleRequest[targets.length];
+    for (int i = 0; i < targets.length; i++) {
+      requests[i] = new SwerveModule.ModuleRequest().withState(targets[i])
+          .withDriveRequest(SwerveModule.DriveRequestType.Velocity)
+          .withSteerRequest(SwerveModule.SteerRequestType.Position);
+    }
+    double until = Math.min(deadline, tick + .08);
+    double now = Timer.getFPGATimestamp();
+    if (expired(now) || now >= until) {
+      tripped = true;
+      stop();
+      return;
+    }
+    expires = until;
+    drive.setControl((params, modules) -> {
+      if (tripped || Timer.getFPGATimestamp() >= until || !DriverStation.isTeleopEnabled()
+          || !DriverStation.isDSAttached() || DriverStation.isFMSAttached()) {
+        tripped = true;
+        return neutral.apply(params, modules);
+      }
+      for (int i = 0; i < modules.length; i++) modules[i].apply(requests[i]);
+      return StatusCode.OK;
+    });
+  }
+}

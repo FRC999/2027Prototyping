@@ -96,6 +96,7 @@ public class TrialScreen {
     System.out.println("SCREEN PASS "+route+" "+action);
   }
   public static void main(String[] args) {
+    System.setProperty("frc999.trialSim", "true");
     RobotBase.startRobot(() -> {
       var robot = new Robot();
       new Thread(() -> {

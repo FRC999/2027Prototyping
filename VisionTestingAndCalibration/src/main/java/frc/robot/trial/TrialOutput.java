@@ -1,13 +1,8 @@
 package frc.robot.trial;
 
-import com.ctre.phoenix6.StatusCode;
-import com.ctre.phoenix6.controls.NeutralOut;
-import com.ctre.phoenix6.swerve.SwerveModule;
-import com.ctre.phoenix6.swerve.SwerveRequest;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
-import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Timer;
 import frc.robot.subsystems.DriveSubsystem;
 import org.littletonrobotics.junction.Logger;
@@ -16,36 +11,28 @@ import org.littletonrobotics.junction.Logger;
 final class TrialOutput {
   private final DriveSubsystem drive;
   private final TrialCourse course;
-  private final NeutralOut off = new NeutralOut();
-  private volatile double expires;
-  private volatile boolean tripped;
+  private final TeleopOutput output;
   private ChassisSpeeds previous = new ChassisSpeeds();
   private double lastTime;
   private SwerveModuleState[] hold;
 
-  private final SwerveRequest neutral = (params, modules) -> {
-    for (var module : modules) module.apply(off, off);
-    return StatusCode.OK;
-  };
-
   TrialOutput(DriveSubsystem drive, TrialCourse course) {
     this.drive = drive;
     this.course = course;
+    output = new TeleopOutput(drive);
   }
 
   void begin(double now) {
     previous = new ChassisSpeeds();
     lastTime = now - .02;
     hold = null;
-    tripped = false;
-    expires = 0;
+    output.begin();
   }
 
-  boolean expired(double now) { return tripped || (expires > 0 && now >= expires); }
+  boolean expired(double now) { return output.expired(now); }
 
   void stop() {
-    expires = 0;
-    drive.setControl(neutral);
+    output.stop();
     Logger.recordOutput("Trial/AppliedRobot", new ChassisSpeeds());
   }
 
@@ -54,7 +41,7 @@ final class TrialOutput {
     lastTime = tick;
     if (!Double.isFinite(desired.vxMetersPerSecond + desired.vyMetersPerSecond
         + desired.omegaRadiansPerSecond)) {
-      tripped = true;
+      output.trip();
       stop();
       return;
     }
@@ -82,29 +69,8 @@ final class TrialOutput {
       targets = drive.getKinematics().toSwerveModuleStates(next);
     }
     previous = next;
-    var requests = new SwerveModule.ModuleRequest[targets.length];
-    for (int i = 0; i < targets.length; i++) {
-      requests[i] = new SwerveModule.ModuleRequest().withState(targets[i])
-          .withDriveRequest(SwerveModule.DriveRequestType.Velocity)
-          .withSteerRequest(SwerveModule.SteerRequestType.Position);
-    }
-    double until = Math.min(deadline, tick + .08);
-    double now = Timer.getFPGATimestamp();
-    if (expired(now) || now >= until) {
-      tripped = true;
-      stop();
-      return;
-    }
-    expires = until;
-    drive.setControl((params, modules) -> {
-      if (tripped || Timer.getFPGATimestamp() >= until || !DriverStation.isTeleopEnabled()
-          || !DriverStation.isDSAttached() || DriverStation.isFMSAttached()) {
-        tripped = true;
-        return neutral.apply(params, modules);
-      }
-      for (int i = 0; i < modules.length; i++) modules[i].apply(requests[i]);
-      return StatusCode.OK;
-    });
-    Logger.recordOutput("Trial/AppliedRobot", next);
+    output.send(targets, tick, deadline);
+    Logger.recordOutput("Trial/AppliedRobot", output.expired(Timer.getFPGATimestamp())
+        ? new ChassisSpeeds() : next);
   }
 }
