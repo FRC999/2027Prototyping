@@ -29,11 +29,60 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
  assert.deepEqual(await download('save'),fs.readFileSync(field));
  await open('areaFile',areas);
  await waitText('msg','1 restricted');
+ assert.deepEqual(await download('areaSave'),fs.readFileSync(areas));
+ await waitText('summary','11 clear / 0 blocked');
+ const fixture=JSON.parse(fs.readFileSync(resolve(root,'VisionTestingAndCalibration/src/test/resources/preview.json')));
+ const routes=await page.evaluate(f=>evaluateRoutes(f.course,8,4,f.areas),fixture);
+ assert.deepEqual(routes.map(r=>r.name),Object.keys(fixture.expected));
+ for(const r of routes){
+   const targets=r.legs.map(({to:p})=>[p.x,p.y,p.heading].map(n=>+n.toFixed(9)));
+   assert.deepEqual(targets,fixture.expected[r.name]);
+   assert.equal(r.blocker,fixture.blocked[r.name]||'');
+ }
+ const upload=data=>open('areaFile',{name:'plan.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
+ const {course,...legacy}=JSON.parse(fs.readFileSync(areas));
+ await upload({...legacy,version:1});
+ await waitText('report','Imported v1');
+ assert(await page.locator('#areaSave').isDisabled());
+ assert.equal(await page.locator('#routes tr').count(),0);
+ await click('demo');
+ await waitText('summary','11 clear');
  await click('addArea');
  const controls=page.locator('#areas tr').last().locator('input');
  for(const [i,v] of ['Crossbar','3.95','1.9','4.1','2.1'].entries())
    await controls.nth(i).fill(v);
- await page.locator('#margin').fill('0.9');
+ await waitText('summary','5 clear / 6 blocked');
+ const route=name=>page.getByRole('button',{name,exact:true});
+ const row=name=>page.locator('#routes tr').filter({has:route(name)});
+ assert.match(await row('FORWARD').innerText(),/Leg 1 \/ Crossbar/);
+ assert.match(await row('REVERSE').innerText(),/Clear/);
+ await route('SQUARE_LEFT').click();
+ await click('zoom');
+ await waitText('detail','4. 2.500, 2.000');
+ await click('all');
+ for(const [key,value] of Object.entries({heading:181,x:-1,y:5,step:0,turn:180,clearance:-1,corridor:0})){
+   await page.fill('#'+key,String(value));
+   assert.equal(await page.locator('#routes tr').count(),0);
+   assert(await page.locator('#areaSave').isDisabled());
+   await page.fill('#'+key,String(course[key]));
+ }
+ await page.fill('#x','0.9');
+ await waitText('summary','11 blocked');
+ assert.match(await row('CW').innerText(),/Field boundary/);
+ await page.fill('#x','3.1');
+ assert.match(await row('CCW').innerText(),/Crossbar/);
+ await page.fill('#x','2.5');
+ await page.fill('#heading','90');
+ assert.match(await row('FORWARD').innerText(),/2.500, 2.600/);
+ assert.match(await row('RIGHT').innerText(),/Crossbar/);
+ const rotated=await download('areaSave');
+ assert.equal(JSON.parse(rotated).course.heading,90);
+ await click('demo');
+ await upload(JSON.parse(rotated));
+ await page.waitForFunction(()=>document.getElementById('heading').value==='90');
+ await upload({...legacy,course:{...course,heading:'90'}});
+ await waitText('report','not loaded');
+ await click('demo');
  await waitText('msg','2 restricted');
 
  const data=await download('areaSave');
@@ -53,6 +102,7 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
  const generated=await download('save');assert.deepEqual(Object.keys(JSON.parse(generated)),['field','tags']);
  await click('addArea');
  for(const [i,v] of ['East wall','7.5','0','8','4'].entries())await controls.nth(i).fill(v);
+ await click('demo');
  const custom=await download('areaSave');
  assert.equal(JSON.parse(custom).fieldSha256,sha(generated));
  await open('fieldFile',{name:'layout.json',mimeType:'application/json',buffer:generated});
@@ -60,7 +110,13 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
  await open('areaFile',{name:'map.json',mimeType:'application/json',buffer:custom});
  await waitText('msg','1 restricted');
  assert.deepEqual(await download('areaSave'),custom);
+ if(process.env.CAPTURE_PREVIEW){
+   await open('fieldFile',field);await waitText('msg','Add at least');
+   await upload(JSON.parse(data));await waitText('summary','6 blocked');
+   await click('zoom');
+   await page.locator('#preview').screenshot({path:process.env.CAPTURE_PREVIEW});
+ }
  assert.deepEqual(errors,[]);
- console.log('PASS local HTML uploads, two downloads, byte pairing, named areas, bad coordinates, removal, stale files, round trip');
+ console.log('PASS all route targets, blockers, rotation, v1 upgrade, v2 validation, local HTML uploads, two downloads, byte pairing, named areas, bad coordinates, removal, stale files, round trip');
  } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

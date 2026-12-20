@@ -17,17 +17,19 @@ The checked-in **8 × 4 m two-tag field is a demonstration**. No measurements of
 
 ## 2. Make the file
 
-The [field creator](tools/field-creator.html) exports named rectangular footprints
-in `practice-areas.json` beside `practice-field.json` in the robot's deploy/apriltags
-folder. Only the tag file goes to the Pis. The approved areas checksum also binds
-the exact layout bytes. Startup rejects missing, malformed or mismatched maps.
-**Trial Areas** shows the count and revision. **Trial Blocker** names the first
-blocked leg and area or field boundary. See [steps 5-7 and the desktop exercise](POST_CALIBRATION.md).
+The [field creator](tools/field-creator.html) previews all 11 trials. Open the exact
+`practice-field.json` then `practice-areas.json` from the robot's deploy/apriltags folder.
+The v2 plan holds the start X/Y, heading, step, turn, two margins and named boxes.
+Only the field goes to both Pis. Older v1 maps must be completed and re-exported.
+**Trial Plan** shows the loaded geometry. **Trial Areas** shows the count and revision.
+**Trial Blocker** names the first blocked leg and area or boundary. Selecting a preview
+does not arm or select a robot route. See [student pages 5-7 and 11-13](POST_CALIBRATION.md).
 
 For calibration only, you can download the tag layout without entering any areas.
 To add them later open the exact layout in the trial branch creator. In section 3 click
 **+ Add restricted area**. Enter each name and measured Min X, Min Y, Max X and Max Y in
-meters. Verify every red box in section 4 and click **Download practice-areas.json**.
+meters. Enter the seven reviewed measurements in section 4, inspect the map and
+route table in section 5 and click **Download practice-areas.json** in section 6.
 Re-export and review the pair if either file changes. Never import the areas into PhotonVision.
 
 1. In File Explorer open the repository, **MechaRAMS vision system → tools → [field-creator.html](tools/field-creator.html)**. Double-click the local file or right-click **Open with → Microsoft Edge**. On GitHub download the raw file first. It works offline. It does not save edits on closing.

@@ -2,12 +2,18 @@
 
 ## Post-calibration branch for the 2026 Worlds chassis
 
-The [field creator](tools/field-creator.html) exports named rectangular footprints
-in `practice-areas.json` beside `practice-field.json` in the robot's deploy/apriltags
-folder. Only the tag file goes to the Pis. The approved areas checksum also binds
-the exact layout bytes. Startup rejects missing, malformed or mismatched maps.
-**Trial Areas** shows the count and revision. **Trial Blocker** names the first
-blocked leg and area or field boundary. See [steps 5-7 and the desktop exercise](POST_CALIBRATION.md).
+The [field creator](tools/field-creator.html) previews all 11 trials. Open the exact
+`practice-field.json` then `practice-areas.json` from the robot's deploy/apriltags folder.
+The v2 plan holds the start X/Y, heading, step, turn, two margins and named boxes.
+Only the field goes to both Pis. Older v1 maps must be completed and re-exported.
+**Trial Plan** shows the loaded geometry. **Trial Areas** shows the count and revision.
+**Trial Blocker** names the first blocked leg and area or boundary. Selecting a preview
+does not arm or select a robot route. See [student pages 5-7 and 11-13](POST_CALIBRATION.md).
+
+Run page 11 with the synthetic pair before using site data. At 0° the Crossbar
+blocks FORWARD. At +90° it blocks RIGHT. Check the same selection in disabled
+preflight. Record any discrepancy and stop. Preserve controller and pose logs
+for the intermittent FORWARD timeout described in [desktop evidence](TRIAL_EVIDENCE.md).
 
 Use [student instructions](POST_CALIBRATION.md) or the [printable guide](POST_CALIBRATION.pdf)
 on `codex/localization-health-trajectories`. The shipped hardware profile is locked.

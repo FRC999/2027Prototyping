@@ -1,5 +1,29 @@
 # 2026 Worlds post-calibration trials | Desktop verification
 
+## Reviewed plan v2 | 2026-12-20
+
+On the 2026 trial branch after e751554, 112 JUnit tests, JaCoCo verification and
+the robot JAR build passed. The offline Chromium test and robot loader checked
+all 11 routes against the same independent +90° fixture, including every pose,
+a second-leg conflict and a diagonal conflict. Browser checks also covered
+closed boundaries, invalid inputs, legacy import and exact download round trips.
+Java checked malformed plans, mismatched margins, altered starts and review hashes.
+
+With the browser's two-box demo, the desktop robot refused FORWARD at 0° with
+**Leg 1 / Crossbar** and completed REVERSE. Changing only heading to +90° in a
+disposable copy blocked RIGHT on the same leg and box. Using the normal demo,
+FOLLOW_FORWARD and SQUARE_LEFT completed. Hiding tags aborted FORWARD on MULTITAG_GAP.
+One FORWARD run stopped with **PRECISION_TIMEOUT** while health read OK. Three
+fresh JVM repeats finished. Cause unresolved. Investigate tracking, dwell and
+scheduler timing before drawing conclusions about gains. Keep the timeout intact.
+One completed follower run also showed a transient sensor stop after completion.
+These checks used simulation only. Earlier all-route results below predate v2.
+
+Run `node "MechaRAMS vision system/tools/field-creator.test.cjs"` from the repository
+root with Node, Playwright and its Chromium installed. Supply an optional unused
+output path to write the Crossbar plan for an isolated desktop copy. Follow page 11
+for the file placement. Use the normal, unmodified checkout for the baseline tests.
+
 Base revision `1df6bae`, branch `codex/localization-health-trajectories`. See the
 [student guide](POST_CALIBRATION.md) and [printable copy](POST_CALIBRATION.pdf).
 

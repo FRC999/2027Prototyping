@@ -41,9 +41,13 @@ public final class TrialStation {
         sim ? TrialSettings.SIM_LIMITS : TrialSettings.REAL_LIMITS);
     areas = RestrictedAreas.load(Filesystem.getDeployDirectory().toPath()
         .resolve(VisionConstants.APRILTAG_LAYOUT_RESOURCE), VisionConstants.FIELD_LENGTH_METERS,
-        VisionConstants.FIELD_WIDTH_METERS, sim, TrialSettings.REVIEWED_AREAS_SHA256);
-    TrialCourse settings = sim ? TrialSettings.SIM_COURSE : TrialSettings.REAL_COURSE;
-    course = settings == null ? null : settings.withAreas(areas.boxes());
+        VisionConstants.FIELD_WIDTH_METERS, sim, TrialSettings.REVIEWED_AREAS_SHA256,
+        sim ? TrialSettings.SIM_MOTION : TrialSettings.REAL_MOTION);
+    course = areas.course();
+    SmartDashboard.putString("Trial Plan", course == null ? "LOCKED" : String.format(
+        java.util.Locale.ROOT, "X %.3f Y %.3f m / %.2f deg / step %.3f m / turn %.2f deg",
+        course.start().getX(), course.start().getY(), course.start().getRotation().getDegrees(),
+        course.stepMeters(), course.turnDegrees()));
     runner = new TrialRunner(drive, course);
     SmartDashboard.putString("Trial Areas", areas.ready()
         ? "LOADED / " + areas.boxes().size() + " / " + areas.areasHash().substring(0, 12)
@@ -79,7 +83,7 @@ public final class TrialStation {
   private void reference() {
     if (!DriverStation.isDisabled() || guard.active() || !stationary()) return;
     // Real: establish wheel-only baseline at the current fused estimate. Never move the estimator.
-    if (sim) drive.resetPose(course.start());
+    if (sim && course != null) drive.resetPose(course.start());
     monitor.clear();
     referenced = true;
   }
@@ -92,9 +96,8 @@ public final class TrialStation {
 
   private String fault(TrialCourse.Route route, boolean moving) {
     blocker = "";
-    if (course == null) return "COURSE_LOCKED";
     if (!areas.ready()) return areas.status();
-    if (!course.valid() || VisionConstants.CUSTOM_FIELD_LAYOUT.getTags().size() < 2)
+    if (course == null || !course.valid() || VisionConstants.CUSTOM_FIELD_LAYOUT.getTags().size() < 2)
       return "COURSE_LOCKED";
     if (route == null || route == TrialCourse.Route.NONE) return "SELECT_ROUTE";
     double length = VisionConstants.FIELD_LENGTH_METERS, width = VisionConstants.FIELD_WIDTH_METERS;

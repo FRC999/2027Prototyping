@@ -43,19 +43,6 @@ public record TrialCourse(
     }
   }
 
-  /** Settings describe motion only. No trajectory qualifies until the paired area file loads. */
-  public TrialCourse(Pose2d start, double stepMeters, double turnDegrees,
-                     double speed, double acceleration, double yawRateDeg, double yawAccelDeg,
-                     double clearance, double corridor, double startTolerance, double headingToleranceDeg) {
-    this(start, stepMeters, turnDegrees, speed, acceleration, yawRateDeg, yawAccelDeg, clearance,
-        corridor, startTolerance, headingToleranceDeg, List.of());
-  }
-
-  TrialCourse withAreas(List<Box> areas) {
-    return new TrialCourse(start, stepMeters, turnDegrees, speed, acceleration, yawRateDeg, yawAccelDeg,
-        clearance, corridor, startTolerance, headingToleranceDeg, List.copyOf(areas));
-  }
-
   public boolean valid() {
     return start != null && finite(start) && keepOut != null && !keepOut.isEmpty()
         && keepOut.stream().allMatch(box -> box != null && box.valid())

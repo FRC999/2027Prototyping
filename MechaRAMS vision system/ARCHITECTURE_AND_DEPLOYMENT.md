@@ -2,12 +2,20 @@
 
 ## Post-calibration branch for the 2026 Worlds chassis
 
-The [field creator](tools/field-creator.html) exports named rectangular footprints
-in `practice-areas.json` beside `practice-field.json` in the robot's deploy/apriltags
-folder. Only the tag file goes to the Pis. The approved areas checksum also binds
-the exact layout bytes. Startup rejects missing, malformed or mismatched maps.
-**Trial Areas** shows the count and revision. **Trial Blocker** names the first
-blocked leg and area or field boundary. See [steps 5-7 and the desktop exercise](POST_CALIBRATION.md).
+The [field creator](tools/field-creator.html) previews all 11 trials. Open the exact
+`practice-field.json` then `practice-areas.json` from the robot's deploy/apriltags folder.
+The v2 plan holds the start X/Y, heading, step, turn, two margins and named boxes.
+Only the field goes to both Pis. Older v1 maps must be completed and re-exported.
+**Trial Plan** shows the loaded geometry. **Trial Areas** shows the count and revision.
+**Trial Blocker** names the first blocked leg and area or boundary. Selecting a preview
+does not arm or select a robot route. See [student pages 5-7 and 11-13](POST_CALIBRATION.md).
+
+At startup `RestrictedAreas.load` binds the plan to the exact layout bytes. Real runs
+require the SHA-256 of the whole plan in `TrialSettings.REVIEWED_AREAS_SHA256`.
+`REAL_MOTION` supplies the enforced margins, rates, accelerations and start tolerances.
+Both margin values must match the plan exactly. `REAL_LIMITS` controls health.
+A missing motion profile keeps the runner locked. No dashboard setting overrides
+the file. Reference resets only the parallel odometry on hardware.
 
 Use [student instructions](POST_CALIBRATION.md) or the [printable guide](POST_CALIBRATION.pdf)
 on `codex/localization-health-trajectories`. The shipped hardware profile is locked.

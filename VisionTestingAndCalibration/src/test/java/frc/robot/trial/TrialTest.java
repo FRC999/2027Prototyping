@@ -12,7 +12,8 @@ import org.junit.jupiter.api.Test;
 
 class TrialTest {
   private final TrialGuard g = new TrialGuard();
-  private final TrialCourse c = TrialSettings.SIM_COURSE.withAreas(
+  private final TrialCourse c = new TrialCourse(
+      new Pose2d(2.5, 2, Rotation2d.kZero), .6, 15, .45, .7, 35, 90, .65, .25, .12, 5,
       List.of(new TrialCourse.Box(5.9,.5,6.1,3.5,"Fixture")));
   private final LocalizationHealth h = new LocalizationHealth(4, TrialSettings.SIM_LIMITS);
 

@@ -1,5 +1,18 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-20 | Reviewed export and start preview verified
+
+Desktop v2 completed. See [results and remaining timeout](TRIAL_EVIDENCE.md).
+All 11 routes use the exported geometry. Java retains the enforced margins and
+motion settings. No hardware deployment. The checked-in map and pose are synthetic.
+The student packet now includes the start survey on page 12 and worksheet on 13.
+
+## 2026-12-20 | Trajectory preview and laptop handoff started
+
+Pulled codex/localization-health-trajectories at e751554. Add start pose, geometry
+and per-route checks in the offline tool. Keep calibration data and safeguards
+intact, verify against TrialCourse and prepare a checkout-relative continuation.
+
 ## 2026-12-20 | Restricted area integration verified on desktop
 
 [Field creator](tools/field-creator.html) exports paired files. Use the new

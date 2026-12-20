@@ -1,5 +1,13 @@
 # AI Prompt Log
 
+## 2026-12-20 | Reviewed trial geometry and portable handoff
+
+The mentor requested a start position and heading in the creator, all test
+paths with conflicts visible before running, an in-repository Google Open
+Knowledge Format bundle, current Markdown and an easy cross-laptop prompt.
+Use the reviewed export on the robot. Keep speeds and safety limits in Java.
+Push the work and put outstanding questions in the continuation instructions.
+
 ## 2026-12-20 | Field creator restrictions
 
 Mentor requested entry of restricted field-element areas in the field creator,

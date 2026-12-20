@@ -1,0 +1,66 @@
+{
+  "course": {
+    "x": 3,
+    "y": 2,
+    "heading": 90,
+    "step": 0.75,
+    "turn": 15,
+    "clearance": 0.15,
+    "corridor": 0.1
+  },
+  "areas": [
+    {
+      "name": "Corner",
+      "xMin": 2.25,
+      "yMin": 2.5,
+      "xMax": 2.5,
+      "yMax": 2.75
+    }
+  ],
+  "expected": {
+    "FORWARD": [
+      [3, 2.75, 90]
+    ],
+    "REVERSE": [
+      [3, 1.25, 90]
+    ],
+    "LEFT": [
+      [2.25, 2, 90]
+    ],
+    "RIGHT": [
+      [3.75, 2, 90]
+    ],
+    "CCW": [
+      [3, 2, 105]
+    ],
+    "CW": [
+      [3, 2, 75]
+    ],
+    "OUT_BACK": [
+      [3, 2.75, 90],
+      [3, 2, 90]
+    ],
+    "SQUARE_LEFT": [
+      [3, 2.75, 90],
+      [2.25, 2.75, 90],
+      [2.25, 2, 90],
+      [3, 2, 90]
+    ],
+    "SQUARE_RIGHT": [
+      [3, 2.75, 90],
+      [3.75, 2.75, 90],
+      [3.75, 2, 90],
+      [3, 2, 90]
+    ],
+    "DIAGONAL_TURN": [
+      [2.25, 2.75, 105]
+    ],
+    "FOLLOW_FORWARD": [
+      [3, 2.75, 90]
+    ]
+  },
+  "blocked": {
+    "SQUARE_LEFT": "Leg 2 / Corner",
+    "DIAGONAL_TURN": "Leg 1 / Corner"
+  }
+}
