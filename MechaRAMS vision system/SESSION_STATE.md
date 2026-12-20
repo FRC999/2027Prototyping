@@ -1,5 +1,14 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-20 | Portable handoff after 7925be6
+
+[Continuation prompt and outstanding questions](../CONTINUE.md) and the
+[in-repository OKF bundle](../okf/index.md) travel with the trial branch.
+Both student PDFs are in this directory. See [desktop evidence](TRIAL_EVIDENCE.md)
+for the intermittent FORWARD precision timeout and three successful repeats.
+Continue with controlled simulation and verified site measurements. Real motion
+remains locked. No hardware run or new calibration is claimed.
+
 ## 2026-12-20 | Reviewed export and start preview verified
 
 Desktop v2 completed. See [results and remaining timeout](TRIAL_EVIDENCE.md).

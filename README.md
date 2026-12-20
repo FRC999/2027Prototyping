@@ -1,5 +1,13 @@
 # 2027Prototyping | Team 999 MechaRAMS
 
+**New laptop** · [Continuation prompt and open questions](CONTINUE.md) ·
+[Google Open Knowledge Format bundle](okf/index.md) ·
+[Initial calibration workbook](MechaRAMS%20vision%20system/CALIBRATION_WORKBOOK_2026.pdf)
+
+On `codex/localization-health-trajectories`, open the local
+[field creator](MechaRAMS%20vision%20system/tools/field-creator.html) to survey the start,
+preview all 11 routes and export the reviewed robot plan. See page 12 of the trial packet.
+
 **After calibration**, use `codex/localization-health-trajectories` for guarded
 Teleop evaluations. [Student steps](MechaRAMS%20vision%20system/POST_CALIBRATION.md)
 · [Printable packet](MechaRAMS%20vision%20system/POST_CALIBRATION.pdf)

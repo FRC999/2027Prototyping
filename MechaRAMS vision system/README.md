@@ -1,5 +1,13 @@
 # MechaRAMS Vision System — Localization & Trajectory Analysis
 
+**Continue on another laptop** · [Restart prompt and open questions](../CONTINUE.md)
+· [OKF bundle](../okf/index.md) · [Calibration workbook](CALIBRATION_WORKBOOK_2026.pdf)
+
+The [offline field creator](tools/field-creator.html) now exports the surveyed
+start, heading, step and turn with the v2 map. See pages 11–13 in the
+[trial packet](POST_CALIBRATION.pdf) and [desktop evidence](TRIAL_EVIDENCE.md).
+Use the current 2026 branch instructions ahead of older research below.
+
 ## Post-calibration branch for the 2026 Worlds chassis
 
 Use [student instructions](POST_CALIBRATION.md) or the [printable guide](POST_CALIBRATION.pdf)

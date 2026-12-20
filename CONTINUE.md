@@ -1,0 +1,109 @@
+# Continue Team 999 vision development
+
+**Paste this into a new chat with the checkout open**
+
+> Read CONTINUE.md at the repository root. Follow its restart checklist for Team 999, summarize the current branch, evidence and unresolved questions, then wait for my next task. Keep hardware disabled and do not deploy.
+
+## Get the right branch on a different laptop
+
+Use Git with access to FRC999. In a new parent folder run these commands.
+
+```powershell
+git clone --branch codex/localization-health-trajectories https://github.com/FRC999/2027Prototyping.git
+Set-Location 2027Prototyping
+git status -sb
+git log -1 --oneline
+```
+
+For an existing clone first run `git status -sb`. Preserve changes, including local
+site data, before changing branches. On a clean checkout run `git fetch origin`,
+`git switch codex/localization-health-trajectories` and `git pull --ff-only`.
+Stop on divergence. A ZIP has no Git history. Check the branch selector if this
+file is absent. Open the repository root in your assistant and the
+`VisionTestingAndCalibration` subfolder in **WPILib VS Code 2026**.
+
+## Restart checklist for the assistant
+
+1. Check `git remote -v`, `git status -sb` and `git log -4 --oneline`. Verify the
+   branch above or an explicitly identified team site branch. On the clean trial
+   branch pull with `git pull --ff-only` before editing. Report the actual HEAD.
+   Do not discard changes or reset to an older revision listed here.
+2. Read [the project rules](VisionTestingAndCalibration/AGENTS.md),
+   [OKF index](okf/index.md), [session state](MechaRAMS%20vision%20system/SESSION_STATE.md),
+   [research handoff](MechaRAMS%20vision%20system/RESEARCH_HANDOFF.md) and
+   [2026 calibration](MechaRAMS%20vision%20system/START_HERE_2026.md).
+   Use the newest dated sections and resolve historical machine paths from this checkout.
+3. Inspect [student steps](MechaRAMS%20vision%20system/POST_CALIBRATION.md),
+   [trial evidence](MechaRAMS%20vision%20system/TRIAL_EVIDENCE.md),
+   [trial code](VisionTestingAndCalibration/src/main/java/frc/robot/trial)
+   and [deploy files](VisionTestingAndCalibration/src/main/deploy/apriltags).
+   Check for newer local site data. Confirm what was measured and what was simulated.
+4. Report status and the relevant questions below. Never infer approvals from
+   a previous chat. Keep drive, camera and survey parameters unchanged unless
+   supplied or measured. No real deployment, enabling or field motion in this restart.
+
+## Current state at the December 20, 2026 handoff
+
+| Revision | What it established |
+|---|---|
+| `1df6bae` on `codex/2026-worlds-four-camera` | Initial calibration, guarded Test steering and two Pis with four PhotonVision cameras |
+| `5b3cacb` | Guarded Teleop trials and continuous localization checks |
+| `e751554` | Robot-only restricted areas paired with the tag layout |
+| `7925be6` | All 11 routes previewed and checked with a reviewed v2 start, heading, step, turn and map |
+
+All future work uses the 2026 Worlds chassis. The 2025 robot and older BLine
+experiments are historical. See the [other teams and prototype review](MechaRAMS%20vision%20system/REVIEW_2026.md).
+The current branch uses the 2026 live drivetrain values pending measurement.
+It ships with synthetic demo files, empty real mounts, no approved digest,
+`REAL_MOTION = null` and `REAL_LIMITS = null`. No real calibration or robot run
+was verified in this handoff. Preserve the locks. Simulator success cannot establish
+physical accuracy or safe stopping distance.
+
+## Reproduce the work without a robot
+
+- Double-click [field-creator.html](MechaRAMS%20vision%20system/tools/field-creator.html)
+  in the checkout. Open `practice-field.json` followed by `practice-areas.json`
+  from `VisionTestingAndCalibration/src/main/deploy/apriltags`. Expect 11 clear
+  demo routes. Follow page 11 in the [trial packet](MechaRAMS%20vision%20system/POST_CALIBRATION.pdf)
+  for a six-route conflict. Page 12 covers the start survey. Page 13 is the record.
+  Use the [34-page workbook](MechaRAMS%20vision%20system/CALIBRATION_WORKBOOK_2026.pdf)
+  for initial calibration. The trial packet governs powered trajectories.
+- Build with the WPILib 2026 JDK and Gradle wrapper. A new laptop may need
+  network access for GradleRIO 2026.2.1 and vendor dependencies. Run from
+  `VisionTestingAndCalibration`. Use the installed JDK location if different.
+
+```powershell
+$env:JAVA_HOME = 'C:\Users\Public\wpilib\2026\jdk'
+.\gradlew.bat compileJava test jacocoTestCoverageVerification jar
+```
+
+- See [validation](okf/validation.md) for browser checks and simulator diagnostics.
+  Run the desktop harness with the robot disconnected. The 112 tests and
+  coverage passed. One clear FORWARD attempt timed out, then three completed.
+  The cause is open. Reproduce with logs before changing PID or deadlines.
+- Rebuild the trial PDF on Windows with Python 3, ReportLab and the standard
+  Calibri, Segoe UI and Consolas fonts using
+  `python "MechaRAMS vision system/tools/build-post-calibration.py"` from the root.
+
+## Questions for the next session
+
+1. Has the team saved a newer calibration commit or site branch? Where are the
+   four measured transforms, wheel checks, Pi exports, surveyed tag file, logs and
+   independent reference measurements?
+2. Where are the final field boundaries, named element footprints including
+   overhangs, center and front survey marks, chosen step and turn? Which route
+   should be evaluated first after the walkthrough?
+3. What measured stopping reserve, error budget, tracking corridor, start tolerances,
+   motion limits and localization thresholds has the mentor approved? Keep motion
+   locked while these remain unknown.
+4. Can the intermittent simulated FORWARD timeout be reproduced with per-loop
+   tracking and timing logs? Isolate it before tuning or claiming repeatability.
+
+## Keep the next handoff portable
+
+Update `SESSION_STATE.md` before and after substantial work, `AI_PROMPTS.md`,
+the relevant guides, this file and [OKF history](okf/log.md) together. Preserve
+the actual branch and evidence revision. Review and push authorized changes.
+Verify the remote hash. Downloads, unsaved browser inputs, robot files, Pi settings,
+ignored logs and unpushed branches do not transfer with Git. Record approved team
+storage locations and run IDs with the site revision. Keep credentials out of Git.

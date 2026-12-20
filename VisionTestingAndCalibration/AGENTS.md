@@ -1,5 +1,10 @@
 # Agent Contract
 
+On a new machine read [the restart checklist](../CONTINUE.md) and [OKF](../okf/index.md).
+Keep them aligned with Markdown session state and evidence. The v2 robot-only plan
+supplies start pose, step and turn. Keep speeds, start tolerances and mandatory
+safety margins in Java. Test geometry changes in both JUnit and the offline creator.
+
 This repository is a Team 999 MechaRAMS FRC vision, localization, trajectory, and calibration prototype.
 
 ## Current Architecture

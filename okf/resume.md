@@ -1,0 +1,26 @@
+---
+type: Playbook
+title: Resume Team 999 development on another laptop
+description: Load the active branch, project instructions, evidence and open questions without relying on chat history.
+tags: [handoff, git, frc999]
+---
+
+# Resume development
+
+Clone `https://github.com/FRC999/2027Prototyping.git` with
+`--branch codex/localization-health-trajectories`. For a clean existing checkout
+on that branch, run `git pull --ff-only`. Preserve local site changes. Use
+[CONTINUE.md](https://github.com/FRC999/2027Prototyping/blob/codex/localization-health-trajectories/CONTINUE.md) for the full restart checklist and next questions.
+
+> Read CONTINUE.md at the repository root. Follow its restart checklist for Team 999, summarize the current branch, evidence and unresolved questions, then wait for my next task. Keep hardware disabled and do not deploy.
+
+Read the repository's `VisionTestingAndCalibration/AGENTS.md`, then the newest
+sections of `SESSION_STATE.md` and `RESEARCH_HANDOFF.md` under `MechaRAMS vision system`.
+The assistant can open these files offline. Use WPILib 2026 in the project subfolder.
+The last implementation checkpoint was `7925be6`. Read [robot state](robot.md),
+[plan semantics](plans.md) and [validation](validation.md) before changing behavior.
+
+Check whether a site branch exists and ask for measured calibration, obstacle
+surveys, reviewed motion and health limits and supporting logs. Keep hardware
+locked until the mentor supplies evidence. Update this bundle and the human
+handoff together. Never assume another laptop has local downloads or ignored logs.

@@ -1,5 +1,8 @@
 # VisionTestingAndCalibration prototype
 
+[Cross-laptop prompt](../CONTINUE.md) · [OKF bundle](../okf/index.md)
+· [Field creator and all 11 test routes](../MechaRAMS%20vision%20system/tools/field-creator.html)
+
 Java WPILib 2026, Phoenix 6 and four PhotonVision cameras on two Orange Pis.
 The only current hardware target is the **2026 Team 999 Worlds chassis**.
 Use `codex/2026-worlds-four-camera` for initial calibration, then
