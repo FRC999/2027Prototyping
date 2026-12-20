@@ -1,5 +1,27 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-20 | Measured chassis recorded at f5db4c9
+
+[Team measurements](CHASSIS_2026.md) are in CTRE and PathPlanner. All 113 JUnit
+tests, JaCoCo verification, JAR and the offline creator test in Edge passed.
+No deployment or hardware checks. Earlier desktop drives used the old spacing.
+
+1. Prioritize drive code and straight tracking before camera work. Inventory and
+   preserve firmware/configs, verify wheel zeros and check direction and drift
+   against independent marks. Drive-team training remains a separate goal.
+2. Then inventory both Pi SD cards, preserve existing images and settings, and
+   verify unique Pi identities and camera assignments. The team has a ChArUco
+   board and reports the cameras installed. Check intrinsics per camera at its
+   operating resolution and recalibrate where needed. Remeasure all four mount
+   translations and roll, pitch and yaw at running weight. Verify against
+   independent references before enabling fusion. No camera data was supplied.
+
+## 2026-12-20 | Chassis measurements received
+
+Team 999 remeasured the bare frame and steering pivots. Started a site branch
+`codex/2026-worlds-measured-chassis` from the guarded trial handoff at `9a837c8`.
+Update the CTRE and PathPlanner geometry together. Preserve the hardware locks.
+
 ## 2026-12-20 | Portable handoff after 7925be6
 
 [Continuation prompt and outstanding questions](../CONTINUE.md) and the

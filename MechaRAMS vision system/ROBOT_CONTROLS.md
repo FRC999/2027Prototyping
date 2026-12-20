@@ -1,5 +1,7 @@
 # VisionTestingAndCalibration Robot Controls
 
+Wheel Zero uses the same four encoder offsets as before. [Measured pivot spacing](CHASSIS_2026.md) changes drivetrain geometry only.
+
 ## Post-calibration branch for the 2026 Worlds chassis
 
 The [field creator](tools/field-creator.html) previews all 11 trials. Open the exact

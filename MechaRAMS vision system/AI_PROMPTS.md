@@ -1,5 +1,12 @@
 # AI Prompt Log
 
+## 2026-12-20 | Measured chassis and drive priority
+
+Team 999 confirmed the remeasured wheelbase, track and bare frame and requested
+a GitHub update. Establish manual driving and verify straight tracking before
+camera work. Keep driver training in scope. The team has two Pi SD cards and
+a ChArUco board available for the subsequent camera calibration.
+
 ## 2026-12-20 | Reviewed trial geometry and portable handoff
 
 The mentor requested a start position and heading in the creator, all test

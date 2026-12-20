@@ -367,8 +367,9 @@ the first pass.)
   under CTRE's default `OpenLoopVoltage` mode.
 - **PathPlanner:** `AutoBuilder.configure(...)` wires pose/reset/speeds/output once, with CTRE force
   feedforwards passed through.
-- **Worlds baseline** — 0.525018 m pivot spacing and 0.049724814952 m effective wheel radius.
-  Both require verification. No old camera calibration is active.
+- [Measured pivot spacing](CHASSIS_2026.md) is 0.565 m along X and 0.567 m along Y
+  for both CTRE and PathPlanner. The inherited 0.049724814952 m effective wheel
+  radius remains unverified. No old camera calibration is active.
 - **Simulation:** a 5 ms `Notifier` runs `updateSimState(...)`.
 - **Logging:** `periodic()` logs `Drive/Pose`, `Drive/Speeds`, and module states/targets (this was the
   missing fused-pose logging).

@@ -11,8 +11,9 @@ Use only Team 999's 2026 Worlds chassis. The mentor reports no relevant changes
 to CAN IDs, modules or marks since Worlds. Verify them physically. Quest was
 removed. Four PhotonVision cameras on two Orange Pis replace the earlier setup.
 The source baseline is [Worlds-Championship](https://github.com/FRC999/2026Competition/tree/Worlds-Championship/2026Competition).
-Steering axis spacing is 525.018 mm and wheel radius is 49.7248 mm in both
-configurations pending physical verification.
+Team 999 [remeasured this chassis](../MechaRAMS%20vision%20system/CHASSIS_2026.md).
+At `f5db4c9`, CTRE and PathPlanner use 567 mm track width and 565 mm wheelbase.
+The bare frame is 698.5 mm square. Effective wheel radius still needs a roll test.
 
 Use `codex/2026-worlds-four-camera` for initial calibration. The
 [student procedure](https://github.com/FRC999/2027Prototyping/blob/codex/localization-health-trajectories/MechaRAMS%20vision%20system/START_HERE_2026.md) covers manual zeroing, disabled

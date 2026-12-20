@@ -1,5 +1,7 @@
 # Vision and Trajectory Test Plan
 
+Check [measured pivot spacing](CHASSIS_2026.md) with ChassisGeometryTest before comparing motion logs. Record the geometry commit with each run. Earlier trial results used square spacing.
+
 ## Post-calibration branch for the 2026 Worlds chassis
 
 The [field creator](tools/field-creator.html) previews all 11 trials. Open the exact

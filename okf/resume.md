@@ -8,16 +8,16 @@ tags: [handoff, git, frc999]
 # Resume development
 
 Clone `https://github.com/FRC999/2027Prototyping.git` with
-`--branch codex/localization-health-trajectories`. For a clean existing checkout
+`--branch codex/2026-worlds-measured-chassis`. For a clean existing checkout
 on that branch, run `git pull --ff-only`. Preserve local site changes. Use
-[CONTINUE.md](https://github.com/FRC999/2027Prototyping/blob/codex/localization-health-trajectories/CONTINUE.md) for the full restart checklist and next questions.
+[CONTINUE.md](https://github.com/FRC999/2027Prototyping/blob/codex/2026-worlds-measured-chassis/CONTINUE.md) for the full restart checklist and next questions.
 
 > Read CONTINUE.md at the repository root. Follow its restart checklist for Team 999, summarize the current branch, evidence and unresolved questions, then wait for my next task. Keep hardware disabled and do not deploy.
 
 Read the repository's `VisionTestingAndCalibration/AGENTS.md`, then the newest
 sections of `SESSION_STATE.md` and `RESEARCH_HANDOFF.md` under `MechaRAMS vision system`.
 The assistant can open these files offline. Use WPILib 2026 in the project subfolder.
-The last implementation checkpoint was `7925be6`. Read [robot state](robot.md),
+The measured chassis checkpoint is `f5db4c9`. The earlier route preview evidence is at `7925be6`. Read [robot state](robot.md),
 [plan semantics](plans.md) and [validation](validation.md) before changing behavior.
 
 Check whether a site branch exists and ask for measured calibration, obstacle

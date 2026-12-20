@@ -4,12 +4,21 @@
 
 > Read CONTINUE.md at the repository root. Follow its restart checklist for Team 999, summarize the current branch, evidence and unresolved questions, then wait for my next task. Keep hardware disabled and do not deploy.
 
+## Team 999 measured chassis | 2026-12-20
+
+Use this site branch for the [remeasured chassis](MechaRAMS%20vision%20system/CHASSIS_2026.md).
+It extends the locked trial profile at `9a837c8`. Geometry commit `f5db4c9` replaces
+the old square spacing. The original calibration-only and trial branches, and
+the printed workbook, predate the measurement. Keep their historical values
+separate. The immediate priority is camera-independent drive validation.
+See [session state](MechaRAMS%20vision%20system/SESSION_STATE.md) for the sequence.
+
 ## Get the right branch on a different laptop
 
 Use Git with access to FRC999. In a new parent folder run these commands.
 
 ```powershell
-git clone --branch codex/localization-health-trajectories https://github.com/FRC999/2027Prototyping.git
+git clone --branch codex/2026-worlds-measured-chassis https://github.com/FRC999/2027Prototyping.git
 Set-Location 2027Prototyping
 git status -sb
 git log -1 --oneline
@@ -17,7 +26,7 @@ git log -1 --oneline
 
 For an existing clone first run `git status -sb`. Preserve changes, including local
 site data, before changing branches. On a clean checkout run `git fetch origin`,
-`git switch codex/localization-health-trajectories` and `git pull --ff-only`.
+`git switch codex/2026-worlds-measured-chassis` and `git pull --ff-only`.
 Stop on divergence. A ZIP has no Git history. Check the branch selector if this
 file is absent. Open the repository root in your assistant and the
 `VisionTestingAndCalibration` subfolder in **WPILib VS Code 2026**.
@@ -49,13 +58,14 @@ file is absent. Open the repository root in your assistant and the
 | `1df6bae` on `codex/2026-worlds-four-camera` | Initial calibration, guarded Test steering and two Pis with four PhotonVision cameras |
 | `5b3cacb` | Guarded Teleop trials and continuous localization checks |
 | `e751554` | Robot-only restricted areas paired with the tag layout |
+| `f5db4c9` | Remeasured steering pivot spacings in CTRE and PathPlanner |
 | `7925be6` | All 11 routes previewed and checked with a reviewed v2 start, heading, step, turn and map |
 
 All future work uses the 2026 Worlds chassis. The 2025 robot and older BLine
 experiments are historical. See the [other teams and prototype review](MechaRAMS%20vision%20system/REVIEW_2026.md).
-The current branch uses the 2026 live drivetrain values pending measurement.
+The site branch uses 567 mm track width and 565 mm wheelbase. Wheel radius is unverified.
 It ships with synthetic demo files, empty real mounts, no approved digest,
-`REAL_MOTION = null` and `REAL_LIMITS = null`. No real calibration or robot run
+`REAL_MOTION = null` and `REAL_LIMITS = null`. No encoder calibration or robot run
 was verified in this handoff. Preserve the locks. Simulator success cannot establish
 physical accuracy or safe stopping distance.
 

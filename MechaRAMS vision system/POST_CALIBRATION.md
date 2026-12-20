@@ -5,7 +5,7 @@
 **For the 2026 Worlds robot.** Complete the calibration workbook on `codex/2026-worlds-four-camera` first. Keep its tested commit, four approved camera transforms, offsets, field JSON, both Pi exports and logs. This branch has no measured site or camera data at publication. It cannot start real trajectories as shipped.
 
 1. Ask the mentor for the calibration commit and repository location. Close VS Code. Open File Explorer, open `S:\MechaRAMS\2027Prototyping` or the team checkout, right-click empty space and click **Open in Terminal**. Type `git status -sb`. If edits are listed, stop and have the mentor preserve them first.
-2. In PowerShell run `git fetch origin`. Run `git switch codex/localization-health-trajectories` then `git pull --ff-only`. Run `git rev-parse --short HEAD`. Write down the result. Run **the simulation on the demonstration layout first**, before replacing any files.
+2. In PowerShell run `git fetch origin`. Run `git switch codex/2026-worlds-measured-chassis` then `git pull --ff-only`. Run `git rev-parse --short HEAD`. Write down the result. Run **the simulation on the demonstration layout first**, before replacing any files.
 3. Launch **WPILib VS Code 2026**. Click **File → Open Folder**, select **VisionTestingAndCalibration** under the repository and click **Select Folder**. Confirm that `build.gradle` and `gradlew.bat` are visible. Open **Terminal → New Terminal**. In PowerShell run these lines separately.
 ```
 $env:JAVA_HOME = 'C:\Users\Public\wpilib\2026\jdk'

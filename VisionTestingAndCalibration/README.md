@@ -6,7 +6,7 @@
 Java WPILib 2026, Phoenix 6 and four PhotonVision cameras on two Orange Pis.
 The only current hardware target is the **2026 Team 999 Worlds chassis**.
 Use `codex/2026-worlds-four-camera` for initial calibration, then
-`codex/localization-health-trajectories` for [guarded post-calibration trials](../MechaRAMS%20vision%20system/POST_CALIBRATION.md).
+`codex/2026-worlds-measured-chassis` for [guarded post-calibration trials](../MechaRAMS%20vision%20system/POST_CALIBRATION.md).
 The new profile has no legacy drive bindings. Hardware motion defaults to locked.
 
 **Calibration day** — [Wheels and Test](../MechaRAMS%20vision%20system/START_HERE_2026.md)
