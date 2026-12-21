@@ -4,8 +4,9 @@
 
 [All three readings](wheel-checks/2026-12-21/power-cycle.csv) stayed
 within 0.058 degrees per wheel. Retain offsets. The mentor corrected port 0.
-The later log confirmed Xbox One and RB. Verify LB and RB separately while disabled
-before the guarded steering check. No motion authorized.
+Verified Xbox One, separate LB and RB presses and releases and no overlap.
+Next select Test while disabled. A new capture will be needed for the
+60-second review window. No arming or motion occurred.
 
 ## 2026-12-21 | Diagnostic build deployed, two disabled REVIEWs
 

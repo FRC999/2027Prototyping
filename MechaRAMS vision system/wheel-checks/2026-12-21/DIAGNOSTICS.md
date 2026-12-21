@@ -1,7 +1,7 @@
 # Team 999 | December 21 timing checks after deployment
 
-**Next step**. Verify the physical Xbox on Driver Station USB port 0 while
-disabled. The power-only comparison is complete. Keep the Worlds offsets.
+**Next step**. Select Test while disabled for guarded steering preflight.
+Xbox port 0 and separate bumper transitions were verified. The power-only comparison is complete. Keep the Worlds offsets.
 No steering arm, enable, drive permission or camera configuration change
 was made.
 
@@ -67,8 +67,11 @@ BL. Physical zero, drive polarity, radius and straight travel remain unverified.
 
 The first snapshot showed vJoy on port 0. The mentor updated the
 assignment. The same log at 126.255904 s confirms Xbox One on port 0.
-RB registered, with all buttons released at 155.037305 s. Check LB and
-RB separately while disabled before any arming. Follow [section 4](../../START_HERE_2026.md) with the mentor.
+The bumper-check snapshot shows LB alone at 227.964571 s, released at
+228.724508 s, followed by RB alone at 230.564928 s, released at 231.222173 s.
+No overlap. At 254.804788 s all buttons were released, Driver Station disabled,
+Test unselected and Wheel Zero Test OFF. The prior REVIEW was over 60 seconds
+old. Obtain a fresh capture in disabled Test when ready for guarded preflight. Follow [section 4](../../START_HERE_2026.md) with the mentor.
 The new log snapshot `powercycle-akit_26-12-21_18-55-25.wpilog` in the same
 local timing folder has SHA-256
 `c9034d421aa97b59ae744f6ad8526a57507ba5b01db7352c05d4b92e21fd0273`.
