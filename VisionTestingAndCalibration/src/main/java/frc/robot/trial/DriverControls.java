@@ -22,9 +22,9 @@ record DriverControls(double forwardDeadband, double strafeDeadband, double turn
   }
 
   // Worlds ControllerDevice used separate Y, X and omega deadbands.
-  static final double REPOSITION_MPS = .50;
+  static final double REPOSITION_MPS = 2.0;
   static final double REPOSITION_RAD_S = Math.toRadians(45);
-  static final double REPOSITION_WHEEL_MPS = .60;
+  static final double REPOSITION_WHEEL_MPS = REPOSITION_MPS;
   static final DriverControls XBOX = new DriverControls(.05, .03, .03);
   // Observed Xbox center drift up to four raw counts on the lateral axis.
   static final DriverControls REPOSITION_PAD = new DriverControls(.05, .05, .05);

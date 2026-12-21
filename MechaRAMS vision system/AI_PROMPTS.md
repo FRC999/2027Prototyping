@@ -2,6 +2,9 @@
 
 ## 2026-12-21 | Reposition and observe
 
+The mentor prioritized getting the robot moving through transient limits,
+then specified a 2 m/s maximum. Preserve the independent drive protections.
+
 The mentor requested a wider neutral zone after the wired attempt and
 confirmed a disabled deployment. Keep cubic drive and no extra buttons.
 

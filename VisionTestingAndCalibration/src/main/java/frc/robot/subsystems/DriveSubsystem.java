@@ -18,6 +18,7 @@ import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.Pigeon2;
 import com.ctre.phoenix6.hardware.TalonFX;
+import frc.robot.trial.RepositionSteering;
 import com.ctre.phoenix6.swerve.SwerveDrivetrain;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
@@ -336,7 +337,29 @@ public class DriveSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder>
 
   /** Unlike the precision controller's fallback, the trial interlock requires actual gyro data. */
   public boolean trialSensorsValid() {
-    String fault = trialSensorFault();
+    return trialSensorsValid(false);
+  }
+
+  private final RepositionSteering[] steeringLimits = {
+      new RepositionSteering(), new RepositionSteering(), new RepositionSteering(), new RepositionSteering()
+  };
+
+  private boolean repositionSteerClear(TalonFX motor, int index) {
+    var flags = motor.getFaultField();
+    if (!motor.isConnected() || !flags.getStatus().isOK()
+        || !(flags.getTimestamp().getLatency() < 1)) return false;
+    int bits = flags.getValue();
+    boolean confirmed = false;
+    if (bits == 512) {
+      var limit = motor.getFault_StatorCurrLimit();
+      confirmed = limit.getStatus().isOK() && limit.getTimestamp().getLatency() < 1 && limit.getValue();
+      Logger.recordOutput("Practice/SteerLimitId", motor.getDeviceID());
+    }
+    return steeringLimits[index].clear(bits, confirmed, edu.wpi.first.wpilibj.Timer.getFPGATimestamp());
+  }
+
+  public boolean trialSensorsValid(boolean repositionRunning) {
+    String fault = trialSensorFault(repositionRunning);
     Logger.recordOutput("LocalizationHealth/SensorFault", fault);
     if (!fault.isEmpty()) Logger.recordOutput("LocalizationHealth/LastSensorFault", fault);
     return fault.isEmpty();
@@ -353,18 +376,20 @@ public class DriveSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder>
         && flags.getValue() == 512 && motor.getFault_StatorCurrLimit().getValue();
   }
 
-  private String trialSensorFault() {
+  private String trialSensorFault(boolean repositionRunning) {
     var state = getState();
     pigeonYawRateSignal.refresh(false);
     double age = Utils.getCurrentTimeSeconds() - state.Timestamp;
+    int index = 0;
     for (var m : getModules()) {
       var drive = m.getDriveMotor();
       var steer = m.getSteerMotor();
       var encoder = m.getEncoder();
       if (!motorClear(drive))
         return "DRIVE_" + drive.getDeviceID() + "_FAULTS_" + drive.getFaultField().getValue();
-      if (!motorClear(steer))
+      if (!(repositionRunning ? repositionSteerClear(steer, index) : motorClear(steer)))
         return "STEER_" + steer.getDeviceID() + "_FAULTS_" + steer.getFaultField().getValue();
+      index++;
       if (!encoder.isConnected() || !SteerCheck.clear(encoder.getFaultField()))
         return "ENCODER_" + encoder.getDeviceID();
     }

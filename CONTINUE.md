@@ -7,7 +7,7 @@
 ## Team 999 measured chassis | 2026-12-21
 
 **Current deployment**. [REPOSITION and stationary capture](MechaRAMS%20vision%20system/DRIVER_PRACTICE.md)
-is installed. Review the [diagnostics](MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md).
+uses a 2 m/s cap, a 5% neutral zone, bounded steering and a ramp. Review the [diagnostics](MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md).
 The team reports connections checked. The cause of the earlier front-left
 steering CAN 12 RotorFault1 remains unresolved. Verify steering and stop
 on stands before untethered floor use. The FLOOR card is historical.

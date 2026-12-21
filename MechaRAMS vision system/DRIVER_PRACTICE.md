@@ -13,14 +13,16 @@ and confirm steering and stop on stable stands before driving on the floor.
 
 1. With one driver in control, select Teleoperated while disabled, then
    **SmartDashboard > Drive Mode > REPOSITION**. Center Xbox 0 and release A.
-   Look for **Drive Selected = REPOSITION 0.50 m/s**, **DISABLED / READY**
+   Look for **Drive Selected = REPOSITION 2.00 m/s**, **DISABLED / READY**
    and **Drive Preflight = OK**. This checks fresh steering signals,
    encoders, gyro, drive, DS and controller before enable.
 2. Keep everyone clear. Enable Teleop and expect **RUNNING / STICKS**.
    No arm or bumpers. All three REPOSITION axes treat the center 5% as zero.
    Left stick drives forward and sideways relative to
-   the robot, right X turns. Cubic axes cap translation at 0.50 m/s, yaw
-   at 45 degrees/s and combined module demand at 0.60 m/s. Center to
+   the robot, right X turns. Cubic axes cap translation and each module
+   at 2.00 m/s and yaw at 45 degrees/s. Half forward requests about
+   0.25 m/s. Wheel magnitudes rise by up to 2 m/s each second. The ramp
+   never delays neutral. Center to
    neutralize. Check a short half-stick command and stop, then disable.
    Disconnect all laptop tethers before moving on the floor and verify radio.
 3. Cancel, disable, mode change, invalid sensors, disconnect or stale DS
@@ -52,6 +54,19 @@ Check StaticSurvey in WPILOG, including input tags, status and final samples.
 RECORDED means at least one sample across all cameras. Verify individual counts,
 layout, spread and held-out accuracy before using any mount. No pose fusion,
 camera configuration, offset changes or mount writes occur during capture.
+
+### Steering protection during REPOSITION
+
+Ignore module demands below 0.001 m/s. Choose the shorter steering turn
+and cap each target at 6 degrees from the measured angle. Hold all drive
+speed requests at zero until every moving wheel is within 20 degrees.
+Measured wheel speed above 2.30 m/s or rotation above 65 degrees/s aborts.
+The motor's 40 A stator limit stays active. Only during a running reposition
+may a connected steering controller with fresh isolated bit 512 and a
+confirmed stator-limit signal continue for less than 250 ms. Check
+Practice/SteerLimitId. Sustained limiting, another fault bit, loss of data
+or failure to pass preflight still blocks motion. Check the mechanism
+with power isolated if the same module repeatedly limits or fails to turn.
 
 ## Historical wireless straight-line checks and desktop simulation
 

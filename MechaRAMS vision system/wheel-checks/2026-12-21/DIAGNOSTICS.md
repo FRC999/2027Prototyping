@@ -1,5 +1,30 @@
 # Team 999 | December 21 timing checks after deployment
 
+## REPOSITION 2 m/s
+
+In akit_26-12-21_21-12-09.wpilog, DS enabled at 11.386 s, about
+1.5 s after REPOSITION became ready. At 13.760 s a 172.608 ms cycle
+included StationMs 49.166 and FrameworkAfterMs 76.480. OUTPUT_WATCHDOG
+stopped the run at 13.937 s. No sensor fault reported. A later disabled
+readback showed REPOSITION 2.00 m/s, READY and OK. Verify after startup.
+The competition JAR and robotCommand checksums remained unchanged.
+
+Installed with Driver Station disabled. SHA-256
+`3b7910fda5e0e093d03420bf1c97089d1a8d0a0d5962b9e9e487bdc288f751c1`.
+Seven desktop screens passed. The packet-loss screen stopped via
+OUTPUT_WATCHDOG. The harness accepts either that stop or DS_STALE since
+both have the same 80 ms deadline and checks that output stays zero on
+reconnect. The 95e6961 rollback JAR is in the laptop reposition backup.
+
+139 unit tests and coverage passed. Forward full request 2.00 m/s,
+simulated speed 1.96 m/s. The initial strafe check sampled while wheels
+were still turning, near 46 degrees at 0.58 s. The screen now waits up to
+100 simulated DS updates for alignment and speed. Measured strafe 1.21 m/s
+and turn -0.26 rad/s in simulation. Synthetic tags 21 and 24 returned 100
+front-left frames. Real steering and braking under load remain unverified.
+See [controls](../../DRIVER_PRACTICE.md) for the stator-limit guard,
+6 degree steering bound and speed ramp. No device configuration changes.
+
 ## REPOSITION first command follow-up
 
 Deployed and verified `497ae8766ec30ef3b9e3dae418f426a914d50079c24652355e9bc62f68634d0e`.

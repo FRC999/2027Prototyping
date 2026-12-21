@@ -197,7 +197,7 @@ public class DriveScreen {
 
   static void reposition(String action) throws Exception {
     select("REPOSITION");
-    expect("Drive Selected", "REPOSITION 0.50 m/s");
+    expect("Drive Selected", "REPOSITION 2.00 m/s");
     try (var cmd = nt.getStructTopic("/AdvantageKit/RealOutputs/Practice/RequestedRobot",
             ChassisSpeeds.struct).subscribe(new ChassisSpeeds());
          var speed = nt.getStructTopic("/AdvantageKit/RealOutputs/Drive/Speeds",
@@ -223,12 +223,12 @@ public class DriveScreen {
       DriverStationSim.setJoystickAxis(0, 4, 0);
       DriverStationSim.setJoystickAxis(0, 1, -.5);
       for (int i = 0; i < 10; ++i) tick();
-      if (Math.abs(cmd.get().vxMetersPerSecond - .0625) > .001) throw new AssertionError("cube");
+      if (Math.abs(cmd.get().vxMetersPerSecond - .25) > .001) throw new AssertionError("cube");
       DriverStationSim.setJoystickAxis(0, 1, -1);
-      for (int i = 0; i < 30; ++i) tick();
+      for (int i = 0; i < 58; ++i) tick();
       System.out.println("MOVE " + cmd.get() + " sim " + speed.get());
       expect("Drive Status", "RUNNING");
-      if (cmd.get().vxMetersPerSecond != .5 || !(speed.get().vxMetersPerSecond > .2))
+      if (cmd.get().vxMetersPerSecond != 2 || !(speed.get().vxMetersPerSecond > 1.5))
         throw new AssertionError("translation");
       if (action.equals("move-capture") || action.equals("move-empty")) {
         DriverStationSim.setJoystickButton(0, 1, true);
@@ -250,12 +250,18 @@ public class DriveScreen {
         expect("Drive Status", "RUNNING / STICKS");
         DriverStationSim.setJoystickAxis(0, 1, -1);
         for (int i = 0; i < 12; i++) tick();
-        if (cmd.get().vxMetersPerSecond != .5) throw new AssertionError("resume");
+        if (cmd.get().vxMetersPerSecond != 2) throw new AssertionError("resume");
         nt.getEntry("/SmartDashboard/Drive - Cancel/running").setBoolean(true);
         expect("Drive Status", "ABORTED / CANCEL");
       } else if (action.equals("move-stale")) {
         Thread.sleep(180);
-        expect("Drive Status", "ABORTED / DS_STALE");
+        // The independent CAN deadline and packet-age check both expire at 80 ms.
+        // Either thread can report the loss first. Both must stay neutral on recovery.
+        expect("Drive Status", "ABORTED / ");
+        String reason = read("Drive Status");
+        if (!reason.equals("ABORTED / DS_STALE") && !reason.equals("ABORTED / OUTPUT_WATCHDOG"))
+          throw new AssertionError(reason);
+        System.out.println("MOVE packet loss " + reason);
       } else if (action.equals("move-unplug")) {
         DriverStationSim.setJoystickButtonCount(0, 0);
         expect("Drive Status", "ABORTED / DS_XBOX_OR_FMS");
@@ -266,7 +272,11 @@ public class DriveScreen {
         if (Math.abs(speed.get().vxMetersPerSecond) > .03) throw new AssertionError("center stop");
         DriverStationSim.setJoystickAxis(0, 0, -1);
         DriverStationSim.setJoystickAxis(0, 4, 1);
-        for (int i = 0; i < 36; ++i) tick();
+        // Wait for the bounded quarter-turn and then the wheel speed ramp.
+        for (int i = 0; i < 100; ++i) {
+          tick();
+          if (speed.get().vyMetersPerSecond > 1.2 && speed.get().omegaRadiansPerSecond < -.25) break;
+        }
         System.out.println("TURN " + cmd.get() + " sim " + speed.get());
         expect("Drive Status", "RUNNING");
         if (!(speed.get().vyMetersPerSecond > .12 && speed.get().omegaRadiansPerSecond < -.2))

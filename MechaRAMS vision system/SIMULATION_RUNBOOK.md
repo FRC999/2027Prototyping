@@ -6,8 +6,10 @@
 only real joystick drive option. DRIVER PRACTICE defaults to locked. Choose
 REPOSITION while disabled, center Xbox 0 and enable Teleop after preflight.
 No arm or bumpers. All REPOSITION axes use a 5% deadband. The first request
-is prepared and discarded at startup. Cubic robot-relative controls cap speed at 0.50 m/s and
-turn at 45 degrees/s. A neutralizes output, waits for stillness, then logs
+is prepared and discarded at startup. Cubic robot-relative controls cap speed at 2.00 m/s and
+turn at 45 degrees/s. Wheel requests ramp up at 2 m/s per second. Steering
+steps stay within 6 degrees of measured angle. Only confirmed isolated
+steering stator limiting can persist briefly (under 250 ms) during a run. A neutralizes output, waits for stillness, then logs
 four seconds of [eight-tag](field-surveys/2026-12-21/practice-field.json)
 MultiTag observations without fusion. Release A and recenter to resume.
 A fault ends the run. FLOOR profiles are simulation only.

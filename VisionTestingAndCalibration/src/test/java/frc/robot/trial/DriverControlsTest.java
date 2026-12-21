@@ -45,10 +45,10 @@ class DriverControlsTest {
 
   @Test void repositionUsesCubicAxesAndIndependentHardLimits() {
     var small = PAD.request(Mode.REPOSITION, new Sticks(-.5, 0, .5), 0);
-    assertEquals(.0625, small.vxMetersPerSecond, .0001);
+    assertEquals(.25, small.vxMetersPerSecond, .0003);
     assertEquals(-Math.toRadians(45) / 8, small.omegaRadiansPerSecond, .0001);
     var full = PAD.request(Mode.REPOSITION, new Sticks(1, -1, -1), 0);
-    assertEquals(.50, Math.hypot(full.vxMetersPerSecond, full.vyMetersPerSecond), 1e-9);
+    assertEquals(2, Math.hypot(full.vxMetersPerSecond, full.vyMetersPerSecond), 1e-9);
     assertTrue(full.vxMetersPerSecond < 0 && full.vyMetersPerSecond > 0);
     assertEquals(Math.toRadians(45), full.omegaRadiansPerSecond);
     assertEquals(0, PAD.request(Mode.REPOSITION, new Sticks(Double.NaN, -1, 1), 1).vyMetersPerSecond);

@@ -42,6 +42,7 @@ public final class PracticeStation {
   private TrialGuard guard = new TrialGuard();
   private Mode armed = Mode.NONE;
   private boolean armRequested, running, entering, disabledSelection;
+  private final RepositionSteering ramp = new RepositionSteering();
   private final StationaryCapture capture = new StationaryCapture();
   private String lastStatus = "";
   private Mode lastMode;
@@ -85,7 +86,12 @@ public final class PracticeStation {
     // request without ever passing it to setControl or applying it to a motor.
     double start = Timer.getFPGATimestamp();
     var warm = DriverControls.REPOSITION_PAD.request(Mode.REPOSITION, new Sticks(-1, .5, .5), 0);
-    output.prepare(manualTargets(warm, true), Double.NEGATIVE_INFINITY);
+    var prepared = manualTargets(warm, true);
+    RepositionSteering.shape(prepared, new SwerveModuleState[] {new SwerveModuleState(),
+        new SwerveModuleState(), new SwerveModuleState(), new SwerveModuleState()});
+    ramp.ramp(prepared, start);
+    ramp.resetSpeed();
+    output.prepare(prepared, Double.NEGATIVE_INFINITY);
     Logger.recordOutput("Practice/PrepareMs", (Timer.getFPGATimestamp() - start) * 1000);
     Logger.recordOutput("Practice/RepositionController", DriverControls.REPOSITION_PAD.toString());
   }
@@ -122,7 +128,8 @@ public final class PracticeStation {
     if (!connected) return "DS_XBOX_OR_FMS";
     if (!sticks.valid()) return "BAD_AXIS";
     if (drive.getCurrentCommand() != null) return "DRIVE_BUSY";
-    if (!drive.trialSensorsValid()) return "SENSOR_FAULT";
+    if (!drive.trialSensorsValid(selected == Mode.REPOSITION && running
+        && armed == Mode.REPOSITION && !capture.holding())) return "SENSOR_FAULT";
     if (selected == Mode.REPOSITION) {
       if (!(now - packetTime >= 0 && now - packetTime < .080)) return "DS_STALE";
       if (!running && pad.getAButton()) return "RELEASE_A";
@@ -187,7 +194,7 @@ public final class PracticeStation {
       if (!running && !(Math.abs(Math.IEEEremainder(
           steer.getValueAsDouble() - angle.getValueAsDouble(), 1)) < .01))
         return "STEER_MISMATCH_" + module.getSteerMotor().getDeviceID();
-      if (!(Math.abs(state.ModuleStates[i].speedMetersPerSecond) <= .80)) return "WHEEL_SPEED_" + i;
+      if (!(Math.abs(state.ModuleStates[i].speedMetersPerSecond) <= DriverControls.REPOSITION_WHEEL_MPS + .30)) return "WHEEL_SPEED_" + i;
     }
     return "";
   }
@@ -307,13 +314,21 @@ public final class PracticeStation {
           || DriverControls.REPOSITION_PAD.centered(sticks))) {
         // Neutral before any camera IO. A held or a displaced stick cannot restart drive.
         output.stop();
+        ramp.resetSpeed();
         capture.tick(now, pad.getAButton(), DriverControls.REPOSITION_PAD.centered(sticks), stationary());
       } else {
         var controls = reposition ? DriverControls.REPOSITION_PAD : DriverControls.XBOX;
         requested = controls.request(armed, sticks, checkSpeed);
         var targets = manualTargets(requested, reposition);
-        output.send(targets, now, reposition
-            ? Math.min(guard.deadline(), packetTime + .08) : guard.deadline());
+        if (reposition && !RepositionSteering.shape(targets, drive.getState().ModuleStates)) {
+          output.stop();
+          ramp.resetSpeed();
+          requested = new ChassisSpeeds();
+        } else {
+          if (reposition) ramp.ramp(targets, now);
+          output.send(targets, now, reposition
+              ? Math.min(guard.deadline(), packetTime + .08) : guard.deadline());
+        }
       }
       if (output.expired(Timer.getFPGATimestamp())) guard.abort("OUTPUT_WATCHDOG");
     }
@@ -346,7 +361,7 @@ public final class PracticeStation {
     if (mode != lastMode || !status.equals(lastStatus) || now >= publishAt) {
       lastMode = mode;
       String label = mode == Mode.PRACTICE ? "DRIVER PRACTICE" :
-          mode == Mode.REPOSITION ? "REPOSITION 0.50 m/s" :
+          mode == Mode.REPOSITION ? "REPOSITION 2.00 m/s" :
           mode == Mode.STRAIGHT_CHECK ? "STRAIGHT CHECK" : "NO SELECTION";
       SmartDashboard.putString("Drive Selected", isFloor ? mode.label + " / FORWARD ONLY"
           : label + " / CUBIC / ROBOT RELATIVE");
@@ -364,6 +379,7 @@ public final class PracticeStation {
   private void stop() {
     running = false;
     output.stop();
+    ramp.resetSpeed();
     capture.cancel();
   }
 

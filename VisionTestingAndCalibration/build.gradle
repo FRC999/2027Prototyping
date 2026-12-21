@@ -126,6 +126,7 @@ jacocoTestCoverageVerification {
                 'frc.robot.trial.TrialGuard',
                 'frc.robot.trial.FloorRun',
                 'frc.robot.trial.CaptureGate',
+                'frc.robot.trial.RepositionSteering',
                 'frc.robot.trial.DriverControls*',
                 'frc.robot.trial.RestrictedAreas',
                 'frc.robot.trial.TrialCourse*',

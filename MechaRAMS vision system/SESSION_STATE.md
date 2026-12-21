@@ -1,5 +1,14 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-21 | REPOSITION 2 m/s
+
+Mentor specified a 2 m/s maximum. Deployed disabled. The first early
+enable stopped on a 173 ms cycle and returned to disabled READY. Use [current controls](DRIVER_PRACTICE.md)
+and [diagnostics](wheel-checks/2026-12-21/DIAGNOSTICS.md). The team
+controls Driver Station. Check the first short forward and stop on stands,
+then verify untethered movement with clearance. Retain no-fusion survey.
+No evidence yet for actual camera poses or the cause of RotorFault1.
+
 ## 2026-12-21 | REPOSITION first command update
 
 Disabled deployment of the 5% neutral zone and startup preparation verified.
