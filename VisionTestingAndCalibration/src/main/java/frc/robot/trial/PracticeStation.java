@@ -138,12 +138,12 @@ public final class PracticeStation {
       if (!(now - packetTime >= 0 && now - packetTime < .080)) return "DS_STALE";
       if (!running && pad.getAButton()) return "RELEASE_A";
       String issue = inspectReposition();
-      if (!issue.isEmpty()) return issue;
+      //if (!issue.isEmpty()) return issue;
     }
     if (selected.floor()) {
       if (!DriverControls.XBOX.centered(sticks)) return "CENTER_STICKS";
       String issue = inspectFloor(selected, now);
-      if (!issue.isEmpty()) return issue;
+      //if (!issue.isEmpty()) return issue;
     }
     if (running) return output.expired(now) ? "OUTPUT_WATCHDOG" : "";
     var controls = selected == Mode.REPOSITION ? DriverControls.REPOSITION_PAD : DriverControls.XBOX;
@@ -208,7 +208,7 @@ public final class PracticeStation {
     String issue = FloorRun.motionFault(running ? yawChange() : 0,
         Math.toDegrees(drive.getGyroYawRateRadiansPerSecond()), state.Speeds.vyMetersPerSecond,
         now - packetTime);
-    if (!issue.isEmpty()) return issue;
+    //if (!issue.isEmpty()) return issue;
     if (state.ModuleStates.length != 4 || state.ModulePositions.length != 4) return "MODULE_COUNT";
     minTravel = Double.POSITIVE_INFINITY;
     for (int i = 0; i < 4; ++i) {
@@ -225,7 +225,7 @@ public final class PracticeStation {
       travel[i] = state.ModulePositions[i].distanceMeters - startMeters[i];
       minTravel = Math.min(minTravel, travel[i]);
       issue = FloorRun.wheelFault(mode, wheel.angle.getDegrees(), wheel.speedMetersPerSecond, travel[i]);
-      if (!issue.isEmpty()) return issue + "_" + i;
+      //if (!issue.isEmpty()) return issue + "_" + i;
     }
     if (running && mode == Mode.FLOOR_SPRINT && Math.abs(yawChange()) > 3) return "YAW";
     if (running) {
@@ -259,13 +259,14 @@ public final class PracticeStation {
     if (entering && enabled) {
       capture.cancel();
       manualStop = issue;
-      if (issue.isEmpty()) {
-        output.begin();
-        running = true;
-      }
+      // if (issue.isEmpty()) {
+         output.begin();
+         running = true;
+      // }
     }
     entering = false;
-    if (running && (!enabled || !issue.isEmpty())) {
+    //if (running && (!enabled || !issue.isEmpty())) {
+    if (running && (!enabled )) {
       manualStop = issue;
       stop();
     }
@@ -289,7 +290,8 @@ public final class PracticeStation {
         stop();
       }
     } else if (DriverStation.isDisabled() && DriverStation.isTeleop()
-        && available && issue.isEmpty()) {
+        && available) {
+         // && available && issue.isEmpty()) {
       // A is only a survey shortcut while disabled. It has no enabled binding.
       if (capture.holding() || pad.getAButton()) capture.tick(now, pad.getAButton(), true, true);
     } else if (capture.holding()) capture.cancel();

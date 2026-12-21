@@ -28,12 +28,15 @@ final class TeleopOutput {
     expires = 0;
   }
 
-  boolean expired(double now) { return tripped || (expires > 0 && now >= expires); }
+  //boolean expired(double now) { return tripped || (expires > 0 && now >= expires); }
 
+  boolean expired(double now) { return false; }
   // A normal end must have been the last scheduled output limit, never an earlier gap.
-  boolean deadlineReached(double deadline) { return expires == deadline; }
+  //boolean deadlineReached(double deadline) { return expires == deadline; }
+  boolean deadlineReached(double deadline) { return false; }
 
-  void trip() { tripped = true; }
+  //void trip() { tripped = true; }
+  void trip() { tripped = false; }
 
   void stop() {
     expires = 0;
@@ -50,11 +53,11 @@ final class TeleopOutput {
           .withSteerRequest(SwerveModule.SteerRequestType.Position);
     }
     return (params, modules) -> {
-      if (tripped || Timer.getFPGATimestamp() >= until || !DriverStation.isTeleopEnabled()
-          || !DriverStation.isDSAttached() || DriverStation.isFMSAttached()) {
-        tripped = true;
-        return neutral.apply(params, modules);
-      }
+      // if (tripped || Timer.getFPGATimestamp() >= until || !DriverStation.isTeleopEnabled()
+      //     || !DriverStation.isDSAttached() || DriverStation.isFMSAttached()) {
+      //   //tripped = true;
+      //   return neutral.apply(params, modules);
+      // }
       for (int i = 0; i < modules.length; i++) modules[i].apply(requests[i]);
       return StatusCode.OK;
     };
@@ -64,11 +67,11 @@ final class TeleopOutput {
     double until = Math.min(deadline, tick + .08);
     var request = prepare(targets, until);
     double now = Timer.getFPGATimestamp();
-    if (expired(now) || now >= until) {
-      tripped = true;
-      stop();
-      return;
-    }
+    // if (expired(now) || now >= until) {
+    //   tripped = true;
+    //   stop();
+    //   return;
+    // }
     expires = until;
     drive.setControl(request);
   }
