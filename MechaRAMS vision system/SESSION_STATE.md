@@ -1,5 +1,13 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-21 | Deployment and timing check
+
+The mentor authorized the `23ede59` deployment on blocks. Verified the
+installed JAR, restart, rollback and disabled state. The [idle baseline](wheel-checks/2026-12-20/TIMING.md)
+peaked at 84.847 ms in the 30 seconds after the initial 15 seconds.
+Compare disabled captures with this record. No steering, drive, offset
+or enable permission.
+
 ## 2026-12-21 | Disabled capture fix tested on desktop
 
 `23ede59` moves configuration reads to one worker and adds loop timing.

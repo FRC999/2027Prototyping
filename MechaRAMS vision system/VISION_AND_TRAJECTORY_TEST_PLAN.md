@@ -4,7 +4,7 @@ Check [measured pivot spacing](CHASSIS_2026.md) with ChassisGeometryTest before 
 
 ## Default on the measured chassis branch
 
-**[Disabled capture update](wheel-checks/2026-12-20/TIMING.md)** - Desktop tested only.
+**[Disabled capture update](wheel-checks/2026-12-20/TIMING.md)** - Deployed December 21, disabled checks only.
 Run CalibrationDesktopValidation with `--wheels-only` and the default drive
 profile. Require two fresh REVIEWs with Test OFF. Compare worker read time
 with scheduler time, verify late data is discarded on cancel or timeout

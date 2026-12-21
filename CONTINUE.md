@@ -2,19 +2,19 @@
 
 **Paste this into a new chat with the checkout open**
 
-> Read CONTINUE.md and follow the Team 999 restart checklist on codex/2026-worlds-measured-chassis. Read the December 21 timing investigation and four disabled wheel captures. Compare the desktop-tested 23ede59 fix with deployed 63a8056, explain the remaining idle overruns and left-side alignment shift, then wait for me. Keep the existing offsets and all motion locks. Do not deploy, arm or enable.
+> Read CONTINUE.md and follow the Team 999 restart checklist on codex/2026-worlds-measured-chassis. Read the December 21 timing investigation and four disabled wheel captures. Review deployed 23ede59, compare idle and capture timing where available, explain the remaining overruns and left-side alignment shift, then wait for me. Keep the existing offsets and all motion locks. Do not deploy, arm or enable.
 
 ## Team 999 measured chassis | 2026-12-21
 
 [Timing investigation and desktop fix](MechaRAMS%20vision%20system/wheel-checks/2026-12-20/TIMING.md) pairs
 the 861.406 ms cycle with a failed front-left CANcoder 21 configuration
 read. `23ede59` moves configuration reads off the scheduler. All 121 tests,
-coverage and disabled simulation passed. The change is **not deployed**.
-The original program also logged 256.082 ms while Wheel Zero was idle.
-Next, review the new timing signals and obtain fresh deployment authorization
-before any disabled hardware comparison. Hold powered steering.
+coverage and disabled simulation passed. Team 999 deployed that build and
+verified its hash. With Wheel Zero idle, 39 of 1,471 cycles exceeded 20 ms
+in a 30-second window after startup. Compare disabled capture and untouched
+repeat against this baseline. Hold powered steering.
 
-**Latest checkpoint** — The drive JAR from `63a8056` was deployed and verified.
+**December 20 checkpoint** — The drive JAR from `63a8056` was deployed and verified.
 All four wheel captures ran disabled on blocks. The last observed robot profile
 was `2026 MANUAL DRIVE`. Keep the existing offsets. Begin with the
 [wheel record and timing analysis](MechaRAMS%20vision%20system/wheel-checks/2026-12-20/README.md)

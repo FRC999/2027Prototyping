@@ -104,7 +104,7 @@ Local snapshot in `C:\MechaRAMS\roboRIO-999-Backup-2026-12-21\disabled-baseline`
 under `akit_26-12-21_18-25-15.wpilog`, SHA-256
 `10ddb5d8ca4f396d11cff50d885df3745f45a55f8ba3a0d0c70d7be9c72cf1b4`.
 
-## Change tested on desktop only
+## Desktop verification before deployment
 
 Candidate source `23ede59`. The verified local JAR contains all 45 matching
 Java sources and has SHA-256
@@ -143,9 +143,44 @@ build directory. It delayed the first worker call and returned a synthetic
 error. These software checks do not reproduce CANivore or roboRIO
 scheduling. All four logs stayed disabled. No injection is in the robot JAR.
 
+## Deployed December 21 on Team 999
+
+With mentor authorization, installed the verified `23ede59` JAR over USB.
+Its SHA-256 on the roboRIO matched the tested candidate above. Preserved
+the previous `63a8056` JAR as `.wheel-63a8056.rollback` in `/home/lvuser`
+and in the laptop backup. Only the program JAR changed. The restart script
+reported a missing console helper and an already exited process group.
+A new Java PID, startup-complete message, dashboard reconnect and new
+timing channels confirmed the restart. No deployment of other assets,
+offset edits, steering arming or enabling occurred.
+
+The robot was on blocks by team report. DS attached, disabled, Test OFF,
+no brownout, all module speeds zero and Wheel Zero IDLE throughout the
+baseline. Times below are relative to the first periodic sample at
+5.702501 s, excluding robot initialization.
+
+| Window | Cycles | Over 20 ms | Peak full cycle | Median |
+|---|---:|---:|---:|---:|
+| First 15 s | 645 | 81 | 514.614 ms | 11.259 ms |
+| Next 30 s | 1,471 | 39 | 84.847 ms | 6.529 ms |
+
+In the second window the peak scheduler time was 18.543 ms. This was
+the same cycle as the 84.847 ms peak. Drive periodic accounted for
+18.366 ms inside the scheduler. Logging peaked on a different cycle at
+60.936 ms. Disabled overruns remain an open issue independent of capture.
+
+Local snapshot under `C:\MechaRAMS\roboRIO-999-Backup-2026-12-21\wheel-checks`,
+`baseline-akit_26-12-21_18-31-40.wpilog`, SHA-256
+`5889adae4fd2e7a632d1a787dadd209ba9cfd30141a9551658646497af7ea087`.
+
+A later idle window from 80.312035 to 110.312035 s in the same log (log clock)
+showed 7 of 1,494 cycles over 20 ms, a 4.962 ms median and a 26.489 ms
+peak. The scheduler took 1.099 ms on that peak and logging took 20.442 ms.
+See the check1 snapshot and baseline.sha256 in the same local folder.
+
 ## Before steering
 
-With fresh deployment authorization only, compare disabled idle startup,
+Compare disabled idle startup,
 a first capture after stable idle timing, and an untouched repeat. Save DS
 events and WPILOGs together. Inspect `RobotLoop/SchedulerMs`,
 `RobotLoop/DrivePeriodicMs` (inside scheduler), `RobotLoop/AfterSchedulerMs`

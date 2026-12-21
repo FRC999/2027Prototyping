@@ -2,7 +2,7 @@
 
 ## Default on the measured chassis branch
 
-**[Disabled capture update](wheel-checks/2026-12-20/TIMING.md)** - Desktop tested only.
+**[Disabled capture update](wheel-checks/2026-12-20/TIMING.md)** - Deployed December 21, disabled checks only.
 WheelConfigReader serializes read-only CANcoder configuration requests on
 one daemon thread. The scheduler checks disable and the five-second deadline,
 polls results and owns validation and review. A pending abandoned read blocks

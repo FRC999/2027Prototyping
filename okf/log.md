@@ -2,6 +2,9 @@
 
 ## 2026-12-21
 
+- Verified deployment of `23ede59` and recorded the [disabled idle baseline](../MechaRAMS%20vision%20system/wheel-checks/2026-12-20/TIMING.md).
+  No powered motion or offset changes.
+
 - Matched [Driver Station errors](../MechaRAMS%20vision%20system/wheel-checks/2026-12-20/TIMING.md)
   with disabled capture timing. Three CANcoder configuration reads needed
   retries. The slowdown preceded capture 3. `23ede59` separates these reads

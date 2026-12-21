@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## 2026-12-21 | Deploy and check timing
+
+The mentor authorized the updated build on blocks with Driver Station
+disabled and requested step-by-step timing checks.
+
 ## 2026-12-21 | Investigate before steering
 
 The mentor confirmed no overnight work elsewhere and requested a restart

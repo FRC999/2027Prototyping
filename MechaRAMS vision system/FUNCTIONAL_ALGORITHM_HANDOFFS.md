@@ -2,7 +2,7 @@
 
 ## Default on the measured chassis branch
 
-**[Disabled capture update](wheel-checks/2026-12-20/TIMING.md)** - Desktop tested only.
+**[Disabled capture update](wheel-checks/2026-12-20/TIMING.md)** - Deployed December 21, disabled checks only.
 Wheel Zero submits one configuration read while disabled. A later tick
 validates its result. After four matching configurations, 20 fresh samples
 per wheel can produce REVIEW. Timeout or interruption invalidates the result

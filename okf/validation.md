@@ -13,7 +13,7 @@ The [Driver Station trace](../MechaRAMS%20vision%20system/wheel-checks/2026-12-2
 identifies a failed configuration read in that long cycle. Its duration is
 unmeasured. Hold motion. The subsequent `23ede59` candidate passed
 121 tests and coverage. A simulated 862 ms worker delay left the peak
-capture loop at 3.605 ms. Hardware still runs `63a8056`. The following
+capture loop at 3.605 ms. `23ede59` was deployed December 21. See the timing investigation for the disabled idle baseline. The following
 earlier results are desktop-only.
 
 WPILib 2026 compilation, 117 JUnit tests, JaCoCo gate and JAR passed.

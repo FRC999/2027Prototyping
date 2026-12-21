@@ -78,7 +78,7 @@ $env:JAVA_HOME = 'C:\Users\Public\wpilib\2026\jdk'
 | Message | Action |
 |---|---|
 | REJECTED, ABORTED or CANCELLED | Disable and restart the procedure. Ignore retained numbers. |
-| BUSY or READ FAILED in the [desktop-tested update](wheel-checks/2026-12-20/TIMING.md) | Stay disabled. BUSY means a previous read is still finishing. Check the logs for persistent failures. Neither result qualifies for Test. |
+| BUSY or READ FAILED in the [December 21 update](wheel-checks/2026-12-20/TIMING.md) | Stay disabled. BUSY means a previous read is still finishing. Check the logs for persistent failures. Neither result qualifies for Test. |
 | CAN TIMEOUT, CHECK CAN CONFIG or TIMEOUT | Check the specified corner, device list, bus, firmware, offset and direction against the source. Diagnose persistent CAN errors first. |
 | CHECK SENSOR OR MOTION, Module moved | Check magnet health, sample freshness and physical stability. Isolate power before touching anything. |
 | STOP, more than 15° or NaN | No suggestions. Check forward orientation, swapped IDs, encoder mounting and old calibration. A 180° error is not corrected automatically. |

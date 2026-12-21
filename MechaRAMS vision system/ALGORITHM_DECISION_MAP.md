@@ -2,7 +2,7 @@
 
 ## Default on the measured chassis branch
 
-**[Disabled capture update](wheel-checks/2026-12-20/TIMING.md)** - Desktop tested only.
+**[Disabled capture update](wheel-checks/2026-12-20/TIMING.md)** - Deployed December 21, disabled checks only.
 During disabled Wheel Zero, poll one background read at a time. Retry a
 failed status up to four total attempts per module. Stop on mismatch, enable,
 cancellation or the five-second deadline. Require all four configurations
