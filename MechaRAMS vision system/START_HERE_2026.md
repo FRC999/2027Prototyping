@@ -97,4 +97,40 @@ The 0.5° movement limit and 15° correction limit are software guardrails. They
 6. Click **Disable** immediately. Confirm **OFF**. Isolate power. Inspect the witness marks and repeat the straightedge check. Power up disabled for a fresh read at true forward. Record outcomes for all four. If a straight wheel is reversed, halt for a mechanical and wiring review. Do not attempt a driving test to compensate.
 7. Turn off and disconnect power before lowering the robot. Follow the team lift procedure. Survey cameras **on the floor at running weight**, never on these stands.
 
+## 5. Drive Motor Check on blocks
+
+Purpose: observe forward rotation, speed agreement, steering and stopping
+together. An unloaded wheel check cannot establish floor tracking.
+
+1. Secure the chassis on stands with wheels free and everyone clear.
+   Keep a mentor ready to cut power and the operator ready to disable.
+   Select Test while disabled. Release LB and RB on Xbox 0. This prevents
+   an accidental start during preparation.
+2. Click **Wheel Zero - Capture (Disabled Only)** once and require REVIEW.
+   This reads the existing offsets and verifies stationary sensors. A code
+   update alone does not require laser alignment.
+3. Within 60 seconds click **Drive Motor Check - Arm (Disabled Only)** once.
+   Require **Drive Motor Check = ARMED**, **Wheel Zero Test = OFF**.
+   Each capture permits one check. The Teleop chooser has no role here.
+4. With bumpers released and area clear, enable Test within 30 seconds.
+   Require READY and no movement. This verifies neutral before consent.
+5. Hold both bumpers together for about one second. DRIVING requests
+   +0.65 V per drive motor with zero azimuth. Observe all four wheels
+   from a safe distance. Tops should move toward the front. Release either
+   bumper, immediately disable and confirm OFF. This tests early release.
+   A two-second cutoff is automatic. Never wait enabled for log review.
+6. For any unexpected movement, noise, loss of control or fault, immediately
+   release and disable. Use emergency stop if needed. Keep clear until stopped
+   and isolate power before inspection or moving the chassis.
+7. Compare logged DriveMotorCheck/SpeedMps and AngleDeg in FL/FR/BL/BR order
+   against Phoenix motor signals and observed direction. Use normal Drive
+   telemetry after disable. Encoder signs alone cannot verify physical direction.
+
+The output lease lasts at most 60 ms on the Phoenix thread. Absolute and
+module angles must stay within 3 degrees. Wheel speeds must start below
+0.03 m/s in magnitude. Measured speeds outside -0.05 to +0.60 m/s during
+the pulse trip the guard. These are detection thresholds, not speed setpoints.
+Keep Teleop locked. Plan a separate floor run measuring independent lateral
+offset, yaw and stop distance at increasing speeds before static localization.
+
 Continue with [the field and Pi setup](FIELD_AND_PHOTONVISION_2026.md).

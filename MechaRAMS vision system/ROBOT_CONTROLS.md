@@ -18,8 +18,8 @@ guard. The action writes no offsets.
 
 [Driver practice](DRIVER_PRACTICE.md) starts without cameras. The dashboard
 defaults to DRIVER PRACTICE. STRAIGHT CHECK isolates forward and reverse.
-Both use cubic sticks, disabled arming and both bumpers. Hardware drive is
-locked. Test remains steering only. The trial instructions below are for
+Both use cubic sticks, disabled arming and both bumpers. Hardware Teleop is
+locked. On stands, Test offers separate steering and [Drive Motor Check](START_HERE_2026.md#5-drive-motor-check-on-blocks) arms. The trial instructions below are for
 the separate vision profile.
 
 ## Post-calibration branch for the 2026 Worlds chassis
@@ -52,8 +52,10 @@ below are historical. The real build offers No Auto and calibration tools only.
 
 A disabled wheel capture verifies CAN configuration and 20 fresh samples.
 A successful review permits one Test arm while disabled. Require a fresh two-bumper
-hold after enabling Test. Neutral drive throughout, steering zero for up to two
-seconds. Release, timeout, fault or leaving Test ends the check. The regular
+hold after enabling Test. Wheel Zero keeps drive neutral. On the measured chassis
+branch, Drive Motor Check uses a separate arm, requires stopped wheels
+within 3 degrees of forward, and requests +0.65 V. Both hold zero
+azimuth for up to two seconds. Release, timeout, fault or leaving Test ends the check. The regular
 scheduler and route bindings are inactive in enabled Test.
 
 ---

@@ -2,8 +2,7 @@
 
 Use **Teleoperated** on Driver Station. Choose one **Drive Mode** on
 SmartDashboard while disabled. [Driver Station Practice](https://docs.wpilib.org/en/stable/docs/software/driverstation/driver-station.html)
-runs a timed match sequence. **Test** remains dedicated to guarded wheel-zero
-steering on stands. Straight Check commands drive motors and belongs on a
+runs a timed match sequence. **Test** offers separate [steering and motor checks on stands](START_HERE_2026.md#5-drive-motor-check-on-blocks). Straight Check commands drive motors and belongs on a
 cleared floor after separate review. Keep the robot disconnected for simulation.
 
 | Drive Mode | Xbox port 0 | Full stick request | Duration |
@@ -47,7 +46,7 @@ No automatic heading correction masks drift.
 
 On December 20 the team deployed `63a8056` and completed four disabled
 captures on blocks. Review [the measured angles and timing](wheel-checks/2026-12-20/README.md)
-before proceeding. Resolve the loop timing issue before any powered check.
+before proceeding. See the [later hardware results](wheel-checks/2026-12-21/DIAGNOSTICS.md) before any powered check.
 
 Both real drive options are locked in [PracticeStation](../VisionTestingAndCalibration/src/main/java/frc/robot/trial/PracticeStation.java).
 **LOCKED** is expected. Selection cannot grant approval. REAL_PRACTICE_APPROVED

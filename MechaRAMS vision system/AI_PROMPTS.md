@@ -1,5 +1,12 @@
 # AI Prompt Log
 
+## 2026-12-21 | Drive Motor Check
+
+The mentor requested build and deployment of the guarded motor check on
+blocks. Combine direction, speed, steering and stop observations. Explain
+each step briefly. Skip routine repeat laser work. Plan a short multi-speed
+straight floor check, then prioritize stationary camera angles and localization.
+
 ## 2026-12-21 | First steering request
 
 The operator held both bumpers, saw minimal movement and disabled.

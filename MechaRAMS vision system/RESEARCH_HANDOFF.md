@@ -17,8 +17,8 @@ Keep the Worlds offsets and measured chassis branch.
 
 [Driver practice](DRIVER_PRACTICE.md) starts without cameras. The dashboard
 defaults to DRIVER PRACTICE. STRAIGHT CHECK isolates forward and reverse.
-Both use cubic sticks, disabled arming and both bumpers. Hardware drive is
-locked. Test remains steering only. The trial instructions below are for
+Both use cubic sticks, disabled arming and both bumpers. Hardware Teleop is
+locked. On stands, Test offers separate steering and [Drive Motor Check](START_HERE_2026.md#5-drive-motor-check-on-blocks) arms. The trial instructions below are for
 the separate vision profile.
 
 ## Post-calibration branch for the 2026 Worlds chassis

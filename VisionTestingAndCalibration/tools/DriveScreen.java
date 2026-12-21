@@ -37,6 +37,62 @@ public class DriveScreen {
     nt.getEntry("/SmartDashboard/Drive Mode/selected").setString(name);
   }
 
+  static void motorCheck(String action) throws Exception {
+    DriverStationSim.setTest(true);
+    for (int i = 0; i < 70; ++i) tick();
+    String check = "Drive Motor Check";
+    String arm = "/SmartDashboard/Drive Motor Check - Arm (Disabled Only)/running";
+    nt.getEntry(arm).setBoolean(true);
+    expect(check, "FAULT"); // no review
+    nt.getEntry("/SmartDashboard/Wheel Zero - Capture (Disabled Only)/running").setBoolean(true);
+    expect("Wheel Zero Status", "READING");
+    expect("Wheel Zero Status", "REVIEW");
+    expect(check, "OFF");
+    nt.getEntry(arm).setBoolean(true);
+    expect(check, "ARMED");
+    expect("Wheel Zero Test", "OFF");
+    DriverStationSim.setEnabled(true);
+    expect(check, "READY");
+    var output = nt.getEntry("/AdvantageKit/RealOutputs/DriveMotorCheck/RequestedVolts");
+    var speeds = nt.getEntry("/AdvantageKit/RealOutputs/DriveMotorCheck/SpeedMps");
+    DriverStationSim.setJoystickButton(0, 5, true);
+    for (int i = 0; i < 10; i++) tick();
+    if (output.getDouble(-1) != 0 || !read(check).equals("READY"))
+      throw new AssertionError("one bumper");
+    hold(true);
+    expect(check, "DRIVING");
+    for (int i = 0; i < 30; i++) tick();
+    double[] values = speeds.getDoubleArray(new double[0]);
+    System.out.println("PULSE " + read(check) + " V=" + output.getDouble(-1)
+        + " mps=" + java.util.Arrays.toString(values));
+    if (values.length != 4 || output.getDouble(-1) != .65) throw new AssertionError("pulse");
+    for (double value : values) if (!(value > .03 && value < .60))
+      throw new AssertionError("speed");
+    if (action.equals("motor-release")) {
+      DriverStationSim.setJoystickButton(0, 5, false);
+      expect(check, "RELEASED");
+    } else if (action.equals("motor-disable")) {
+      DriverStationSim.setEnabled(false);
+      expect(check, "OFF");
+    } else if (action.equals("motor-unplug")) {
+      DriverStationSim.setJoystickButtonCount(0, 0);
+      expect(check, "FAULT");
+      DriverStationSim.setJoystickButtonCount(0, 10);
+    } else {
+      expect(check, "TIMEOUT");
+    }
+    hold(true);
+    for (int i = 0; i < 25; ++i) tick();
+    if (output.getDouble(-1) != 0 || read(check).equals("DRIVING"))
+      throw new AssertionError("restarted");
+    DriverStationSim.setEnabled(false);
+    hold(false);
+    expect(check, "OFF");
+    nt.getEntry(arm).setBoolean(true);
+    expect(check, "FAULT");
+    System.out.println("SCREEN PASS " + action);
+  }
+
   static void exercise(String action) throws Exception {
     DriverStationSim.setDsAttached(true);
     DriverStationSim.setJoystickIsXbox(0, true);
@@ -46,6 +102,10 @@ public class DriveScreen {
     DriverStationSim.setAutonomous(false);
     expect("Robot Profile", "DRIVE SIM");
     expect("Drive Selected", "DRIVER PRACTICE");
+    if (action.startsWith("motor-")) {
+      motorCheck(action);
+      return;
+    }
     boolean straight = action.equals("straight");
     if (straight) {
       select("STRAIGHT CHECK");

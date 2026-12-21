@@ -1,5 +1,15 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-21 | Drive Motor Check deployed
+
+Verified [deployment and limits](wheel-checks/2026-12-21/DIAGNOSTICS.md)
+while disabled. Motor test pending. Use [section 5](START_HERE_2026.md#5-drive-motor-check-on-blocks).
+No drive motor check has been run on hardware yet.
+
+The mentor approved a guarded drive pulse on blocks. Keep both real Teleop
+locks, skip routine laser realignment, and plan a separate straight floor
+check at several speeds before static localization.
+
 ## 2026-12-21 | Power-only check complete
 
 [All three readings](wheel-checks/2026-12-21/power-cycle.csv) stayed

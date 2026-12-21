@@ -1,9 +1,25 @@
 # Team 999 | December 21 timing checks after deployment
 
-**Next step**. Follow [section 4](../../START_HERE_2026.md) on blocks.
-With power isolated inspect witness marks and straightness as left by the
-test. Record any mismatch before adjusting. Then capture disabled at true
-forward. Keep Worlds offsets and drive locked.
+## Drive Motor Check deployed, hardware pulse pending
+
+The mentor retained the Worlds offsets after the steering run. Follow
+[section 5](../../START_HERE_2026.md#5-drive-motor-check-on-blocks) from disabled
+Test. The disabled sensor capture writes nothing. No repeat laser alignment
+unless physical alignment is in doubt. Both real Teleop options remain locked.
+
+JAR SHA-256 `fd49211b6659290c42c4e29e8b0bbd2f21bf204b8413b30ee99b597694405e51`.
+Previous 5dc03bc JAR backed up locally under motor-check. Verified the
+staged and installed hashes on roboRIO-999-FRC. Competition JAR and startup
+command unchanged by checksum. Live NT before and after showed disabled
+Test, no FMS and Xbox buttons released. Both checks OFF after restart,
+12.39 V and Drive Permission LOCKED.
+
+125 tests and JaCoCo passed. DriveScreen desktop simulations verified
+no-review rejection, a single bumper at zero output, four forward wheel
+speeds about 0.188 m/s at 0.65 V, release, disable, controller loss,
+two-second timeout and no reuse of authorization. Straight and practice
+simulation also passed. These speeds are simulated. Physical direction,
+matching, stopping and floor tracking are still unverified.
 
 ## First steering request on blocks
 

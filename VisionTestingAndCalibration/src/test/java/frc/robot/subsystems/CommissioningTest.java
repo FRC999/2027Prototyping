@@ -54,4 +54,37 @@ class CommissioningTest {
       assertEquals(SteerGuard.State.TIMEOUT, g.state());
     }
   }
+
+  @Test void motorPulseRequiresFreshReleaseAndEndsAtFirstStopCondition() {
+    for (int stop = 0; stop < 5; stop++) {
+      var g = new SteerGuard();
+      g.arm(0, false, true);
+      assertFalse(g.update(.1, true, true, true, true));
+      g.arm(1, true, true);
+      assertTrue(g.driveSelected());
+      assertFalse(g.update(2, true, true, true, true));
+      assertFalse(g.update(3, true, true, false, false));
+      assertFalse(g.update(4, true, true, false, true));
+      assertTrue(g.update(5, true, true, true, true));
+      assertEquals(SteerGuard.State.DRIVING, g.state());
+      assertTrue(g.update(6.99, true, true, true, true));
+      assertFalse(g.update(stop == 0 ? 7 : 6.999, stop != 1, stop != 2, stop != 3, stop != 4));
+      assertEquals(stop == 0 ? SteerGuard.State.TIMEOUT :
+          stop < 3 ? SteerGuard.State.FAULT : SteerGuard.State.RELEASED, g.state());
+      assertFalse(g.update(7.01, true, true, true, true));
+      g.cancel();
+      assertFalse(g.driveSelected());
+    }
+  }
+
+  @Test void spinRequiresForwardAndStationaryThenBoundsSignedSpeed() {
+    assertTrue(SteerGuard.wheelOK(-3, .02, false));
+    assertFalse(SteerGuard.wheelOK(3.01, 0, false));
+    assertFalse(SteerGuard.wheelOK(-.5, -.03, false));
+    assertTrue(SteerGuard.wheelOK(.5, .3, true));
+    assertFalse(SteerGuard.wheelOK(1, -.06, true));
+    assertFalse(SteerGuard.wheelOK(1, .61, true));
+    assertFalse(SteerGuard.wheelOK(Double.NaN, .1, true));
+    assertFalse(SteerGuard.wheelOK(1, Double.NaN, true));
+  }
 }
