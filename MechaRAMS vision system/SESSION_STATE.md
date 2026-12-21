@@ -1,5 +1,15 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-21 | Normal Teleop deployed
+
+The last REPOSITION run stopped on rear-left steering CAN 16 RotorFault1.
+Normal joystick control is now the hardware default with 2 m/s speed cap,
+5% deadband and cubic sticks. No A binding in enabled Teleop. No chooser,
+trial arm, distance, time or location gates. A survey is available only
+while disabled. Read [controls](DRIVER_PRACTICE.md) and [deployment and
+fault evidence](wheel-checks/2026-12-21/DIAGNOSTICS.md). The cause of
+the rotor faults remains unresolved.
+
 ## 2026-12-21 | REPOSITION 2 m/s
 
 Mentor specified a 2 m/s maximum. Deployed disabled. The first early

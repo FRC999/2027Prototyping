@@ -1,6 +1,6 @@
 # MechaRAMS · Localization decisions
 
-**December 21 manual profile.** See [REPOSITION and A capture](DRIVER_PRACTICE.md#reposition-and-stationary-camera-capture)
+**December 21 manual profile.** See [normal Teleop and disabled A capture](DRIVER_PRACTICE.md#normal-teleop)
 and the [eight-tag sketch](field-surveys/2026-12-21/field.png). Use the
 [December 21 layout](field-surveys/2026-12-21/practice-field.json) for the
 stationary survey. This profile records samples without fusion or mount writes.

@@ -2,16 +2,16 @@
 
 **Paste this into a new chat with the checkout open**
 
-> Read CONTINUE.md on codex/2026-worlds-measured-chassis and follow the Team 999 checklist. Review the latest REPOSITION log, CAN 12 status, and the eight-tag survey. Summarize what is verified and what needs checking. Prioritize one-camera stationary localization. Keep disabled, preserve offsets, do not arm or deploy.
+> Read CONTINUE.md on codex/2026-worlds-measured-chassis and follow the Team 999 checklist. Review the latest Teleop log, steering CAN 12 and 16 status, and the eight-tag survey. Summarize what is verified and what needs checking. Prioritize one-camera stationary localization. Keep disabled, preserve offsets, do not arm or deploy.
 
 ## Team 999 measured chassis | 2026-12-21
 
-**Current deployment**. [REPOSITION and stationary capture](MechaRAMS%20vision%20system/DRIVER_PRACTICE.md)
-uses a 2 m/s cap, a 5% neutral zone, bounded steering and a ramp. Review the [diagnostics](MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md).
-The team reports connections checked. The cause of the earlier front-left
-steering CAN 12 RotorFault1 remains unresolved. Verify steering and stop
-on stands before untethered floor use. The FLOOR card is historical.
-Keep full practice and fusion locked. No routine laser repeat.
+**Current deployment**. [Normal Teleop](MechaRAMS%20vision%20system/DRIVER_PRACTICE.md)
+is direct cubic Xbox drive capped at 2 m/s. No chooser or bumper hold.
+A is a disabled-only survey shortcut. See the [diagnostics](MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md).
+Steering RotorFault1 occurred on CAN 16 during strafing and previously on
+CAN 12. The cause remains unresolved. Keep disabled pending inspection.
+The FLOOR card and REPOSITION mode are historical. Keep fusion locked.
 Use the [eight-tag map](MechaRAMS%20vision%20system/field-surveys/2026-12-21/field.png)
 and original Pi first. Keep the clone offline pending unique identity.
 
@@ -46,8 +46,7 @@ See [session state](MechaRAMS%20vision%20system/SESSION_STATE.md) for the sequen
 ### Current startup profile
 
 [Driver practice](MechaRAMS%20vision%20system/DRIVER_PRACTICE.md) starts by default.
-Use SmartDashboard Drive Mode in Teleoperated. Select REPOSITION while disabled.
-Full practice remains locked. Preserve the independent Test steering guard. In simulation set
+Use Teleoperated with the sticks centered. No SmartDashboard selection. Preserve the independent Test steering guard. In simulation set
 `$env:FRC999_TRIAL_SIM = '1'` for the older vision trials. The printed trial
 packet assumes that profile. Check [desktop evidence](okf/validation.md) for
 the intermittent full-stick simulated sensor stop before hardware review.

@@ -295,6 +295,54 @@ public class DriveScreen {
     }
   }
 
+  static void normalTeleop() throws Exception {
+    expect("Drive Selected", "TELEOP 2.00 m/s");
+    expect("Drive Status", "DISABLED / READY");
+    try (var cmd = nt.getStructTopic("/AdvantageKit/RealOutputs/Practice/RequestedRobot",
+            ChassisSpeeds.struct).subscribe(new ChassisSpeeds());
+         var measured = nt.getStructTopic("/AdvantageKit/RealOutputs/Drive/Speeds",
+            ChassisSpeeds.struct).subscribe(new ChassisSpeeds())) {
+      DriverStationSim.setEnabled(true);
+      expect("Drive Status", "RUNNING / STICKS");
+      DriverStationSim.setJoystickAxis(0, 1, -.5);
+      for (int i = 0; i < 20; i++) tick();
+      if (Math.abs(cmd.get().vxMetersPerSecond - .25) > .001
+          || !(measured.get().vxMetersPerSecond > .12)) throw new AssertionError("forward");
+      // A and dashboard choices cannot interrupt normal Teleop.
+      DriverStationSim.setJoystickButton(0, 1, true);
+      select("FLOOR 1 - 0.25 m/s");
+      DriverStationSim.setJoystickAxis(0, 1, -1);
+      for (int i = 0; i < 26; i++) tick();
+      System.out.println("MOVE " + cmd.get() + " sim " + measured.get() + " " + read("Drive Status"));
+      if (cmd.get().vxMetersPerSecond != 2 || measured.get().vxMetersPerSecond < 1.5
+          || !read("Capture Status").equals("IDLE")) throw new AssertionError("full");
+      DriverStationSim.setJoystickButton(0, 1, false);
+      DriverStationSim.setJoystickAxis(0, 1, 0);
+      for (int i = 0; i < 28; i++) tick();
+      DriverStationSim.setJoystickAxis(0, 0, -.65);
+      DriverStationSim.setJoystickAxis(0, 4, .7);
+      for (int i = 0; i < 38; i++) tick();
+      System.out.println("TURN " + cmd.get() + " sim " + measured.get() + " " + read("Drive Status"));
+      if (!(measured.get().vyMetersPerSecond > .2 && measured.get().omegaRadiansPerSecond < -.1))
+        throw new AssertionError("strafe + turn " + read("Drive Preflight"));
+      DriverStationSim.setJoystickButtonCount(0, 0);
+      expect("Drive Status", "STOPPED / DS_XBOX_OR_FMS");
+      DriverStationSim.setJoystickButtonCount(0, 10);
+      for (int i = 0; i < 25; i++) tick();
+      if (cmd.get().vyMetersPerSecond != 0 || Math.abs(measured.get().vyMetersPerSecond) > .03)
+        throw new AssertionError("restart");
+      DriverStationSim.setEnabled(false);
+      DriverStationSim.setJoystickAxis(0, 0, 0);
+      DriverStationSim.setJoystickAxis(0, 4, 0);
+      expect("Drive Status", "DISABLED / READY");
+      DriverStationSim.setJoystickButton(0, 1, true);
+      expect("Capture Status", "SETTLING");
+      DriverStationSim.setJoystickButton(0, 1, false);
+      expect("Capture Status", "NO MULTITAG");
+      System.out.println("SCREEN PASS manual");
+    }
+  }
+
   static void exercise(String action) throws Exception {
     DriverStationSim.setDsAttached(true);
     DriverStationSim.setJoystickIsXbox(0, true);
@@ -303,6 +351,10 @@ public class DriveScreen {
     DriverStationSim.setEnabled(false);
     DriverStationSim.setAutonomous(false);
     expect("Robot Profile", "DRIVE SIM");
+    if (action.equals("manual")) {
+      normalTeleop();
+      return;
+    }
     expect("Drive Selected", "DRIVER PRACTICE");
     if (action.startsWith("move")) {
       reposition(action);
@@ -413,6 +465,7 @@ public class DriveScreen {
   }
 
   public static void main(String[] args) {
+    if (args[0].equals("manual")) System.setProperty("frc999.manualSim", "true");
     RobotBase.startRobot(() -> {
       if (!RobotBase.isSimulation()) throw new IllegalStateException("Desktop only");
       var robot = new Robot();

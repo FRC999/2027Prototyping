@@ -1,5 +1,12 @@
 # AI Prompt Log
 
+## 2026-12-21 | Direct Teleop
+
+After a sudden stop the mentor requested ordinary left stick translation
+and right stick turning with no test controls or distance limit, retaining
+the 2 m/s maximum. Requested logging faults without stopping. Critical
+steering and stale-command stops remain active.
+
 ## 2026-12-21 | Reposition and observe
 
 The mentor prioritized getting the robot moving through transient limits,

@@ -2,6 +2,9 @@
 
 ## 2026-12-21
 
+- [Normal Teleop](../MechaRAMS%20vision%20system/DRIVER_PRACTICE.md) supersedes
+  REPOSITION. Back-left CAN 16 RotorFault1 stopped the prior run.
+
 - [REPOSITION](../MechaRAMS%20vision%20system/DRIVER_PRACTICE.md) deployed disabled.
   [Eight-tag survey](../MechaRAMS%20vision%20system/field-surveys/2026-12-21/practice-field.json)
   packaged for A capture. First joystick attempt blocked by center drift.

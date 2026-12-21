@@ -1,5 +1,24 @@
 # Team 999 | December 21 timing checks after deployment
 
+## Normal Teleop and rear-left steering stop
+
+The final REPOSITION run in akit_26-12-21_21-12-09.wpilog began at
+99.668 s. STEER_16_FAULTS_33554432 ended it at 119.289 s. The bit cleared
+at 124.290 s. At cutoff the loop took 8.329 ms with 11.92 V and back-left
+steering measured 90.18 degrees for a 90 degree target. The team was
+strafing right. No active travel limit. This is the same RotorFault1 bit
+previously seen on 12. Retain feedback stops. [CTRE notes](https://api.ctr-electronics.com/changelog.html)
+suggest checking ESD and axial shock if repeated. Root cause unknown.
+
+Installed direct manual Teleop with DS disabled. SHA-256
+`efca241451d5aa0669c812f6e2447dad6a47f877b334263a4c86812885f5b56c`.
+Prior 6177019 JAR backed up. Competition JAR and command verified unchanged.
+Post-restart DS was already enabled on readback. TELEOP 2.00 m/s,
+RUNNING / STICKS and OK, with no active sensor fault in that sample.
+This does not demonstrate mechanical health. 139 unit tests, coverage,
+build and DriveScreen manual passed. The desktop screen exercised sticks,
+A and chooser isolation, disconnect, stop and disabled capture.
+
 ## REPOSITION 2 m/s
 
 In akit_26-12-21_21-12-09.wpilog, DS enabled at 11.386 s, about

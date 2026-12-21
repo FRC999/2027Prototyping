@@ -34,6 +34,9 @@ public final class PracticeStation {
         && !Boolean.getBoolean("frc999.trialSim");
   }
 
+  // Hardware always boots into normal Teleop. Other drive profiles are desktop fixtures.
+  private static final boolean MANUAL = !SIM || Boolean.getBoolean("frc999.manualSim");
+  private String manualStop = "";
   private final DriveSubsystem drive;
   private final XboxController pad;
   private final TeleopOutput output;
@@ -71,14 +74,15 @@ public final class PracticeStation {
       for (var mode : Mode.values()) if (mode.floor()) modes.addOption(mode.label, mode);
     }
     SmartDashboard.putString("Robot Profile", SIM ? "DRIVE SIM" : "2026 MANUAL DRIVE");
-    SmartDashboard.putData("Drive Mode", modes);
+    if (!MANUAL) SmartDashboard.putData("Drive Mode", modes);
     if (SIM) {
       clearanceButton("Floor 4 - Confirm 7 m clear (Disabled Only)", Mode.FLOOR_FAST);
       clearanceButton("Floor 5 - Confirm 10 m clear (Disabled Only)", Mode.FLOOR_SPRINT);
     }
     if (SIM) SmartDashboard.putData("Drive - Arm (Disabled Only)", Commands.runOnce(
         () -> armRequested = DriverStation.isDisabled()).ignoringDisable(true));
-    SmartDashboard.putData("Drive - Cancel", Commands.runOnce(this::cancel).ignoringDisable(true));
+    if (!MANUAL) SmartDashboard.putData("Drive - Cancel",
+        Commands.runOnce(this::cancel).ignoringDisable(true));
     Logger.recordOutput("Practice/CheckSpeedMps", checkSpeed);
     Logger.recordOutput("Practice/Controller", DriverControls.XBOX.toString());
     output.stop();
@@ -231,6 +235,84 @@ public final class PracticeStation {
     return "";
   }
 
+  // Continuous robot-relative drive. No chooser, field pose, distance, timer,
+  // bumper state, survey action or test sequence participates in enabled driving.
+  private void manualPeriodic(double now) {
+    boolean enabled = DriverStation.isTeleopEnabled();
+    boolean available = connected();
+    Sticks sticks = available ? new Sticks(pad.getLeftY(), pad.getLeftX(), pad.getRightX())
+        : new Sticks(0, 0, 0);
+    var controls = DriverControls.REPOSITION_PAD;
+    boolean centered = controls.centered(sticks);
+    String issue = "";
+    if (!available) issue = "DS_XBOX_OR_FMS";
+    else if (!sticks.valid()) issue = "BAD_AXIS";
+    else if (!(now - packetTime >= 0 && now - packetTime < .080)) issue = "DS_STALE";
+    else if (drive.getCurrentCommand() != null) issue = "DRIVE_BUSY";
+    else if (!drive.trialSensorsValid(running)) issue = "SENSOR_FAULT";
+    else if (running && output.expired(now)) issue = "OUTPUT_WATCHDOG";
+    else if (!running && !centered) issue = "CENTER_STICKS";
+    else if (!running && !stationary()) issue = "MOVING";
+    else issue = inspectReposition();
+
+    if (DriverStation.isDisabled()) manualStop = "";
+    if (entering && enabled) {
+      capture.cancel();
+      manualStop = issue;
+      if (issue.isEmpty()) {
+        output.begin();
+        running = true;
+      }
+    }
+    entering = false;
+    if (running && (!enabled || !issue.isEmpty())) {
+      manualStop = issue;
+      stop();
+    }
+
+    var request = new ChassisSpeeds();
+    if (running) {
+      if (centered) output.stop();
+      else {
+        request = controls.request(Mode.REPOSITION, sticks, 0);
+        var targets = manualTargets(request, true);
+        var measured = drive.getState().ModuleStates;
+        for (int i = 0; i < targets.length; i++) {
+          targets[i].optimize(measured[i].angle);
+          targets[i].cosineScale(measured[i].angle);
+        }
+        output.send(targets, now, packetTime + .080);
+      }
+      if (output.expired(Timer.getFPGATimestamp())) {
+        manualStop = "OUTPUT_WATCHDOG";
+        request = new ChassisSpeeds();
+        stop();
+      }
+    } else if (DriverStation.isDisabled() && DriverStation.isTeleop()
+        && available && issue.isEmpty()) {
+      // A is only a survey shortcut while disabled. It has no enabled binding.
+      if (capture.holding() || pad.getAButton()) capture.tick(now, pad.getAButton(), true, true);
+    } else if (capture.holding()) capture.cancel();
+
+    String status = running ? "RUNNING / STICKS"
+        : enabled ? "STOPPED / " + (manualStop.isEmpty() ? "DISABLE_FIRST" : manualStop)
+        : "DISABLED / " + (issue.isEmpty() ? "READY" : issue);
+    Logger.recordOutput("Practice/Mode", "TELEOP");
+    Logger.recordOutput("Practice/RequestedRobot", request);
+    Logger.recordOutput("Practice/Sticks", new double[]{sticks.leftY(), sticks.leftX(), sticks.rightX()});
+    Logger.recordOutput("Practice/Running", running);
+    Logger.recordOutput("Practice/Status", status);
+    Logger.recordOutput("Drive/ManualDriveAllowed", running);
+    if (!status.equals(lastStatus) || now >= publishAt) {
+      SmartDashboard.putString("Drive Selected", "TELEOP 2.00 m/s / CUBIC / ROBOT RELATIVE");
+      SmartDashboard.putString("Drive Permission", SIM ? "SIMULATION ONLY" : "CONFIGURED");
+      SmartDashboard.putString("Drive Status", status);
+      SmartDashboard.putString("Drive Preflight", issue.isEmpty() ? "OK" : issue);
+      lastStatus = status;
+      publishAt = now + .2;
+    }
+  }
+
   public void teleopInit() {
     entering = true;
   }
@@ -242,6 +324,10 @@ public final class PracticeStation {
     } catch (InterruptedException ex) {
       packetTime = Double.NEGATIVE_INFINITY;
       Thread.currentThread().interrupt();
+    }
+    if (MANUAL) {
+      manualPeriodic(now);
+      return;
     }
     Mode mode = modes.getSelected();
     boolean isFloor = mode != null && mode.floor();

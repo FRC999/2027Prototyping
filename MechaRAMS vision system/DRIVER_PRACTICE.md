@@ -1,39 +1,33 @@
 # Team 999 | Driver practice and straight checks
 
-Use **Teleoperated** on Driver Station. Choose one **Drive Mode** on
-SmartDashboard while disabled. [Driver Station Practice](https://docs.wpilib.org/en/stable/docs/software/driverstation/driver-station.html)
-runs a timed match sequence. **Test** offers separate [steering and motor checks on stands](START_HERE_2026.md#5-drive-motor-check-on-blocks). Keep the robot disconnected for simulation.
+## Normal Teleop
 
-## REPOSITION and stationary camera capture
+The current hardware program boots directly into joystick control.
+Select Teleoperated on Driver Station. Center Xbox 0 and check
+**Drive Selected = TELEOP 2.00 m/s**. No dashboard selection, arm,
+bumper hold, field boundary, distance cap or programmed run duration.
+Driver Station remains the only enable control.
 
-The December 21 build starts in **DRIVER PRACTICE**, locked. The floor
-card belongs to the previous build. The front-left [rotor fault](wheel-checks/2026-12-21/DIAGNOSTICS.md)
-cleared but its cause remains unresolved. Inspect with power disconnected
-and confirm steering and stop on stable stands before driving on the floor.
+The latest [stop](wheel-checks/2026-12-21/DIAGNOSTICS.md) was a rotor
+fault on back-left steering motor 16. Front-left motor 12 reported the
+same fault earlier. Keep disabled until the steering feedback issue is
+resolved. Isolate power before inspection. Keep people and tether clear.
 
-1. With one driver in control, select Teleoperated while disabled, then
-   **SmartDashboard > Drive Mode > REPOSITION**. Center Xbox 0 and release A.
-   Look for **Drive Selected = REPOSITION 2.00 m/s**, **DISABLED / READY**
-   and **Drive Preflight = OK**. This checks fresh steering signals,
-   encoders, gyro, drive, DS and controller before enable.
-2. Keep everyone clear. Enable Teleop and expect **RUNNING / STICKS**.
-   No arm or bumpers. All three REPOSITION axes treat the center 5% as zero.
-   Left stick drives forward and sideways relative to
-   the robot, right X turns. Cubic axes cap translation and each module
-   at 2.00 m/s and yaw at 45 degrees/s. Half forward requests about
-   0.25 m/s. Wheel magnitudes rise by up to 2 m/s each second. The ramp
-   never delays neutral. Center to
-   neutralize. Check a short half-stick command and stop, then disable.
-   Disconnect all laptop tethers before moving on the floor and verify radio.
-3. Cancel, disable, mode change, invalid sensors, disconnect or stale DS
-   packets end drive. The output watchdog expires within 80 ms. Investigate
-   any abort before starting again with a fresh disabled selection and enable.
-4. For a measurement, stop and tap **A** in REPOSITION. Output goes neutral.
-   **Capture Status** changes from SETTLING to COLLECTING after 0.4 s with
-   centered sticks, each wheel under 0.03 m/s and gyro under 1 degree/s.
-   Settle timeout is 3 s. Movement or stick deflection during the 4 s window
-   aborts it. Keep everyone clear. Wait for RECORDED or NO MULTITAG, release
-   A and recenter before moving again. Disable before anyone approaches.
+1. Left stick moves the robot forward, backward, left or right relative
+   to its nose. Right X turns. Each axis has 5% neutral and a cubic response.
+   Translation and wheel commands are capped at 2 m/s. Half forward gives
+   about 0.25 m/s. Turn demand is capped at 45 degrees/s.
+2. Each wheel takes the shorter steering turn. Cosine scaling reduces
+   wheel speed as it turns toward the desired direction. Center the sticks
+   for neutral. There is no scripted acceleration or alignment wait.
+3. A lost controller, stale data, 80 ms watchdog expiry or steering fault
+   stops output. A confirmed isolated steering stator current limit is
+   logged and tolerated under 250 ms while running. Check the cause before
+   re-enabling. A cleared fault never restarts motion on its own.
+4. For camera work only, disable with Teleoperated still selected. Center
+   the sticks, tap A and release. Remain stationary and disabled. After
+   0.4 s of settling, the survey records four seconds. Watch Capture Status.
+   Enabling cancels an unfinished survey. A has no binding while driving.
 5. Record the **Capture Number** within this log, **Capture Counts**, camera
    names, bare frame corner (FL, FR, BL, BR), field X/Y in meters, aligned
    rail and forward heading. Take at least two different poses and reserve
@@ -55,7 +49,11 @@ RECORDED means at least one sample across all cameras. Verify individual counts,
 layout, spread and held-out accuracy before using any mount. No pose fusion,
 camera configuration, offset changes or mount writes occur during capture.
 
-### Steering protection during REPOSITION
+### Desktop REPOSITION only
+
+The following behavior belongs to the previous deployment and is retained
+in simulation. See normal Teleop above for the current hardware path.
+
 
 Ignore module demands below 0.001 m/s. Choose the shorter steering turn
 and cap each target at 6 degrees from the measured angle. Hold all drive
