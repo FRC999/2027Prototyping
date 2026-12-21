@@ -1,5 +1,23 @@
 # Team 999 | December 21 timing checks after deployment
 
+## Current limiting in manual drive
+
+Installed while disabled. JAR SHA-256
+`c9c35587916771ee8ceeffd1eb3d55e46e4eac58b9ac2c04aa3bbc5d396e6254`.
+Rollback f2961ed.jar verified on the laptop.
+
+In akit_26-12-21_21-18-27.wpilog the first enable stopped at 17.077 s
+on the output watchdog. The second stopped at 38.714 s with DRIVE_15_FAULTS_512.
+This cleared at 38.974 s. ODOMETRY appeared for one disabled cycle at
+145.588 s. The mentor confirmed the original 80 A drive and 40 A steer
+settings. No 60 A or 8 A changes. Code values only, no new CAN readback.
+
+Normal Teleop records isolated current regulation in Practice/StatorLimitCanIdMask
+with bit N corresponding to CAN ID N. Fresh connected devices reporting
+only bit 9 no longer stop drive. Other bits, simultaneous faults, lost
+feedback or expired output still stop drive. Desktop manual simulation,
+140 tests, build and coverage passed. No change to trial or Test guards.
+
 ## Normal Teleop and rear-left steering stop
 
 The final REPOSITION run in akit_26-12-21_21-12-09.wpilog began at

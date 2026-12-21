@@ -359,7 +359,17 @@ public class DriveSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder>
   }
 
   public boolean trialSensorsValid(boolean repositionRunning) {
-    String fault = trialSensorFault(repositionRunning);
+    return checkSensors(repositionRunning, false);
+  }
+
+  public boolean manualSensorsValid() {
+    return checkSensors(false, true);
+  }
+
+  private boolean checkSensors(boolean repositionRunning, boolean manual) {
+    manualLimitMask = 0;
+    String fault = trialSensorFault(repositionRunning, manual);
+    if (manual) Logger.recordOutput("Practice/StatorLimitCanIdMask", manualLimitMask);
     Logger.recordOutput("LocalizationHealth/SensorFault", fault);
     if (!fault.isEmpty()) Logger.recordOutput("LocalizationHealth/LastSensorFault", fault);
     return fault.isEmpty();
@@ -376,7 +386,20 @@ public class DriveSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder>
         && flags.getValue() == 512 && motor.getFault_StatorCurrLimit().getValue();
   }
 
-  private String trialSensorFault(boolean repositionRunning) {
+  // Only bit 9 reports ordinary stator current regulation. Leave the Talon's
+  // configured current limit in control. A simultaneous fault still stops drive.
+  private boolean manualMotorClear(TalonFX motor) {
+    var flags = motor.getFaultField();
+    if (!motor.isConnected() || !flags.getStatus().isOK()
+        || !(flags.getTimestamp().getLatency() < 1)) return false;
+    int bits = flags.getValue();
+    if ((bits & 512) != 0) manualLimitMask |= 1 << motor.getDeviceID();
+    return RepositionSteering.manualMotorClear(bits);
+  }
+
+  private int manualLimitMask;
+
+  private String trialSensorFault(boolean repositionRunning, boolean manual) {
     var state = getState();
     pigeonYawRateSignal.refresh(false);
     double age = Utils.getCurrentTimeSeconds() - state.Timestamp;
@@ -385,9 +408,10 @@ public class DriveSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder>
       var drive = m.getDriveMotor();
       var steer = m.getSteerMotor();
       var encoder = m.getEncoder();
-      if (!motorClear(drive))
+      if (!(manual ? manualMotorClear(drive) : motorClear(drive)))
         return "DRIVE_" + drive.getDeviceID() + "_FAULTS_" + drive.getFaultField().getValue();
-      if (!(repositionRunning ? repositionSteerClear(steer, index) : motorClear(steer)))
+      if (!(manual ? manualMotorClear(steer)
+          : repositionRunning ? repositionSteerClear(steer, index) : motorClear(steer)))
         return "STEER_" + steer.getDeviceID() + "_FAULTS_" + steer.getFaultField().getValue();
       index++;
       if (!encoder.isConnected() || !SteerCheck.clear(encoder.getFaultField()))

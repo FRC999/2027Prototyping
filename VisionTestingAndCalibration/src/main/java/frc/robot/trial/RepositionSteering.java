@@ -7,6 +7,11 @@ import edu.wpi.first.math.kinematics.SwerveModuleState;
 public final class RepositionSteering {
   private double since = Double.NaN;
 
+  /** Normal joystick control reports stator limiting without canceling Teleop. */
+  public static boolean manualMotorClear(int bits) {
+    return bits == 0 || bits == 512;
+  }
+
   /** Only a confirmed, isolated steering stator-limit indication may be transient. */
   public boolean clear(int bits, boolean confirmed, double now) {
     if (bits == 0) {

@@ -21,7 +21,9 @@ a chooser or button hold. Cubic Xbox 0 sticks use a 5% deadband. Left Y/X
 drive relative to the robot, right X turns. Translation and wheel demand
 are capped at 2 m/s, yaw at 45 degrees/s. Steering targets use shortest
 turn and cosine scaling. No trial timer, distance, field or alignment gate.
-Keep controller, feedback, motor and output watchdog protection. A can
+Keep controller, feedback, motor and output watchdog protection.
+Isolated stator limiting is logged without ending Teleop. Drive remains
+80 A and steering 40 A. A can
 start a stationary survey only while disabled with Teleop selected.
 FLOOR and REPOSITION are desktop profiles.
 On stands, Test offers separate steering and [Drive Motor Check](START_HERE_2026.md#5-drive-motor-check-on-blocks) arms. The trial instructions below are for

@@ -8,7 +8,8 @@
 
 **Current deployment**. [Normal Teleop](MechaRAMS%20vision%20system/DRIVER_PRACTICE.md)
 is direct cubic Xbox drive capped at 2 m/s. No chooser or bumper hold.
-A is a disabled-only survey shortcut. See the [diagnostics](MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md).
+A is a disabled-only survey shortcut. Isolated stator limiting is logged
+without interrupting Teleop. Drive remains 80 A and steering 40 A. See the [diagnostics](MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md).
 Steering RotorFault1 occurred on CAN 16 during strafing and previously on
 CAN 12. The cause remains unresolved. Keep disabled pending inspection.
 The FLOOR card and REPOSITION mode are historical. Keep fusion locked.

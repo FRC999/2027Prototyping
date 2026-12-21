@@ -1,5 +1,12 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-21 | Normal Teleop current limiting
+
+Keep 80 A drive and 40 A steering as confirmed by the mentor. No change to
+motor configuration. During regular driving, isolated stator limiting
+is telemetry. Other faults including rotor feedback and stale data still
+stop motion. See [diagnostics](wheel-checks/2026-12-21/DIAGNOSTICS.md).
+
 ## 2026-12-21 | Normal Teleop deployed
 
 The last REPOSITION run stopped on rear-left steering CAN 16 RotorFault1.

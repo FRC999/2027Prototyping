@@ -21,8 +21,9 @@ resolved. Isolate power before inspection. Keep people and tether clear.
    wheel speed as it turns toward the desired direction. Center the sticks
    for neutral. There is no scripted acceleration or alignment wait.
 3. A lost controller, stale data, 80 ms watchdog expiry or steering fault
-   stops output. A confirmed isolated steering stator current limit is
-   logged and tolerated under 250 ms while running. Check the cause before
+   stops output. A fresh isolated stator current limit on a connected drive
+   or steering motor is logged without ending normal Teleop. The drive
+   setting remains 80 A and steering 40 A. Check the cause before
    re-enabling. A cleared fault never restarts motion on its own.
 4. For camera work only, disable with Teleoperated still selected. Center
    the sticks, tap A and release. Remain stationary and disabled. After

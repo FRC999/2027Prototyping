@@ -249,7 +249,7 @@ public final class PracticeStation {
     else if (!sticks.valid()) issue = "BAD_AXIS";
     else if (!(now - packetTime >= 0 && now - packetTime < .080)) issue = "DS_STALE";
     else if (drive.getCurrentCommand() != null) issue = "DRIVE_BUSY";
-    else if (!drive.trialSensorsValid(running)) issue = "SENSOR_FAULT";
+    else if (!drive.manualSensorsValid()) issue = "SENSOR_FAULT";
     else if (running && output.expired(now)) issue = "OUTPUT_WATCHDOG";
     else if (!running && !centered) issue = "CENTER_STICKS";
     else if (!running && !stationary()) issue = "MOVING";

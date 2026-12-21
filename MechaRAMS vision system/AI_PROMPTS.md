@@ -1,5 +1,9 @@
 # AI Prompt Log
 
+The mentor confirmed keeping 80 A drive and 40 A steering and prioritized
+normal drive over additional setup. Log isolated stator limiting without
+cutting output on normal Teleop.
+
 ## 2026-12-21 | Direct Teleop
 
 After a sudden stop the mentor requested ordinary left stick translation

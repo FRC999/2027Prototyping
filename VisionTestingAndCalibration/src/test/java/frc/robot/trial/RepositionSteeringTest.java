@@ -42,6 +42,14 @@ class RepositionSteeringTest {
     assertEquals(-.04, targets[0].speedMetersPerSecond, 1e-9);
   }
 
+  @Test void manualDriveReportsCurrentLimitAndStopsOnOtherFlags() {
+    assertTrue(RepositionSteering.manualMotorClear(0));
+    assertTrue(RepositionSteering.manualMotorClear(512));
+    assertFalse(RepositionSteering.manualMotorClear(512 | 33554432));
+    assertFalse(RepositionSteering.manualMotorClear(33554432));
+    assertFalse(RepositionSteering.manualMotorClear(1));
+  }
+
   @Test void onlyConfirmedTransientStatorLimiting() {
     var gate = new RepositionSteering();
     assertFalse(gate.clear(33554432, true, 1));
