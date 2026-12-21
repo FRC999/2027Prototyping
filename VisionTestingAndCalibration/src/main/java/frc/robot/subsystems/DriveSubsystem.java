@@ -509,6 +509,7 @@ public class DriveSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder>
 
   @Override
   public void periodic() {
+    long periodicStart = System.nanoTime();
     /*
      * Log the fused estimator output every loop. Idea traceability: 6328 logs odometryPose and
      * estimatedPose via @AutoLogOutput. Codex's first pass logged vision *inputs* but never the fused
@@ -582,6 +583,7 @@ public class DriveSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder>
     Logger.recordOutput("Drive/MaxAbsModuleTargetSpeedMetersPerSecond", moduleTargetSpeedMax);
     Logger.recordOutput(
         "Drive/WheelsStopped", moduleSpeedMax <= MODULE_STOPPED_SPEED_METERS_PER_SECOND);
+    Logger.recordOutput("RobotLoop/DrivePeriodicMs", (System.nanoTime() - periodicStart) / 1e6);
   }
 
   public ModuleConfig[] getModuleConfigsForDocs() {

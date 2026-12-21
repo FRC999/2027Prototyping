@@ -54,7 +54,9 @@ public class Robot extends LoggedRobot {
   @Override
   public void robotPeriodic() {
     if (DriverStation.isTestEnabled()) return;
+    long start = System.nanoTime();
     CommandScheduler.getInstance().run();
+    long afterScheduler = System.nanoTime();
     if (DriverStation.isDisabled()) robotContainer.steerCheck.disabled();
     if (robotContainer.practice != null) robotContainer.practice.periodic();
     else if (robotContainer.station != null) robotContainer.station.periodic();
@@ -71,6 +73,9 @@ public class Robot extends LoggedRobot {
         logWriter.getLastPurgeTimestampMicros() / 1_000_000.0);
     Logger.recordOutput("Logging/LastRotationError", logWriter.getLastError());
     Logger.recordOutput("Logging/ActiveLogPath", logWriter.getActiveLogPath());
+    long end = System.nanoTime();
+    Logger.recordOutput("RobotLoop/SchedulerMs", (afterScheduler - start) / 1e6);
+    Logger.recordOutput("RobotLoop/AfterSchedulerMs", (end - afterScheduler) / 1e6);
   }
 
   private void requestLogRotation() {

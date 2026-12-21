@@ -129,6 +129,7 @@ jacocoTestCoverageVerification {
                 'frc.robot.trial.TrialCourse*',
                 'frc.robot.trial.LocalizationHealth*',
                 'frc.robot.subsystems.WheelZero',
+                'frc.robot.subsystems.WheelConfigReader*',
                 'frc.robot.subsystems.SteerGuard',
                 'frc.robot.subsystems.vision.CameraCalibration',
                 'frc.robot.subsystems.vision.VisionPolicy',

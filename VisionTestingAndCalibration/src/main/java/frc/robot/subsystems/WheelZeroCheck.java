@@ -21,7 +21,7 @@ public final class WheelZeroCheck extends Command {
   private final double[] offsets = new double[4];
   private final Timer timer = new Timer();
   private int checked;
-  private int retries;
+  private final WheelConfigReader reader;
   private double validUntil;
 
   public boolean consumeReview() {
@@ -34,13 +34,22 @@ public final class WheelZeroCheck extends Command {
   public WheelZeroCheck(DriveSubsystem drive) {
     this.drive = drive;
     configs = drive.getModuleConfigsForDocs();
+    reader = new WheelConfigReader(DriverStation::isDisabled, i -> {
+      var encoder = drive.getModule(i).getEncoder();
+      var actual = new MagnetSensorConfigs();
+      // Use the Phoenix default (100 ms in 26.3.0) on this worker only.
+      // The command still checks its own five-second deadline on every robot tick.
+      var result = encoder.getConfigurator().refresh(actual);
+      return new WheelConfigReader.Reading(encoder.getDeviceID(), result.value,
+          actual.SensorDirection == SensorDirectionValue.CounterClockwise_Positive, actual.MagnetOffset);
+    });
     status("IDLE - align mechanically with power off first");
   }
 
   @Override public boolean runsWhenDisabled() { return true; }
 
   @Override public void initialize() {
-    checked = retries = 0;
+    checked = 0;
     validUntil = 0;
     done = false;
     timer.restart();
@@ -53,30 +62,42 @@ public final class WheelZeroCheck extends Command {
     }
     status("READING - hands clear");
     if (!DriverStation.isDisabled()) finish("REJECTED - disable first");
+    else if (!reader.begin()) finish("BUSY - previous read still pending");
+    Logger.recordOutput("WheelZero/InitMs", timer.get() * 1000);
   }
 
   @Override public void execute() {
     if (done) return;
     if (!DriverStation.isDisabled()) { finish("ABORTED - enabled"); return; }
     if (timer.hasElapsed(5)) { finish("TIMEOUT - check CAN traffic"); return; }
-    // Bound configuration traffic to one read per loop, during a requested capture only.
     if (checked < 4) {
-      int i = checked;
-      var encoder = drive.getModule(i).getEncoder();
-      var actual = new MagnetSensorConfigs();
-      if (!encoder.getConfigurator().refresh(actual, 0.010).isOK()) {
-        if (++retries >= 4) finish("CAN TIMEOUT - " + CORNERS[i]);
+      Logger.recordOutput("WheelZero/RequestedId", configs[checked].cancoderId());
+      WheelConfigReader.Attempt attempt;
+      try {
+        attempt = reader.poll(checked);
+      } catch (RuntimeException failure) {
+        finish("READ FAILED - " + CORNERS[checked]);
         return;
       }
-      retries = 0;
+      if (attempt == null) return;
+      var actual = attempt.reading();
+      Logger.recordOutput("WheelZero/ConfigId", actual.id());
+      Logger.recordOutput("WheelZero/ConfigAttempt", attempt.number());
+      Logger.recordOutput("WheelZero/ConfigStatus", actual.status());
+      Logger.recordOutput("WheelZero/ConfigReadMs", attempt.elapsedMs());
+      if (attempt.retry()) return;
+      if (actual.status() != 0) {
+        finish("CAN TIMEOUT - " + CORNERS[checked]);
+        return;
+      }
+      var expected = configs[checked];
+      if (!actual.matches(expected.cancoderId(), expected.angleOffsetRotations())) {
+        finish("CHECK CAN CONFIG - " + CORNERS[checked]);
+        return;
+      }
+      offsets[checked] = actual.offset();
       checked++;
-      if (encoder.getDeviceID() != configs[i].cancoderId()
-          || actual.SensorDirection != SensorDirectionValue.CounterClockwise_Positive
-          || !(Math.abs(WheelZero.wrap(actual.MagnetOffset - configs[i].angleOffsetRotations())) < .0005)) {
-        finish("CHECK CAN CONFIG - " + CORNERS[i]);
-        return;
-      }
-      offsets[i] = actual.MagnetOffset;
+      if (checked == 4) Logger.recordOutput("WheelZero/RequestedId", 0);
       return;
     }
 
@@ -130,7 +151,12 @@ public final class WheelZeroCheck extends Command {
     Logger.recordOutput(UI + "Status", value);
   }
 
-  private void finish(String value) { done = true; status(value); }
+  private void finish(String value) {
+    reader.abandon();
+    Logger.recordOutput("WheelZero/RequestedId", 0);
+    done = true;
+    status(value);
+  }
   @Override public boolean isFinished() { return done; }
   @Override public void end(boolean interrupted) {
     if (interrupted) finish("CANCELLED");

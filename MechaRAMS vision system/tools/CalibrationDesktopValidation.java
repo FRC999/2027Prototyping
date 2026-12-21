@@ -61,6 +61,23 @@ public final class CalibrationDesktopValidation {
     System.out.println(ui("Survey Status") + " samples=100");
   }
 
+  /** Default drive profile, disabled throughout. Each request must produce a fresh review. */
+  private static void checkWheels() throws Exception {
+    for (int run = 1; run <= 2; run++) {
+      long start = System.nanoTime();
+      nt.getEntry("/SmartDashboard/Wheel Zero - Capture (Disabled Only)/running").setBoolean(true);
+      waitFor(() -> ui("Wheel Zero Status").startsWith("READING"), 2, "wheel capture start");
+      waitFor(() -> !ui("Wheel Zero Status").startsWith("READING"), 6, "wheel capture end");
+      System.out.println("CAPTURE " + run + " " + ui("Wheel Zero Status") + " after "
+          + (System.nanoTime() - start) / 1e6 + " ms, Test " + ui("Wheel Zero Test"));
+      if (!ui("Wheel Zero Status").startsWith("REVIEW")
+          || !ui("Wheel Zero Test").equals("OFF") || bool("Drive/ManualDriveAllowed")) {
+        throw new IllegalStateException("Disabled capture failed");
+      }
+      pause(.3);
+    }
+  }
+
   private static void check() throws Exception {
     for (int i = 0; i < 4; i++) {
       int slot = i;
@@ -148,7 +165,9 @@ public final class CalibrationDesktopValidation {
       DriverStationSim.setJoystickPOV(0, 0, -1);
       mode(false, false);
       pause(1);
-      check();
+      if (args.length == 1 && args[0].equals("--wheels-only")) checkWheels();
+      else if (args.length == 0) check();
+      else throw new IllegalArgumentException("Expected --wheels-only or no arguments");
     } catch (Throwable ex) {
       System.err.println("SURVEY " + ui("Survey Status"));
       exitCode = 1;
