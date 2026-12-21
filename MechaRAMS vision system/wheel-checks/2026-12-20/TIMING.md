@@ -178,11 +178,60 @@ showed 7 of 1,494 cycles over 20 ms, a 4.962 ms median and a 26.489 ms
 peak. The scheduler took 1.099 ms on that peak and logging took 20.442 ms.
 See the check1 snapshot and baseline.sha256 in the same local folder.
 
+## December 21 disabled captures on 23ede59
+
+The team reported no wheel adjustment or power cycle between the two
+requests. Both reached REVIEW with DS disabled, Test OFF and no writes.
+[All 58 cycles](../2026-12-21/timing.csv) include READING through REVIEW.
+Worker fields appear on the cycle that consumed each result. All eight
+configuration reads succeeded on attempt one. No -1003 appeared in the
+matching DS event snapshot.
+
+| Wheel | First error | Repeat error | Change | First / repeat read (ms) |
+|---|---:|---:|---:|---:|
+| FL 21 | -0.51855° | -0.53174° | -0.01318° | 11.958 / 9.962 |
+| FR 23 | +0.06592° | +0.07910° | +0.01318° | 9.492 / 8.458 |
+| BL 25 | -1.01074° | -0.98437° | +0.02637° | 7.291 / 8.282 |
+| BR 27 | +0.39111° | +0.41748° | +0.02637° | 7.860 / 9.750 |
+
+| Capture | READING to REVIEW (ms) | Median loop (ms) | Peak loop (ms) | Peak scheduler (ms) | Over 20 ms |
+|---|---:|---:|---:|---:|---:|
+| First | 709.649 | 7.272 | 112.617 | 96.848 | 2/29 |
+| Repeat | 570.839 | 6.159 | 17.270 | 10.937 | 0/29 |
+
+The first capture exceeded budget on first configuration dispatch and
+on the first sample cycle after all four results (69.358 ms). Neither
+recurred on repeat. First-use overhead is plausible, still unproven.
+The back-left reading is repeatable near -1 degree. True forward and
+the earlier left-side shift remain unresolved. Keep offsets unchanged.
+
+There were 25 cycles above 20 ms between captures, peaking at 53.091 ms.
+A separate 145.265 ms cycle at 220.972598 s came 15.064 s after the second
+REVIEW. The scheduler took 7.689 ms. WPILib reported 45.076 ms in dashboard
+update and 8.737 ms in robotPeriodic. These account for only part of the
+delay. The snapshot was collected over USB during this period.
+
+A second idle interval, 252.170684 to 282.170684 s, was recorded without
+a log transfer in progress. Eight of 1,489 cycles exceeded 20 ms. At
+270.695669 s the full cycle was 131.742 ms, scheduler 88.150 ms and drive
+periodic 61.574 ms. Drive periodic includes state retrieval, gyro signal
+refresh, calculations and telemetry. Both long idle cycles reported zero
+GC time. The measured delays occur in different parts of the loop.
+
+Two subsequent Tuner X observations of CANivore can showed 44% and 41%
+load, Robot Enable false, and zero bus-off, TX-full, receive and transmit
+errors. These are snapshots taken after the pauses. They cannot exclude
+a transient bus fault. Next, align CANivore status samples with loop time
+and separate drive state, gyro refresh and telemetry time before deciding
+whether a bus or scheduling issue is responsible. Keep motion disabled.
+
+Both captures are in `capture2-akit_26-12-21_18-31-40.wpilog` in the same
+local folder as the baseline. See `capture2.sha256` for the WPILOG and
+Driver Station event snapshot checksums.
+
 ## Before steering
 
-Compare disabled idle startup,
-a first capture after stable idle timing, and an untouched repeat. Save DS
-events and WPILOGs together. Inspect `RobotLoop/SchedulerMs`,
+Keep the robot disabled. Inspect `RobotLoop/SchedulerMs`,
 `RobotLoop/DrivePeriodicMs` (inside scheduler), `RobotLoop/AfterSchedulerMs`
 and `WheelZero/InitMs`. Compare `WheelZero/RequestedId` with completed
 `ConfigId`, `ConfigAttempt`, `ConfigStatus` and `ConfigReadMs` under

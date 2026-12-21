@@ -3,7 +3,8 @@
 ## 2026-12-21 | Deploy and check timing
 
 The mentor authorized the updated build on blocks with Driver Station
-disabled and requested step-by-step timing checks.
+disabled and requested step-by-step timing checks. After two REVIEWs the
+team confirmed no wheel adjustment or power cycle and requested comparison.
 
 ## 2026-12-21 | Investigate before steering
 

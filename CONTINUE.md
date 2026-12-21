@@ -11,8 +11,10 @@ the 861.406 ms cycle with a failed front-left CANcoder 21 configuration
 read. `23ede59` moves configuration reads off the scheduler. All 121 tests,
 coverage and disabled simulation passed. Team 999 deployed that build and
 verified its hash. With Wheel Zero idle, 39 of 1,471 cycles exceeded 20 ms
-in a 30-second window after startup. Compare disabled capture and untouched
-repeat against this baseline. Hold powered steering.
+in a 30-second window after startup. On December 21 the first capture peaked
+at 112.617 ms, the untouched repeat at 17.270 ms. A later idle cycle reached
+145.265 ms. A quiet interval also reached 131.742 ms. Investigate bus
+status and robot-loop timing together. Hold powered steering.
 
 **December 20 checkpoint** — The drive JAR from `63a8056` was deployed and verified.
 All four wheel captures ran disabled on blocks. The last observed robot profile
