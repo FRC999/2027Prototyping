@@ -7,8 +7,10 @@ within 0.058 degrees per wheel. Retain offsets. The mentor corrected port 0.
 Verified Xbox One, separate LB and RB presses and releases and no overlap.
 The subsequent [hands-off Test](wheel-checks/2026-12-21/DIAGNOSTICS.md)
 stayed READY through 225 cycles with both bumpers up and returned to OFF
-on disable. Next is supervised steering only on blocks after a fresh
-disabled capture and arm. Drive remains locked.
+on disable. The next run commanded steering on all four modules until
+TIMEOUT, with drive neutral. The operator disabled. Verify physical
+alignment with power isolated, then repeat disabled capture. Early bumper
+release remains untested. Drive remains locked.
 
 ## 2026-12-21 | Diagnostic build deployed, two disabled REVIEWs
 

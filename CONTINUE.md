@@ -11,9 +11,10 @@
 reached REVIEW. The largest shift from either pre-cycle reading was 0.0572
 degrees or less. The roboRIO confirmed Xbox One on port 0 with independent
 bumper presses and releases. Hands-off Test stayed READY for 4.513 s,
-then OFF on disable. Phoenix has a 271 ms sampling gap. No steering request
-or drive test yet. Next is a supervised steering-only check on blocks
-with a fresh capture and arm by the operator. See START_HERE_2026 section 4.
+then OFF on disable. A separate steering-only run reached the two-second
+TIMEOUT, returned to neutral, then OFF on disable. Release under command
+remains unverified. Next inspect physical alignment with power isolated
+before the next disabled capture. See START_HERE_2026 section 4.
 Keep motion locked. Prioritize basic drive validation, then camera calibration
 and measured localization before autonomous driving.
 

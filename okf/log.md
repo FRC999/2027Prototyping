@@ -2,6 +2,9 @@
 
 ## 2026-12-21
 
+- Recorded [steering timeout and four wheel readings](../MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md).
+  Check physical alignment next.
+
 - Recorded [hands-off READY](../MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md)
   through disable and the Phoenix recording gap. Steering remains untested.
 

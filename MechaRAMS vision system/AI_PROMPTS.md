@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## 2026-12-21 | First steering request
+
+The operator held both bumpers, saw minimal movement and disabled.
+Check the logs and give a one-sentence purpose with each next step.
+
 ## 2026-12-21 | Hands-off Test
 
 The operator saw READY with both bumpers released, observed no motion and

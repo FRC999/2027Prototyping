@@ -1,8 +1,41 @@
 # Team 999 | December 21 timing checks after deployment
 
-**Next step**. Follow [section 4](../../START_HERE_2026.md) on blocks
-for the first supervised steering-only request. Start again from disabled
-Test with a fresh capture and arm. Keep Worlds offsets and drive locked.
+**Next step**. Follow [section 4](../../START_HERE_2026.md) on blocks.
+With power isolated inspect witness marks and straightness as left by the
+test. Record any mismatch before adjusting. Then capture disabled at true
+forward. Keep Worlds offsets and drive locked.
+
+## First steering request on blocks
+
+Robot seconds on deployed 5dc03bc. READY 766.123, both buttons and
+STEERING 768.143, TIMEOUT 770.158, first release 770.454, both up
+770.474 and disabled OFF 776.319. The two-second limit ended the command.
+Early release under command remains untested. No guard fault. Peak full
+cycle in enabled Test was 24.059 ms and longest tick interval 27.788 ms.
+
+Phoenix recorded PositionVoltageFOC on 12/14/16/18 for about 1.99 s
+then NeutralOut. All four drive motors sampled neutral, 0 V, zero velocity
+and unchanged position. Green CANcoders, no sampled device faults.
+The 390 ms recording gap occurred about 3.7 s after neutral. No matching
+robot loop pause. CANcoder means in degrees over the half second before
+the command, its final half second and the last half second before disable.
+
+| Wheel | Before | End of command | Before disable |
+| --- | ---: | ---: | ---: |
+| FL | -0.520 | -0.434 | -0.434 |
+| FR | +0.067 | +0.051 | +0.070 |
+| BL | -0.962 | -0.301 | -0.316 |
+| BR | +0.406 | +0.355 | +0.366 |
+
+Operator saw little or no movement. These readings cannot establish
+physical forward or steering behavior over a larger turn.
+
+Local snapshots under timing-5dc03bc, SHA-256
+
+- pulse-check-akit_26-12-21_18-55-25.wpilog
+  `6132d7e437161162121ac6a25c5478541ee44799028db93647a87a3ca73bd6af`
+- pulse-canivore.hoot
+  `3aeb55fb542de55297987ac782dfb61096c957c981a5f7a2df78b23f5c7890f4`
 
 ## Hands-off Test after Xbox port 0 and separate bumper checks
 
