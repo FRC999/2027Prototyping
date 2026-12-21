@@ -3,8 +3,8 @@
 ## 2026-12-21 | Power-only check complete
 
 [All three readings](wheel-checks/2026-12-21/power-cycle.csv) stayed
-within 0.058 degrees per wheel. Retain offsets. The last log showed vJoy
-on port 0 and no Xbox. Verify the controller and both bumpers while disabled
+within 0.058 degrees per wheel. Retain offsets. The mentor corrected port 0.
+The later log confirmed Xbox One and RB. Verify LB and RB separately while disabled
 before the guarded steering check. No motion authorized.
 
 ## 2026-12-21 | Diagnostic build deployed, two disabled REVIEWs

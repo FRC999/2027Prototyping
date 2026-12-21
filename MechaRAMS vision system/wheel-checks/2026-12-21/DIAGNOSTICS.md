@@ -65,9 +65,10 @@ One cycle does not identify its cause. Treat the readings as repeatable for
 preflight. Compare physical marks after the guarded steering check, especially
 BL. Physical zero, drive polarity, radius and straight travel remain unverified.
 
-The last sample reported vJoy Device on port 0 and no Xbox flag on ports 0-5.
-Confirm the physical controller and separate LB/RB indicators before any
-arming. Follow [section 4](../../START_HERE_2026.md) with the mentor.
+The first snapshot showed vJoy on port 0. The mentor updated the
+assignment. The same log at 126.255904 s confirms Xbox One on port 0.
+RB registered, with all buttons released at 155.037305 s. Check LB and
+RB separately while disabled before any arming. Follow [section 4](../../START_HERE_2026.md) with the mentor.
 The new log snapshot `powercycle-akit_26-12-21_18-55-25.wpilog` in the same
 local timing folder has SHA-256
 `c9034d421aa97b59ae744f6ad8526a57507ba5b01db7352c05d4b92e21fd0273`.

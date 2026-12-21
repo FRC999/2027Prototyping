@@ -9,8 +9,8 @@
 **Current deployment**. Read the [disabled diagnostic results](MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md) first.
 `5dc03bc` is verified on Team 999. Two captures and a power-only repeat
 reached REVIEW. The largest shift from either pre-cycle reading was 0.0572
-degrees or less. Verify the Xbox on port 0 while disabled. The last log
-reported vJoy. Physical steering zero and straight drive remain untested.
+degrees or less. The roboRIO now sees Xbox One on port 0. Verify the
+bumpers separately while disabled. Steering and drive remain untested.
 Keep motion locked. Prioritize basic drive validation, then camera calibration
 and measured localization before autonomous driving.
 
