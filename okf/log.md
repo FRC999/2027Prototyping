@@ -2,6 +2,9 @@
 
 ## 2026-12-21
 
+- Saved [operator floor marks](../MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md)
+  through FLOOR 3. FLOOR 4 blocked pending review.
+
 - Deployed [wireless floor profiles](../MechaRAMS%20vision%20system/DRIVER_PRACTICE.md)
   and saved a [printable offline guide](../MechaRAMS%20vision%20system/Team999-Floor-Check.pdf).
   Wi-Fi preflight and physical trials pending.

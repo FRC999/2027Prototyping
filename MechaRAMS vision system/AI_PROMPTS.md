@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## 2026-12-21 | Floor measurements
+
+The operator reported successful early release, rear corner marks through
+FLOOR 3, and a blocked FLOOR 4. Review progression and direction.
+
 ## 2026-12-21 | Wireless straight-line checks
 
 The mentor authorized preparation, build and deployment while disabled on

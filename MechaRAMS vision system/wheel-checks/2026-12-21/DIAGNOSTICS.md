@@ -1,5 +1,26 @@
 # Team 999 | December 21 timing checks after deployment
 
+## First wireless floor measurements | operator report, logs pending
+
+Separate driver laptop. The operator reported an initial FLOOR 1 reading
+of 28 (reference unspecified). Repeated FLOOR 1 produced ABORTED / RELEASED
+and unlocked FLOOR 2. Below are the rear frame corner marks in cm starting
+from the repeat. Differences assume an unchanged floor reference.
+
+| Run | Right mark | Left mark | Right travel | Left travel | Mean travel |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| FLOOR 1 repeat | 24.4 | 24.0 | 24.4 | 24.0 | 24.2 |
+| FLOOR 2 | 75.0 | 74.0 | 50.6 | 50.0 | 50.3 |
+| FLOOR 3 | 175.0 | 171.8 | 100.0 | 97.8 | 98.9 |
+
+FLOOR 4 reported ABORTED / COMPLETE_HIGH_FIRST. That message describes
+the attempted arm. The preceding FLOOR 3 end reason is unknown. Check
+Drive Yaw Change Deg before another run and retrieve the WPILOG. If both
+marks measure forward displacement along a common axis at opposite corners
+0.6985 m apart, the 2.2 cm incremental difference suggests roughly 1.8
+degrees left on run 3. This does not measure lateral drift. Hold faster
+runs pending heading and stop review.
+
 ## Wireless floor deployment | operator results pending
 
 Installed and re-read JAR SHA-256
