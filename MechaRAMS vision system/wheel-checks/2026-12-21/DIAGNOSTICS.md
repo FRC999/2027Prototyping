@@ -100,6 +100,43 @@ and `manifest.sha256`. Analysis uses `post-check-akit_26-12-21_18-43-24.wpilog`
 through the last complete cycle, SHA-256
 `d862278c496140af8892bfc7fbb8a84b2cb922ec5b07856d73c201821556bf30`.
 
+## Status frame audit on 5dc03bc
+
+Team code requests 250 Hz swerve odometry and 100 Hz Pigeon world Z
+angular velocity. The latter reported an applied 250 Hz throughout the
+robot log. [CTRE frame rules](https://api.ctr-electronics.com/phoenix6/stable/java/com/ctre/phoenix6/BaseStatusSignal.html)
+allow shared frames to run at the fastest requested rate. This is a
+possible explanation. No team call sets individual Talon or CANcoder
+status rates or invokes global bus optimization. Other rates are left
+to Phoenix and the drivetrain library. No rate or firmware changes made.
+
+[Phoenix signal intervals](phoenix-signal-intervals.csv) cover seconds
+30 through 210 exclusive of the endpoint in the CANivore log. Median
+spacing for all eight Talon FX position and velocity channels was
+3.994 to 4.006 ms. CANcoder absolute positions were 9.984 to 10.010 ms.
+Pigeon yaw and yaw rate were 3.994 ms. Fault fields were about 250 ms.
+These are observed record intervals, not independent physical CAN frames
+per field. Gaps lower the average records per second. Do not multiply
+record counts by the number of signals to estimate bus load.
+
+Around 169.41 s the CANivore log has a shared 1.66 s gap on all 13
+devices. Its bus-up channel also has a gap. RobotEnable remained false.
+On the separate roboRIO CAN network, six other Talons (50, 51, 54-57)
+showed median 20 ms position records with no comparable gap. The two
+networks have separate traffic. The independent AdvantageKit log recorded
+10,115 gyro yaw-rate value changes in seconds 36-250, with a maximum gap
+of 156.803 ms and gyro status continuously OK. These clocks have different
+origins. A full CANivore outage of 1.66 s is unlikely. The cause of the
+Phoenix recording gap is unresolved. Before powered checks, verify
+freshness of the individual signals used by the steering and drive guards.
+Do not trim fault, feedback or odometry signals based on traffic alone.
+
+CTRE Owlet 26.3.0 matched log compliance 19. The active CANivore file was
+copied as a 32,395,264-byte prefix. Owlet reported an incomplete end of
+input. Only earlier complete records were used, with data past the analysis
+window. The local CANivore-5dc03bc.hoot snapshot has SHA-256
+`fa0e6a82da9bc3f0ccee47d9cdd47dfe4f0e996e05630e2156464b6919dfa7d5`.
+
 ## Team priority
 
 Confirm wheel geometry and zeros, then review guarded steering on blocks

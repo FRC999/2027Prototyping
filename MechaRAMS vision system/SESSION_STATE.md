@@ -9,6 +9,9 @@ robot-loop delay recurred. The 169 ms post-startup peak remains relevant
 to watchdogs. Continue disabled wheel calibration with a power-only
 comparison before mechanical re-alignment. Keep offsets and locks. Basic
 drive checks precede camera calibration and localization. Autonomous later.
+The status frame audit found typical 4 ms Talon feedback and 10 ms CANcoder
+records. An unexplained shared gap appears in the Phoenix log. The independent
+Pigeon stream continued updating. No status rates were changed.
 
 ## 2026-12-21 | Deployment and timing check
 

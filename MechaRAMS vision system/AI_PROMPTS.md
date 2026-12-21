@@ -8,6 +8,8 @@ comes first, followed by camera calibration and measured localization.
 Autonomous driving is lower priority. The team confirmed two REVIEWs
 after deployment. Separate startup from steady operation. The mentor asked
 to proceed with calibration if occasional stalls do not invalidate results.
+The mentor requested a motor status rate review for adequate feedback and
+unnecessary CAN traffic.
 
 ## 2026-12-21 | Deploy and check timing
 
