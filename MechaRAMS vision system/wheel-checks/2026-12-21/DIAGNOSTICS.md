@@ -1,6 +1,46 @@
 # Team 999 | December 21 timing checks after deployment
 
-## Drive Motor Check deployed, hardware pulse pending
+## Drive Motor Check on blocks | first motor pulse
+
+The operator saw slow wheel motion. An earlier arm selected Wheel Zero
+and requested no drive voltage. The next capture reached REVIEW at 188.290 s
+on build 1ad0a8e. Drive Motor Check went ARMED 191.572, READY 198.444,
+DRIVING 200.094, TIMEOUT 202.099 and OFF on disable at 205.362 s.
+Both bumpers overlapped for 2.425 s. The first release at 202.519 s was
+0.420 s after TIMEOUT. This verifies automatic cutoff only.
+
+| Wheel | Mean signed speed (m/s) | Peak absolute steering error (deg) |
+| --- | ---: | ---: |
+| FL | +0.1899 | 0.439 |
+| FR | +0.1886 | 0.352 |
+| BL | +0.1919 | 0.352 |
+| BR | +0.1866 | 0.439 |
+
+DriveMotorCheck/SpeedMps means use the last 73 robot samples after
+excluding the first 0.5 s. Spread was 2.8% of the four-wheel mean.
+AngleDeg peaks use all 98 driving ticks. All speeds were below 0.03 m/s
+in magnitude on the first sample 20 ms after cutoff and stayed below it
+until disable. These are unloaded measurements. Peak full cycle 48.545 ms,
+longest tick interval 49.287 ms, minimum battery 12.34 V. No watchdog trip.
+
+Phoenix independently showed VoltageFOC on 11/13/15/17 for 2.000 s at
+0.65 V requested, then NeutralOut. No sampled device faults and all four
+magnets green. A roughly 340 ms Phoenix recording gap began about 1.36 s
+after neutral. No gap of that size during the pulse.
+
+Next verify early bumper release and observe all four tire tops moving
+toward the front in one brief run on blocks. No laser realignment indicated.
+Physical direction cannot be inferred solely from configured encoder signs.
+Floor tracking and loaded stopping distance remain unknown. Teleop locked.
+
+Local motor-check snapshot SHA-256
+
+- run1-akit_26-12-21_19-18-10.wpilog
+  `0888eb5801a0ece854882d86f0e266cab990876554d1726a90fd6a9cdd9a7a33`
+- run1-canivore.hoot
+  `95d698c68fcaf6d40e4e2368cdc2a078003f5cbf0da3576091737e17ded1e19c`
+
+## Drive Motor Check deployment
 
 The mentor retained the Worlds offsets after the steering run. Follow
 [section 5](../../START_HERE_2026.md#5-drive-motor-check-on-blocks) from disabled
@@ -18,8 +58,8 @@ Test, no FMS and Xbox buttons released. Both checks OFF after restart,
 no-review rejection, a single bumper at zero output, four forward wheel
 speeds about 0.188 m/s at 0.65 V, release, disable, controller loss,
 two-second timeout and no reuse of authorization. Straight and practice
-simulation also passed. These speeds are simulated. Physical direction,
-matching, stopping and floor tracking are still unverified.
+simulation also passed. The hardware results above supersede the simulation
+for unloaded wheel speeds and automatic cutoff.
 
 ## First steering request on blocks
 

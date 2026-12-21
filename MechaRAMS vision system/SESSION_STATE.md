@@ -3,8 +3,9 @@
 ## 2026-12-21 | Drive Motor Check deployed
 
 Verified [deployment and limits](wheel-checks/2026-12-21/DIAGNOSTICS.md)
-while disabled. Motor test pending. Use [section 5](START_HERE_2026.md#5-drive-motor-check-on-blocks).
-No drive motor check has been run on hardware yet.
+while disabled. First motor pulse reached TIMEOUT before bumper release.
+All four reported positive speeds averaging 0.189 m/s. Confirm physical
+direction and early release together using [section 5](START_HERE_2026.md#5-drive-motor-check-on-blocks).
 
 The mentor approved a guarded drive pulse on blocks. Keep both real Teleop
 locks, skip routine laser realignment, and plan a separate straight floor

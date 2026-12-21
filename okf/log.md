@@ -3,7 +3,9 @@
 ## 2026-12-21
 
 - Deployed [Drive Motor Check](../MechaRAMS%20vision%20system/START_HERE_2026.md#5-drive-motor-check-on-blocks).
-  Verified disabled startup. Hardware pulse pending, real Teleop locked.
+  [First motor pulse](../MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md)
+  verified matched speeds and automatic cutoff. Early release and physical
+  direction remain to check. Real Teleop locked.
 
 - Recorded [steering timeout and four wheel readings](../MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md).
   Check physical alignment next.
