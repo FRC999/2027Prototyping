@@ -32,6 +32,17 @@ class DriverControlsTest {
     }
   }
 
+  @Test void actualControllerRestStaysNeutralForPreflightDriveAndCapture() {
+    var controls = DriverControls.REPOSITION_PAD;
+    var drift = new Sticks(-.015625, .031496, .03937);
+    assertTrue(controls.centered(drift));
+    var rest = controls.request(Mode.REPOSITION, drift, 0);
+    assertEquals(0, Math.hypot(rest.vxMetersPerSecond, rest.vyMetersPerSecond));
+    assertEquals(0, Math.abs(rest.omegaRadiansPerSecond));
+    assertFalse(controls.centered(new Sticks(0, .051, 0)));
+    assertFalse(controls.centered(new Sticks(0, 0, -.051)));
+  }
+
   @Test void repositionUsesCubicAxesAndIndependentHardLimits() {
     var small = PAD.request(Mode.REPOSITION, new Sticks(-.5, 0, .5), 0);
     assertEquals(.0625, small.vxMetersPerSecond, .0001);

@@ -26,6 +26,8 @@ record DriverControls(double forwardDeadband, double strafeDeadband, double turn
   static final double REPOSITION_RAD_S = Math.toRadians(45);
   static final double REPOSITION_WHEEL_MPS = .60;
   static final DriverControls XBOX = new DriverControls(.05, .03, .03);
+  // Observed Xbox center drift up to four raw counts on the lateral axis.
+  static final DriverControls REPOSITION_PAD = new DriverControls(.05, .05, .05);
 
   record Sticks(double leftY, double leftX, double rightX) {
     boolean valid() {

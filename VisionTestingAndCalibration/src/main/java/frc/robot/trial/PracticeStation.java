@@ -81,6 +81,20 @@ public final class PracticeStation {
     Logger.recordOutput("Practice/CheckSpeedMps", checkSpeed);
     Logger.recordOutput("Practice/Controller", DriverControls.XBOX.toString());
     output.stop();
+    // Exercise the full stick-to-request math once at startup. Discard the expired
+    // request without ever passing it to setControl or applying it to a motor.
+    double start = Timer.getFPGATimestamp();
+    var warm = DriverControls.REPOSITION_PAD.request(Mode.REPOSITION, new Sticks(-1, .5, .5), 0);
+    output.prepare(manualTargets(warm, true), Double.NEGATIVE_INFINITY);
+    Logger.recordOutput("Practice/PrepareMs", (Timer.getFPGATimestamp() - start) * 1000);
+    Logger.recordOutput("Practice/RepositionController", DriverControls.REPOSITION_PAD.toString());
+  }
+
+  private SwerveModuleState[] manualTargets(ChassisSpeeds request, boolean reposition) {
+    var targets = drive.getKinematics().toSwerveModuleStates(request);
+    SwerveDriveKinematics.desaturateWheelSpeeds(targets, reposition
+        ? DriverControls.REPOSITION_WHEEL_MPS : SwerveConstants.MAX_SPEED_METERS_PER_SECOND);
+    return targets;
   }
 
   private void clearanceButton(String label, Mode required) {
@@ -121,7 +135,8 @@ public final class PracticeStation {
       if (!issue.isEmpty()) return issue;
     }
     if (running) return output.expired(now) ? "OUTPUT_WATCHDOG" : "";
-    if (!DriverControls.XBOX.centered(sticks)) return "CENTER_STICKS";
+    var controls = selected == Mode.REPOSITION ? DriverControls.REPOSITION_PAD : DriverControls.XBOX;
+    if (!controls.centered(sticks)) return "CENTER_STICKS";
     return stationary() ? "" : "MOVING";
   }
 
@@ -289,15 +304,14 @@ public final class PracticeStation {
         for (int i = 0; i < 4; i++) targets[i] = new SwerveModuleState(speed, Rotation2d.kZero);
         output.send(targets, now, Math.min(started + FloorRun.DURATION, packetTime + .08));
       } else if (reposition && (pad.getAButton() || capture.holding()
-          || DriverControls.XBOX.centered(sticks))) {
+          || DriverControls.REPOSITION_PAD.centered(sticks))) {
         // Neutral before any camera IO. A held or a displaced stick cannot restart drive.
         output.stop();
-        capture.tick(now, pad.getAButton(), DriverControls.XBOX.centered(sticks), stationary());
+        capture.tick(now, pad.getAButton(), DriverControls.REPOSITION_PAD.centered(sticks), stationary());
       } else {
-        requested = DriverControls.XBOX.request(armed, sticks, checkSpeed);
-        var targets = drive.getKinematics().toSwerveModuleStates(requested);
-        SwerveDriveKinematics.desaturateWheelSpeeds(targets, reposition
-            ? DriverControls.REPOSITION_WHEEL_MPS : SwerveConstants.MAX_SPEED_METERS_PER_SECOND);
+        var controls = reposition ? DriverControls.REPOSITION_PAD : DriverControls.XBOX;
+        requested = controls.request(armed, sticks, checkSpeed);
+        var targets = manualTargets(requested, reposition);
         output.send(targets, now, reposition
             ? Math.min(guard.deadline(), packetTime + .08) : guard.deadline());
       }

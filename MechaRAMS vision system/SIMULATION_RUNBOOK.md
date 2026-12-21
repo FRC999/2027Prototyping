@@ -5,7 +5,8 @@
 [REPOSITION](DRIVER_PRACTICE.md#reposition-and-stationary-camera-capture) is the
 only real joystick drive option. DRIVER PRACTICE defaults to locked. Choose
 REPOSITION while disabled, center Xbox 0 and enable Teleop after preflight.
-No arm or bumpers. Cubic robot-relative controls cap speed at 0.50 m/s and
+No arm or bumpers. All REPOSITION axes use a 5% deadband. The first request
+is prepared and discarded at startup. Cubic robot-relative controls cap speed at 0.50 m/s and
 turn at 45 degrees/s. A neutralizes output, waits for stillness, then logs
 four seconds of [eight-tag](field-surveys/2026-12-21/practice-field.json)
 MultiTag observations without fusion. Release A and recenter to resume.

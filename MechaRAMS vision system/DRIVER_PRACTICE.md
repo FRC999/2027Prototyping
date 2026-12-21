@@ -17,7 +17,8 @@ and confirm steering and stop on stable stands before driving on the floor.
    and **Drive Preflight = OK**. This checks fresh steering signals,
    encoders, gyro, drive, DS and controller before enable.
 2. Keep everyone clear. Enable Teleop and expect **RUNNING / STICKS**.
-   No arm or bumpers. Left stick drives forward and sideways relative to
+   No arm or bumpers. All three REPOSITION axes treat the center 5% as zero.
+   Left stick drives forward and sideways relative to
    the robot, right X turns. Cubic axes cap translation at 0.50 m/s, yaw
    at 45 degrees/s and combined module demand at 0.60 m/s. Center to
    neutralize. Check a short half-stick command and stop, then disable.

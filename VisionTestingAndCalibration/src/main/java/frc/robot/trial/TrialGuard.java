@@ -34,8 +34,8 @@ public final class TrialGuard {
   }
 
   void startReposition(boolean ready, String fault) {
-    if (!ready || phase != Phase.IDLE) abort("SELECT_WHILE_DISABLED");
-    else if (!fault.isEmpty()) abort(fault);
+    if (!fault.isEmpty()) abort(fault);
+    else if (!ready || phase != Phase.IDLE) abort("SELECT_WHILE_DISABLED");
     else {
       phase = Phase.RUNNING;
       reason = "STICKS";

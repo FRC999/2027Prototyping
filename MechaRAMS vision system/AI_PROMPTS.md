@@ -2,6 +2,9 @@
 
 ## 2026-12-21 | Reposition and observe
 
+The mentor requested a wider neutral zone after the wired attempt and
+confirmed a disabled deployment. Keep cubic drive and no extra buttons.
+
 Enable guarded reduced-speed cubic joystick driving without holding
 bumpers, with A for static camera samples at known bare frame corners.
 Compare several positions and headings. Add upright tags 21 and 24

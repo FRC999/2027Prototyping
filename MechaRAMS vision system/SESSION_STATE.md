@@ -1,5 +1,11 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-21 | REPOSITION first command update
+
+Disabled deployment of the 5% neutral zone and startup preparation verified.
+A subsequent enable passed preflight but triggered CAN 14 stator limiting
+on a large steering step. Smooth that step and keep the hardware protection.
+
 ## 2026-12-21 | REPOSITION deployed over Ethernet
 
 [Operating steps](DRIVER_PRACTICE.md) and [evidence](wheel-checks/2026-12-21/DIAGNOSTICS.md).

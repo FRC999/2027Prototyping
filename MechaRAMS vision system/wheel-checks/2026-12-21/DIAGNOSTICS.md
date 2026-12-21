@@ -1,5 +1,29 @@
 # Team 999 | December 21 timing checks after deployment
 
+## REPOSITION first command follow-up
+
+Deployed and verified `497ae8766ec30ef3b9e3dae418f426a914d50079c24652355e9bc62f68634d0e`.
+Preparation at startup took 95.384 ms. In akit_26-12-21_21-05-20.wpilog
+READY at 10.674 s, RUNNING at 18.671 s. First request at 20.963 s
+took 27.806 ms at the station. Lateral demand around 0.0001 m/s produced
+targets at +/-90 degrees, followed by -45.68 degrees. Front-right steer
+14 reported isolated bit 512 at 21.061 s and cleared at 21.295 s. This
+was a different event from the earlier rotor fault on 12. Returned to
+disabled READY. Keep motor current limits and rotor protection.
+
+On 0a724a9 the next enable reached RUNNING / STICKS at 323.378 s.
+At 325.770 s left X reached 0.031496. The first nonzero calculation
+coincided with 186.349 ms at the station and 200.507 ms for the cycle.
+Packet age was 0 ms. OUTPUT_WATCHDOG aborted before measured movement.
+This localizes the delay to station processing. Class loading is a
+hypothesis. Keep the independent 80 ms cutoff and all fault checks.
+
+Raised REPOSITION X deadbands from 3% to 5%, matching forward Y. Startup
+now builds and discards an expired Phoenix request without sending it.
+Check Practice/PrepareMs and the first live stick response. The team
+controller's stationary X value before restart was again 0.031496.
+136 tests and all seven desktop screens passed with simulated drift.
+
 ## REPOSITION and A capture
 
 135 tests, coverage verification and offline build passed. DriveScreen

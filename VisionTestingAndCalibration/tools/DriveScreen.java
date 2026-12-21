@@ -211,11 +211,16 @@ public class DriveScreen {
       for (int i = 0; i < 12; ++i) tick();
       if (!read("Drive Status").startsWith("ABORTED")) throw new AssertionError("auto resume");
       DriverStationSim.setEnabled(false);
+      DriverStationSim.setJoystickAxis(0, 0, .031496);
+      DriverStationSim.setJoystickAxis(0, 4, .03937);
       expect("Drive Status", "DISABLED / READY");
       DriverStationSim.setEnabled(true);
       expect("Drive Status", "RUNNING");
       for (int i = 0; i < 10; ++i) tick();
-      if (speed.get().vxMetersPerSecond != 0) throw new AssertionError("centered motion");
+      if (speed.get().vxMetersPerSecond != 0 || cmd.get().vyMetersPerSecond != 0
+          || cmd.get().omegaRadiansPerSecond != 0) throw new AssertionError("centered motion");
+      DriverStationSim.setJoystickAxis(0, 0, 0);
+      DriverStationSim.setJoystickAxis(0, 4, 0);
       DriverStationSim.setJoystickAxis(0, 1, -.5);
       for (int i = 0; i < 10; ++i) tick();
       if (Math.abs(cmd.get().vxMetersPerSecond - .0625) > .001) throw new AssertionError("cube");

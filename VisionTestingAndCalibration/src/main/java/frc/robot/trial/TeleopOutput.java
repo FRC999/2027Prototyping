@@ -40,22 +40,16 @@ final class TeleopOutput {
     drive.setControl(neutral);
   }
 
-  void send(SwerveModuleState[] targets, double tick, double deadline) {
+  // Building a request loads Phoenix and JVM classes. No control reaches the
+  // drivetrain until send checks the time again and explicitly installs it.
+  SwerveRequest prepare(SwerveModuleState[] targets, double until) {
     var requests = new SwerveModule.ModuleRequest[targets.length];
     for (int i = 0; i < targets.length; i++) {
       requests[i] = new SwerveModule.ModuleRequest().withState(targets[i])
           .withDriveRequest(SwerveModule.DriveRequestType.Velocity)
           .withSteerRequest(SwerveModule.SteerRequestType.Position);
     }
-    double until = Math.min(deadline, tick + .08);
-    double now = Timer.getFPGATimestamp();
-    if (expired(now) || now >= until) {
-      tripped = true;
-      stop();
-      return;
-    }
-    expires = until;
-    drive.setControl((params, modules) -> {
+    return (params, modules) -> {
       if (tripped || Timer.getFPGATimestamp() >= until || !DriverStation.isTeleopEnabled()
           || !DriverStation.isDSAttached() || DriverStation.isFMSAttached()) {
         tripped = true;
@@ -63,6 +57,19 @@ final class TeleopOutput {
       }
       for (int i = 0; i < modules.length; i++) modules[i].apply(requests[i]);
       return StatusCode.OK;
-    });
+    };
+  }
+
+  void send(SwerveModuleState[] targets, double tick, double deadline) {
+    double until = Math.min(deadline, tick + .08);
+    var request = prepare(targets, until);
+    double now = Timer.getFPGATimestamp();
+    if (expired(now) || now >= until) {
+      tripped = true;
+      stop();
+      return;
+    }
+    expires = until;
+    drive.setControl(request);
   }
 }
