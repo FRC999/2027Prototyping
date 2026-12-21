@@ -2,6 +2,12 @@
 
 ## Default on the measured chassis branch
 
+**[Disabled capture update](wheel-checks/2026-12-20/TIMING.md)** - Desktop tested only.
+WheelConfigReader serializes read-only CANcoder configuration requests on
+one daemon thread. The scheduler checks disable and the five-second deadline,
+polls results and owns validation and review. A pending abandoned read blocks
+new requests until it finishes. The deployed December 20 JAR predates this fix.
+
 [Driver practice](DRIVER_PRACTICE.md) starts without cameras. The dashboard
 defaults to DRIVER PRACTICE. STRAIGHT CHECK isolates forward and reverse.
 Both use cubic sticks, disabled arming and both bumpers. Hardware drive is

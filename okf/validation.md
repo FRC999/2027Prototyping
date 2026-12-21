@@ -9,7 +9,12 @@ tags: [testing, simulation, localization]
 
 **Later hardware evidence at `63a8056`** — [Four disabled wheel checks](../MechaRAMS%20vision%20system/wheel-checks/2026-12-20/README.md)
 show a peak 861.406 ms cycle on capture 3 and 20.369 ms on capture 4.
-Investigate before motion. The following results are desktop-only.
+The [Driver Station trace](../MechaRAMS%20vision%20system/wheel-checks/2026-12-20/TIMING.md)
+identifies a failed configuration read in that long cycle. Its duration is
+unmeasured. Hold motion. The subsequent `23ede59` candidate passed
+121 tests and coverage. A simulated 862 ms worker delay left the peak
+capture loop at 3.605 ms. Hardware still runs `63a8056`. The following
+earlier results are desktop-only.
 
 WPILib 2026 compilation, 117 JUnit tests, JaCoCo gate and JAR passed.
 [Driver practice](../MechaRAMS%20vision%20system/DRIVER_PRACTICE.md) is the

@@ -2,6 +2,12 @@
 
 ## Default on the measured chassis branch
 
+**[Disabled capture update](wheel-checks/2026-12-20/TIMING.md)** - Desktop tested only.
+Wheel Zero submits one configuration read while disabled. A later tick
+validates its result. After four matching configurations, 20 fresh samples
+per wheel can produce REVIEW. Timeout or interruption invalidates the result
+and no background callback can grant a review.
+
 [Driver practice](DRIVER_PRACTICE.md) starts without cameras. The dashboard
 defaults to DRIVER PRACTICE. STRAIGHT CHECK isolates forward and reverse.
 Both use cubic sticks, disabled arming and both bumpers. Hardware drive is

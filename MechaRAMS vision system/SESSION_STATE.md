@@ -1,5 +1,27 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-21 | Disabled capture fix tested on desktop
+
+`23ede59` moves configuration reads to one worker and adds loop timing.
+All 121 tests and coverage passed. [Simulation and live baseline](wheel-checks/2026-12-20/TIMING.md)
+include an injected 862 ms failure, recovery, cancellation and timeout.
+The team reported the robot on blocks. Read-only inspection confirmed
+`63a8056` still on the roboRIO, disabled, Test OFF and Wheel Zero idle.
+A separate 256.082 ms idle cycle remains unresolved. No deployment, offset,
+enable or lock changes. Review the timing plan before seeking fresh approval
+for a disabled hardware comparison. Keep steering on hold.
+
+## 2026-12-21 | Offline timing investigation
+
+[Driver Station events and timing](wheel-checks/2026-12-20/TIMING.md)
+tie capture 3's 861.406 ms cycle to a failed FL 21 configuration read.
+BL 25 and BR 27 also reported missing or stale frames on shorter cycles.
+All three retries succeeded. In the three seconds before capture 3, 41 of
+53 loops already exceeded 20 ms. The records cannot divide the delay
+between refresh, reporting and other work. Next, prepare offline timing
+probes before considering another disabled comparison. Keep the Worlds
+offsets and all locks. No robot connection, code changes or powered tests.
+
 ## 2026-12-20 | Deployed drive build and four disabled captures
 
 [Read the hardware record and portable CSVs](wheel-checks/2026-12-20/README.md)

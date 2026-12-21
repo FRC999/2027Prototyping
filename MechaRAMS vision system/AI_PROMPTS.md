@@ -1,5 +1,13 @@
 # AI Prompt Log
 
+## 2026-12-21 | Investigate before steering
+
+The mentor confirmed no overnight work elsewhere and requested a restart
+from CONTINUE.md on the measured chassis branch to investigate the 861 ms
+overrun before steering calibration. The mentor then requested a fix,
+authorized GitHub pushes and offered read-only live checks on blocks.
+See the [findings](wheel-checks/2026-12-20/TIMING.md).
+
 ## 2026-12-20 | Disabled wheel checks and handoff
 
 The mentor supplied six tag poses and usable limits, requested a verified Pi B

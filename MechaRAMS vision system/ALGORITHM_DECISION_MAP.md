@@ -2,6 +2,12 @@
 
 ## Default on the measured chassis branch
 
+**[Disabled capture update](wheel-checks/2026-12-20/TIMING.md)** - Desktop tested only.
+During disabled Wheel Zero, poll one background read at a time. Retry a
+failed status up to four total attempts per module. Stop on mismatch, enable,
+cancellation or the five-second deadline. Require all four configurations
+before sampling. Discard abandoned results.
+
 [Driver practice](DRIVER_PRACTICE.md) starts without cameras. The dashboard
 defaults to DRIVER PRACTICE. STRAIGHT CHECK isolates forward and reverse.
 Both use cubic sticks, disabled arming and both bumpers. Hardware drive is

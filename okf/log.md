@@ -1,5 +1,12 @@
 # Directory Update Log
 
+## 2026-12-21
+
+- Matched [Driver Station errors](../MechaRAMS%20vision%20system/wheel-checks/2026-12-20/TIMING.md)
+  with disabled capture timing. Three CANcoder configuration reads needed
+  retries. The slowdown preceded capture 3. `23ede59` separates these reads
+  from the scheduler. Recorded desktop fault tests and the live idle baseline.
+
 ## 2026-12-20
 
 - Recorded [disabled wheel captures and timing](../MechaRAMS%20vision%20system/wheel-checks/2026-12-20/README.md)

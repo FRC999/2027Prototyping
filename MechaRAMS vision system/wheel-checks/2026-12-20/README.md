@@ -1,6 +1,6 @@
 # Team 999 | Disabled wheel checks, December 20, 2026
 
-**Resume with offline timing analysis.** The drive build ran on the 2026 Worlds
+**Read the [December 21 timing investigation](TIMING.md) first.** The drive build ran on the 2026 Worlds
 chassis on blocks. Driver Station stayed disabled in both logs. All four runs
 finished with `REVIEW - no changes written`. The team chose to keep the Worlds
 offsets. No steering test was armed, no driving occurred and no motion is approved.
@@ -63,7 +63,8 @@ cycling from mechanical realignment. Isolate power for physical work.
    832.895 ms in user code. GC reported 65 ms and can overlap that time.
    The interval to the next timestamp was 866.137 ms. Capture 4 peaked at
    20.369 ms but other disabled cycles reached 109.742 ms between 3 and 4 and
-   89.058 ms after 4. The long pause remains unexplained.
+   89.058 ms after 4. The [DS trace](TIMING.md) identifies a failed
+   FL configuration read. The time inside that call remains unknown.
 3. Compare first and repeat captures with disabled background activity.
    Review [WheelZeroCheck](../../../VisionTestingAndCalibration/src/main/java/frc/robot/subsystems/WheelZeroCheck.java),
    [Robot](../../../VisionTestingAndCalibration/src/main/java/frc/robot/Robot.java)

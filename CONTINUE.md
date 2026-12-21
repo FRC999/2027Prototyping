@@ -2,9 +2,17 @@
 
 **Paste this into a new chat with the checkout open**
 
-> Read CONTINUE.md and follow the Team 999 restart checklist on codex/2026-worlds-measured-chassis. Review the four disabled wheel captures and timing CSVs. Summarize the 861 ms overrun, the left-side alignment shift and the next offline diagnostic step, then wait for me. Keep the existing offsets and all motion locks. Do not deploy, arm or enable.
+> Read CONTINUE.md and follow the Team 999 restart checklist on codex/2026-worlds-measured-chassis. Read the December 21 timing investigation and four disabled wheel captures. Compare the desktop-tested 23ede59 fix with deployed 63a8056, explain the remaining idle overruns and left-side alignment shift, then wait for me. Keep the existing offsets and all motion locks. Do not deploy, arm or enable.
 
-## Team 999 measured chassis | 2026-12-20
+## Team 999 measured chassis | 2026-12-21
+
+[Timing investigation and desktop fix](MechaRAMS%20vision%20system/wheel-checks/2026-12-20/TIMING.md) pairs
+the 861.406 ms cycle with a failed front-left CANcoder 21 configuration
+read. `23ede59` moves configuration reads off the scheduler. All 121 tests,
+coverage and disabled simulation passed. The change is **not deployed**.
+The original program also logged 256.082 ms while Wheel Zero was idle.
+Next, review the new timing signals and obtain fresh deployment authorization
+before any disabled hardware comparison. Hold powered steering.
 
 **Latest checkpoint** — The drive JAR from `63a8056` was deployed and verified.
 All four wheel captures ran disabled on blocks. The last observed robot profile
@@ -117,8 +125,8 @@ $env:JAVA_HOME = 'C:\Users\Public\wpilib\2026\jdk'
 
 ## Questions for the next session
 
-Start offline with capture 3 at 19.778252 s in the second log. What caused the
-long user-code cycle? How can the team isolate power cycling from realignment
+What causes the idle stalls outside capture, and does scheduler timing
+remain stable during retries on hardware? How can the team isolate power cycling from realignment
 when checking the left modules? Separately, can the
 [full-stick simulated sensor stop](okf/validation.md) be isolated? After
 drive validation, boot the cloned Pi B in isolation, review ChArUco calibration at the

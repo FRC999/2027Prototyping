@@ -11,8 +11,9 @@ Use the current 2026 branch instructions ahead of older research below.
 ## Default on the measured chassis branch
 
 Start with the [four disabled hardware captures](wheel-checks/2026-12-20/README.md).
-Source `63a8056` ran on Team 999. Investigate the timing outlier offline before
-powered work. Keep the Worlds offsets and measured chassis branch.
+Source `63a8056` ran on Team 999. Read the December 21
+[timing investigation](wheel-checks/2026-12-20/TIMING.md) before powered work.
+Keep the Worlds offsets and measured chassis branch.
 
 [Driver practice](DRIVER_PRACTICE.md) starts without cameras. The dashboard
 defaults to DRIVER PRACTICE. STRAIGHT CHECK isolates forward and reverse.

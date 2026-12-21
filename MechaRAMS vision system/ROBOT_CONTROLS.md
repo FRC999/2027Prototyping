@@ -4,6 +4,12 @@ Wheel Zero uses the same four encoder offsets as before. [Measured pivot spacing
 
 ## Default on the measured chassis branch
 
+**[Disabled capture update](wheel-checks/2026-12-20/TIMING.md)** - Desktop tested only.
+Click Wheel Zero Capture once while disabled. READING can span many
+ticks. BUSY means an earlier read is draining. READ FAILED or CAN TIMEOUT
+requires diagnosis. Only a fresh REVIEW can qualify for the existing Test
+guard. The action writes no offsets.
+
 [Driver practice](DRIVER_PRACTICE.md) starts without cameras. The dashboard
 defaults to DRIVER PRACTICE. STRAIGHT CHECK isolates forward and reverse.
 Both use cubic sticks, disabled arming and both bumpers. Hardware drive is

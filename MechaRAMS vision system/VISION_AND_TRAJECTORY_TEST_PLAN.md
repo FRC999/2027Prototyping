@@ -4,6 +4,12 @@ Check [measured pivot spacing](CHASSIS_2026.md) with ChassisGeometryTest before 
 
 ## Default on the measured chassis branch
 
+**[Disabled capture update](wheel-checks/2026-12-20/TIMING.md)** - Desktop tested only.
+Run CalibrationDesktopValidation with `--wheels-only` and the default drive
+profile. Require two fresh REVIEWs with Test OFF. Compare worker read time
+with scheduler time, verify late data is discarded on cancel or timeout
+and inspect idle cycles separately before any powered checks.
+
 [Driver practice](DRIVER_PRACTICE.md) starts without cameras. The dashboard
 defaults to DRIVER PRACTICE. STRAIGHT CHECK isolates forward and reverse.
 Both use cubic sticks, disabled arming and both bumpers. Hardware drive is
