@@ -6,8 +6,8 @@
   [First motor pulse](../MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md)
   verified matched speeds and automatic cutoff. The second confirmed
   physical direction and recorded TIMEOUT again. All three disabled taps
-  and releases registered. Early stop under command remains unverified.
-  Real Teleop locked.
+  and releases registered. Operator confirmed holding through cutoff.
+  Plan straight-line checks including early stop. Real Teleop locked.
 
 - Recorded [steering timeout and four wheel readings](../MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md).
   Check physical alignment next.

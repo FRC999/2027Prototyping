@@ -9,10 +9,10 @@
 **Current deployment**. Read the [diagnostic results](MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md) first.
 Drive Motor Check is deployed on Team 999 and verified disabled, both tests OFF.
 Both runs on 1ad0a8e ended at the two-second timeout. Operator confirmed
-forward motion on all four wheels. The second intended half-second hold
-registered as 2.592 s. The disabled log then showed three clean holds
-of 160, 200 and 200 ms and three releases. Controller diagnosis paused.
-Verify a brief early stop on blocks before the floor run.
+forward motion on all four wheels and holding the bumpers until cutoff.
+The disabled log then showed three clean holds of 160, 200 and 200 ms
+and three releases. No unexplained delay. Early release under power is
+unverified. Include a release stop before progressing to higher speeds.
 Keep Worlds offsets, both real Teleop locks and separate arming. No routine
 laser repeat. Plan a separate multi-speed straight floor run, then prioritize
 one-camera static localization and survey all four mounts before autonomous work.

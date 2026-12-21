@@ -12,20 +12,24 @@ from the physical switch. No further controller diagnosis planned.
 
 TIMEOUT is the programmed two-second limit, not a drive quality metric.
 The prior runs confirmed forward direction and similar unloaded speeds.
-Before floor work, verify one early stop on stands by holding LB after
-READY and tapping RB once briefly, then releasing both and disabling.
-Look for DRIVING to RELEASED and neutral output before timeout. Do not
-use the blocks command on the floor. Keep real Teleop locked pending
-a separate straight-run review. Compare lateral deviation, yaw and stopping
-distance at several speeds, then prioritize stationary localization.
+The operator clarified that the bumpers were held until the automatic
+stop during the powered test. This explains the timeout and the later
+release. No indication of a controller delay from these tests. The disabled
+taps are separate. Early release under power is simulated only so far.
+
+Next prepare a separate, bounded straight-line floor test. Include a
+release-stop check before increasing speed. Compare lateral deviation,
+yaw and stopping distance at several speeds, then prioritize stationary
+localization. Do not use the blocks command on the floor. Both real
+Teleop options remain locked.
 
 Local snapshot taps-akit_26-12-21_19-18-10.wpilog, SHA-256
 `cb6e742e2838f928f015a280fc3559756d32a26b9aed57347e2ae63479db4738`.
 
 ## Drive Motor Check on blocks | second pulse and release timing
 
-The operator saw all four tires rotate forward and stop and estimated
-a half-second hold. Physical direction is confirmed. Robot time records
+The operator saw all four tires rotate forward and stop and later
+confirmed holding the bumpers to cutoff. Physical direction is confirmed. Robot time records
 both Xbox 0 buttons down at 363.071788 s, DRIVING at +0.65 V, TIMEOUT
 and zero request at 365.081532 s, both buttons up at 365.663613 s,
 then disabled OFF at 368.006107 s. The robot observed a 2.592 s hold.
@@ -44,10 +48,8 @@ Phoenix sampled all four drives in VoltageFOC then NeutralOut, with about
 during the pulse limits continuous coverage. No sampled device faults.
 The separate robot log continued through that interval.
 
-Next check short LB and RB transitions on Xbox 0 in Driver Station USB
-Devices while disabled, both checks OFF. Compare against the robot log.
-Verify early release under command on stands before any floor run. Keep
-both Teleop modes locked. No offset changes or repeat laser work indicated.
+See the subsequent disabled tap results and operator clarification above.
+No offset changes or repeat laser work indicated.
 
 Local motor-check snapshots, SHA-256
 

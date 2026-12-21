@@ -1,5 +1,11 @@
 # AI Prompt Log
 
+## 2026-12-21 | Operator clarification
+
+During the powered test the operator intentionally held both bumpers until
+the wheels stopped automatically. The brief taps were a separate disabled
+test. Close the input timing question and prioritize straight-line testing.
+
 ## 2026-12-21 | Disabled taps and drive consistency
 
 Review the three disabled taps, explain what timeout means for driving
