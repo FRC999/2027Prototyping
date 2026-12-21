@@ -2,21 +2,18 @@
 
 **Paste this into a new chat with the checkout open**
 
-> Read CONTINUE.md and follow the Team 999 restart checklist on codex/2026-worlds-measured-chassis. Read the December 21 diagnostics and wireless floor card. Check for new floor logs and summarize measured speed, yaw, travel, stopping and unresolved physical measurements. Prioritize stationary localization next, then wait for me. Keep the existing offsets and all motion locks. Do not deploy, arm or enable.
+> Read CONTINUE.md on codex/2026-worlds-measured-chassis and follow the Team 999 checklist. Review the latest REPOSITION log, CAN 12 status, and the eight-tag survey. Summarize what is verified and what needs checking. Prioritize one-camera stationary localization. Keep disabled, preserve offsets, do not arm or deploy.
 
 ## Team 999 measured chassis | 2026-12-21
 
-**Current deployment**. Read the [diagnostic results](MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md) first.
-Wireless FLOOR build verified on Team 999 via USB, disabled and IDLE.
-**Hold all powered tests.** FLOOR 2 and 3 repeats completed. FLOOR 4 aborted
-on front-left steering Talon FX 12 RotorFault1. Telemetry continued and
-active fault cleared. Check the prior Anderson repair and steering assembly
-with power isolated. No FLOOR 5 pending diagnosis. The [offline checklist](MechaRAMS%20vision%20system/Team999-Floor-Check.pdf)
-covers Wi-Fi preflight, three lower speeds and optional gated 2 and 4 m/s.
-On reconnect review all new WPILOGs, including logs before power cycles.
-Keep full practice and vision locked. Physical forward verified on stands.
-No routine laser repeat. Start with one-camera static localization after
-straight-line review. The longer test lane does not change the surveyed map.
+**Current deployment**. [REPOSITION and stationary capture](MechaRAMS%20vision%20system/DRIVER_PRACTICE.md)
+is installed. Review the [diagnostics](MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md).
+The team reports connections checked. The cause of the earlier front-left
+steering CAN 12 RotorFault1 remains unresolved. Verify steering and stop
+on stands before untethered floor use. The FLOOR card is historical.
+Keep full practice and fusion locked. No routine laser repeat.
+Use the [eight-tag map](MechaRAMS%20vision%20system/field-surveys/2026-12-21/field.png)
+and original Pi first. Keep the clone offline pending unique identity.
 
 ### Earlier December 21 evidence
 
@@ -49,8 +46,8 @@ See [session state](MechaRAMS%20vision%20system/SESSION_STATE.md) for the sequen
 ### Current startup profile
 
 [Driver practice](MechaRAMS%20vision%20system/DRIVER_PRACTICE.md) starts by default.
-Use SmartDashboard Drive Mode in Teleoperated. Both real drive choices are
-locked. Preserve the independent Test steering guard. In simulation set
+Use SmartDashboard Drive Mode in Teleoperated. Select REPOSITION while disabled.
+Full practice remains locked. Preserve the independent Test steering guard. In simulation set
 `$env:FRC999_TRIAL_SIM = '1'` for the older vision trials. The printed trial
 packet assumes that profile. Check [desktop evidence](okf/validation.md) for
 the intermittent full-stick simulated sensor stop before hardware review.
@@ -149,8 +146,8 @@ drive validation, boot the cloned Pi B in isolation, review ChArUco calibration 
 operating resolution and remeasure all four mount positions and angles.
 
 1. Check for newer evidence since the [session notes](MechaRAMS%20vision%20system/SESSION_STATE.md).
-   The [six-tag survey](MechaRAMS%20vision%20system/field-surveys/2026-12-20/practice-field.json)
-   is a draft outside the deployment tree. X extends to 7.5 m at the tags
+   The [eight-tag survey](MechaRAMS%20vision%20system/field-surveys/2026-12-21/practice-field.json)
+   is packaged separately for manual capture. X extends to 7.5 m at the tags
    but only 7 m is usable before allowing for robot clearance. The measured
    camera transforms, Pi identities and verified boundaries are pending.
 2. Where are the final field boundaries, named element footprints including

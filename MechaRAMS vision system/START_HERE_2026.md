@@ -1,5 +1,10 @@
 # Team 999 | 2026 robot calibration day
 
+**December 21 manual profile.** See [REPOSITION and A capture](DRIVER_PRACTICE.md#reposition-and-stationary-camera-capture)
+and the [eight-tag sketch](field-surveys/2026-12-21/field.png). Use the
+[December 21 layout](field-surveys/2026-12-21/practice-field.json) for the
+stationary survey. This profile records samples without fusion or mount writes.
+
 **Use the 2026 Worlds chassis.** Quest has been removed. This is a drivetrain and four-camera PhotonVision project. Deploying it replaces the robot program. Have a mentor confirm the target roboRIO and keep a copy of the competition program before deploying. No game mechanisms, Quest or Limelight are needed.
 
 **Work in this order.** [Prepare and straighten the wheels](#1-prepare-the-robot) → [capture zero](#3-read-the-cancoders) → [verify steering](#4-verify-with-power-on-stands) → [make the field and configure both Pis](FIELD_AND_PHOTONVISION_2026.md) → [measure and verify the four mounts](CAMERA_SURVEY_2026.md). Use the [record sheet](CALIBRATION_SHEET_2026.md) for each build. See the [review and test evidence](REVIEW_2026.md) for engineering details.

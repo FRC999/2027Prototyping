@@ -3,6 +3,10 @@ import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.simulation.DriverStationSim;
 import frc.robot.Robot;
+import org.photonvision.targeting.PhotonPipelineResult;
+import org.photonvision.targeting.PhotonTrackedTarget;
+import org.photonvision.targeting.MultiTargetPNPResult;
+import org.photonvision.targeting.PnpResult;
 
 /** Desktop only. Exercise the real robot lifecycle with simulated DS packets and Phoenix. */
 public class DriveScreen {
@@ -165,6 +169,117 @@ public class DriveScreen {
     System.out.println("SCREEN PASS " + action);
   }
 
+  static void mockCamera() throws Exception {
+    String path = "/photonvision/front-left/";
+    var serde = PhotonPipelineResult.photonStruct;
+    try (var pub = nt.getRawTopic(path + "rawBytes").publish(serde.getTypeString());
+         var heartbeat = nt.getIntegerTopic(path + "heartbeat").publish()) {
+      var transform = new edu.wpi.first.math.geometry.Transform3d(
+          2, 3, .5, new edu.wpi.first.math.geometry.Rotation3d());
+      var solution = new MultiTargetPNPResult(new PnpResult(transform, .2),
+          java.util.List.of((short) 21, (short) 24));
+      var corner = new org.photonvision.targeting.TargetCorner(2, 3);
+      var corners = java.util.List.of(corner, corner, corner, corner);
+      var targets = java.util.stream.Stream.of(21, 24).map(id -> new PhotonTrackedTarget(
+          0, 0, 0, 0, id, -1, 0, transform, transform, .1, corners, corners)).toList();
+      for (int i = 0; i < 210; i++) {
+        long time = edu.wpi.first.wpilibj.RobotController.getFPGATime();
+        var result = new PhotonPipelineResult(i, time, time, 0,
+            targets, java.util.Optional.of(solution));
+        var packet = new org.photonvision.common.dataflow.structures.Packet(1024);
+        serde.pack(packet, result);
+        pub.set(packet.getWrittenDataCopy());
+        heartbeat.set(i);
+        tick();
+      }
+    }
+  }
+
+  static void reposition(String action) throws Exception {
+    select("REPOSITION");
+    expect("Drive Selected", "REPOSITION 0.50 m/s");
+    try (var cmd = nt.getStructTopic("/AdvantageKit/RealOutputs/Practice/RequestedRobot",
+            ChassisSpeeds.struct).subscribe(new ChassisSpeeds());
+         var speed = nt.getStructTopic("/AdvantageKit/RealOutputs/Drive/Speeds",
+            ChassisSpeeds.struct).subscribe(new ChassisSpeeds())) {
+      for (int i = 0; i < 65; i++) tick();
+      DriverStationSim.setJoystickAxis(0, 1, -.5);
+      expect("Drive Preflight", "CENTER_STICKS");
+      DriverStationSim.setEnabled(true);
+      expect("Drive Status", "ABORTED");
+      DriverStationSim.setJoystickAxis(0, 1, 0);
+      for (int i = 0; i < 12; ++i) tick();
+      if (!read("Drive Status").startsWith("ABORTED")) throw new AssertionError("auto resume");
+      DriverStationSim.setEnabled(false);
+      expect("Drive Status", "DISABLED / READY");
+      DriverStationSim.setEnabled(true);
+      expect("Drive Status", "RUNNING");
+      for (int i = 0; i < 10; ++i) tick();
+      if (speed.get().vxMetersPerSecond != 0) throw new AssertionError("centered motion");
+      DriverStationSim.setJoystickAxis(0, 1, -.5);
+      for (int i = 0; i < 10; ++i) tick();
+      if (Math.abs(cmd.get().vxMetersPerSecond - .0625) > .001) throw new AssertionError("cube");
+      DriverStationSim.setJoystickAxis(0, 1, -1);
+      for (int i = 0; i < 30; ++i) tick();
+      System.out.println("MOVE " + cmd.get() + " sim " + speed.get());
+      expect("Drive Status", "RUNNING");
+      if (cmd.get().vxMetersPerSecond != .5 || !(speed.get().vxMetersPerSecond > .2))
+        throw new AssertionError("translation");
+      if (action.equals("move-capture") || action.equals("move-empty")) {
+        DriverStationSim.setJoystickButton(0, 1, true);
+        expect("Capture Status", "SETTLING");
+        for (int i = 0; i < 8; i++) tick();
+        if (cmd.get().vxMetersPerSecond != 0) throw new AssertionError("A failed to stop");
+        DriverStationSim.setJoystickAxis(0, 1, 0);
+        if (action.equals("move-capture")) {
+          mockCamera();
+          expect("Capture Status", "RECORDED");
+          System.out.println("MOVE counts " + read("Capture Counts"));
+          if (!read("Capture Counts").startsWith("front-left=100 ")) throw new AssertionError("count");
+        } else expect("Capture Status", "NO MULTITAG");
+        DriverStationSim.setJoystickAxis(0, 1, -1);
+        DriverStationSim.setJoystickButton(0, 1, false);
+        for (int i = 0; i < 12; i++) tick();
+        if (cmd.get().vxMetersPerSecond != 0) throw new AssertionError("restart");
+        DriverStationSim.setJoystickAxis(0, 1, 0);
+        expect("Drive Status", "RUNNING / STICKS");
+        DriverStationSim.setJoystickAxis(0, 1, -1);
+        for (int i = 0; i < 12; i++) tick();
+        if (cmd.get().vxMetersPerSecond != .5) throw new AssertionError("resume");
+        nt.getEntry("/SmartDashboard/Drive - Cancel/running").setBoolean(true);
+        expect("Drive Status", "ABORTED / CANCEL");
+      } else if (action.equals("move-stale")) {
+        Thread.sleep(180);
+        expect("Drive Status", "ABORTED / DS_STALE");
+      } else if (action.equals("move-unplug")) {
+        DriverStationSim.setJoystickButtonCount(0, 0);
+        expect("Drive Status", "ABORTED / DS_XBOX_OR_FMS");
+        DriverStationSim.setJoystickButtonCount(0, 10);
+      } else {
+        DriverStationSim.setJoystickAxis(0, 1, 0);
+        for (int i = 0; i < 18; ++i) tick();
+        if (Math.abs(speed.get().vxMetersPerSecond) > .03) throw new AssertionError("center stop");
+        DriverStationSim.setJoystickAxis(0, 0, -1);
+        DriverStationSim.setJoystickAxis(0, 4, 1);
+        for (int i = 0; i < 36; ++i) tick();
+        System.out.println("TURN " + cmd.get() + " sim " + speed.get());
+        expect("Drive Status", "RUNNING");
+        if (!(speed.get().vyMetersPerSecond > .12 && speed.get().omegaRadiansPerSecond < -.2))
+          throw new AssertionError("left and clockwise");
+        select("DRIVER PRACTICE");
+        expect("Drive Status", "ABORTED / MODE_CHANGED");
+        select("REPOSITION");
+      }
+      for (int i = 0; i < 25; ++i) tick();
+      if (!read("Drive Status").startsWith("ABORTED") || cmd.get().vxMetersPerSecond != 0
+          || Math.hypot(speed.get().vxMetersPerSecond, speed.get().vyMetersPerSecond) > .03)
+        throw new AssertionError("restarted");
+      DriverStationSim.setEnabled(false);
+      tick();
+      System.out.println("SCREEN PASS " + action + " " + read("Drive Status"));
+    }
+  }
+
   static void exercise(String action) throws Exception {
     DriverStationSim.setDsAttached(true);
     DriverStationSim.setJoystickIsXbox(0, true);
@@ -174,6 +289,10 @@ public class DriveScreen {
     DriverStationSim.setAutonomous(false);
     expect("Robot Profile", "DRIVE SIM");
     expect("Drive Selected", "DRIVER PRACTICE");
+    if (action.startsWith("move")) {
+      reposition(action);
+      return;
+    }
     if (action.startsWith("floor")) {
       floorCheck(action);
       return;

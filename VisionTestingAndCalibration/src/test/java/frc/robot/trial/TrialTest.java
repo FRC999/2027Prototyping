@@ -17,6 +17,21 @@ class TrialTest {
       List.of(new TrialCourse.Box(5.9,.5,6.1,3.5,"Fixture")));
   private final LocalizationHealth h = new LocalizationHealth(4, TrialSettings.SIM_LIMITS);
 
+  @Test void repositionNeedsCleanEnableAndCannotRecoverInPlace() {
+    g.startReposition(false, "");
+    assertFalse(g.tickReposition(true, ""));
+    var off = new TrialGuard();
+    off.startReposition(true, "CENTER_STICKS");
+    assertFalse(off.tickReposition(true, ""));
+    for (boolean enabled : new boolean[]{false, true}) {
+      var fresh = new TrialGuard();
+      fresh.startReposition(true, "");
+      assertTrue(fresh.tickReposition(true, ""));
+      assertFalse(fresh.tickReposition(enabled, enabled ? "SENSOR_FAULT" : ""));
+      assertFalse(fresh.tickReposition(true, ""));
+    }
+  }
+
   @Test void mustReleaseThenHoldOnce() {
     g.arm(1, true, true, "");
     assertEquals(31, g.deadline());

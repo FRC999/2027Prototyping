@@ -2,6 +2,10 @@
 
 ## 2026-12-21
 
+- [REPOSITION](../MechaRAMS%20vision%20system/DRIVER_PRACTICE.md) deployed disabled.
+  [Eight-tag survey](../MechaRAMS%20vision%20system/field-surveys/2026-12-21/practice-field.json)
+  packaged for A capture. First joystick attempt blocked by center drift.
+
 - Recorded [FLOOR 4 abort and CAN ID 12 evidence](../MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md).
   Hold powered tests pending inspection.
 

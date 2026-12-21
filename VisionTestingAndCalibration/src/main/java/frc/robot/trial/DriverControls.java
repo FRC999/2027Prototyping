@@ -6,7 +6,7 @@ import frc.robot.Constants.SwerveConstants;
 /** Robot-relative Xbox axes. Deadbands are in raw stick units, before cubing. */
 record DriverControls(double forwardDeadband, double strafeDeadband, double turnDeadband) {
   enum Mode {
-    NONE, STRAIGHT_CHECK, PRACTICE,
+    NONE, STRAIGHT_CHECK, PRACTICE, REPOSITION,
     FLOOR_LOW(.25, "FLOOR 1 - 0.25 m/s"),
     FLOOR_MID(.50, "FLOOR 2 - 0.50 m/s"),
     FLOOR_HIGH(.75, "FLOOR 3 - 0.75 m/s"),
@@ -22,6 +22,9 @@ record DriverControls(double forwardDeadband, double strafeDeadband, double turn
   }
 
   // Worlds ControllerDevice used separate Y, X and omega deadbands.
+  static final double REPOSITION_MPS = .50;
+  static final double REPOSITION_RAD_S = Math.toRadians(45);
+  static final double REPOSITION_WHEEL_MPS = .60;
   static final DriverControls XBOX = new DriverControls(.05, .03, .03);
 
   record Sticks(double leftY, double leftX, double rightX) {
@@ -64,8 +67,9 @@ record DriverControls(double forwardDeadband, double strafeDeadband, double turn
     if (mode == Mode.STRAIGHT_CHECK) return new ChassisSpeeds(x * straightSpeed, 0, 0);
     double y = -cube(sticks.leftX, strafeDeadband);
     double turn = -cube(sticks.rightX, turnDeadband);
-    double scale = SwerveConstants.MAX_SPEED_METERS_PER_SECOND / Math.max(1, Math.hypot(x, y));
-    return new ChassisSpeeds(x * scale, y * scale,
-        turn * SwerveConstants.MAX_ANGULAR_RATE_RADIANS_PER_SECOND);
+    double maxSpeed = mode == Mode.REPOSITION ? REPOSITION_MPS : SwerveConstants.MAX_SPEED_METERS_PER_SECOND;
+    double maxTurn = mode == Mode.REPOSITION ? REPOSITION_RAD_S : SwerveConstants.MAX_ANGULAR_RATE_RADIANS_PER_SECOND;
+    double scale = maxSpeed / Math.max(1, Math.hypot(x, y));
+    return new ChassisSpeeds(x * scale, y * scale, turn * maxTurn);
   }
 }

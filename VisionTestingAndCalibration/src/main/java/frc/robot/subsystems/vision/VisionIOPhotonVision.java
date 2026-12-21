@@ -53,9 +53,13 @@ public class VisionIOPhotonVision implements VisionIO {
 
   @Override
   public void updateInputs(VisionIOInputs inputs) {
+    updateInputs(inputs, VisionConstants.CUSTOM_FIELD_LAYOUT);
+  }
+
+  /** Also supports a survey-only layout without changing the estimator's field. */
+  public void updateInputs(VisionIOInputs inputs, AprilTagFieldLayout field) {
     inputs.connected = camera.isConnected();
-    processBurst(inputs, camera.getAllUnreadResults(), cameraToRobot,
-        VisionConstants.CUSTOM_FIELD_LAYOUT, tagIds);
+    processBurst(inputs, camera.getAllUnreadResults(), cameraToRobot, field, tagIds);
   }
 
   static void processBurst(VisionIOInputs inputs, List<PhotonPipelineResult> unreadResults,

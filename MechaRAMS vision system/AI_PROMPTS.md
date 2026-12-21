@@ -1,5 +1,13 @@
 # AI Prompt Log
 
+## 2026-12-21 | Reposition and observe
+
+Enable guarded reduced-speed cubic joystick driving without holding
+bumpers, with A for static camera samples at known bare frame corners.
+Compare several positions and headings. Add upright tags 21 and 24
+facing decreasing Y to the field and sketch the result. Check the
+disabled deployment and diagnose the unsuccessful Teleop attempt.
+
 ## 2026-12-21 | FLOOR 4 fault
 
 Review the sensor abort over Ethernet, confirm the CAN ID and whether

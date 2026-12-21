@@ -4,7 +4,55 @@ Use **Teleoperated** on Driver Station. Choose one **Drive Mode** on
 SmartDashboard while disabled. [Driver Station Practice](https://docs.wpilib.org/en/stable/docs/software/driverstation/driver-station.html)
 runs a timed match sequence. **Test** offers separate [steering and motor checks on stands](START_HERE_2026.md#5-drive-motor-check-on-blocks). Keep the robot disconnected for simulation.
 
-## Hardware | wireless straight-line checks
+## REPOSITION and stationary camera capture
+
+The December 21 build starts in **DRIVER PRACTICE**, locked. The floor
+card belongs to the previous build. The front-left [rotor fault](wheel-checks/2026-12-21/DIAGNOSTICS.md)
+cleared but its cause remains unresolved. Inspect with power disconnected
+and confirm steering and stop on stable stands before driving on the floor.
+
+1. With one driver in control, select Teleoperated while disabled, then
+   **SmartDashboard > Drive Mode > REPOSITION**. Center Xbox 0 and release A.
+   Look for **Drive Selected = REPOSITION 0.50 m/s**, **DISABLED / READY**
+   and **Drive Preflight = OK**. This checks fresh steering signals,
+   encoders, gyro, drive, DS and controller before enable.
+2. Keep everyone clear. Enable Teleop and expect **RUNNING / STICKS**.
+   No arm or bumpers. Left stick drives forward and sideways relative to
+   the robot, right X turns. Cubic axes cap translation at 0.50 m/s, yaw
+   at 45 degrees/s and combined module demand at 0.60 m/s. Center to
+   neutralize. Check a short half-stick command and stop, then disable.
+   Disconnect all laptop tethers before moving on the floor and verify radio.
+3. Cancel, disable, mode change, invalid sensors, disconnect or stale DS
+   packets end drive. The output watchdog expires within 80 ms. Investigate
+   any abort before starting again with a fresh disabled selection and enable.
+4. For a measurement, stop and tap **A** in REPOSITION. Output goes neutral.
+   **Capture Status** changes from SETTLING to COLLECTING after 0.4 s with
+   centered sticks, each wheel under 0.03 m/s and gyro under 1 degree/s.
+   Settle timeout is 3 s. Movement or stick deflection during the 4 s window
+   aborts it. Keep everyone clear. Wait for RECORDED or NO MULTITAG, release
+   A and recenter before moving again. Disable before anyone approaches.
+5. Record the **Capture Number** within this log, **Capture Counts**, camera
+   names, bare frame corner (FL, FR, BL, BR), field X/Y in meters, aligned
+   rail and forward heading. Take at least two different poses and reserve
+   another to verify the fit. The corner conversion assumes the 0.6985 m
+   square frame and pivot rectangle share a center. Verify that assumption.
+   Robot +X is forward and +Y left. Subtract the rotated corner vector
+   from the measured point. Compute the transform from this independent
+   robot pose to each raw field camera pose.
+
+Use the [eight-tag layout](field-surveys/2026-12-21/practice-field.json)
+on each Pi. Keep the clone offline until identities differ. Confirm names,
+lens calibration at operating resolution and MultiTag on the original Pi.
+The JAR packages this survey separately from the old demo trial layout.
+Each published feed drains its unread results during capture. Only the
+newest valid MultiTag solve per loop with a fresh, increasing timestamp
+inside the window and age at most 250 ms can enter the log (100 per camera).
+Check StaticSurvey in WPILOG, including input tags, status and final samples.
+RECORDED means at least one sample across all cameras. Verify individual counts,
+layout, spread and held-out accuracy before using any mount. No pose fusion,
+camera configuration, offset changes or mount writes occur during capture.
+
+## Historical wireless straight-line checks and desktop simulation
 
 Use the [offline PDF](Team999-Floor-Check.pdf) or [HTML](Team999-Floor-Check.html).
 DRIVER PRACTICE remains the locked default. The original stick-controlled
@@ -110,4 +158,4 @@ After the drive checks, preserve both Pi card images and settings, verify
 distinct identities and camera assignments, review all four intrinsic calibrations
 at operating resolution with the available ChArUco board, and remeasure all four
 mount positions and angles at running weight. See [Pi setup](FIELD_AND_PHOTONVISION_2026.md)
-and [camera survey](CAMERA_SURVEY_2026.md). The manual build starts no vision pipeline.
+and [camera survey](CAMERA_SURVEY_2026.md). REPOSITION reads camera data only for the stationary survey.

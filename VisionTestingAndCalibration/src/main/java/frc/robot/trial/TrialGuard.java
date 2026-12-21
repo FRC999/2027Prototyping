@@ -1,6 +1,6 @@
 package frc.robot.trial;
 
-/** One disabled arm permits one fresh Teleop hold. No automatic restart on recovery. */
+/** One-use run permission. Reposition uses a fresh Teleop enable instead of a bumper hold. */
 public final class TrialGuard {
   public enum Phase { IDLE, ARMED, WAIT_RELEASE, READY, RUNNING, ABORTED, COMPLETE }
   // Only continuous manual practice can outlast a 20 s evaluation. Both retain the
@@ -31,6 +31,23 @@ public final class TrialGuard {
       reason = "ENABLE_TELEOP";
       deadline = now + 30;
     }
+  }
+
+  void startReposition(boolean ready, String fault) {
+    if (!ready || phase != Phase.IDLE) abort("SELECT_WHILE_DISABLED");
+    else if (!fault.isEmpty()) abort(fault);
+    else {
+      phase = Phase.RUNNING;
+      reason = "STICKS";
+      deadline = Double.POSITIVE_INFINITY;
+    }
+  }
+
+  boolean tickReposition(boolean enabledTeleop, String fault) {
+    if (phase != Phase.RUNNING) return false;
+    if (!enabledTeleop) abort("MODE_OR_DISABLE");
+    else if (!fault.isEmpty()) abort(fault);
+    return phase == Phase.RUNNING;
   }
 
   public void abort(String cause) {

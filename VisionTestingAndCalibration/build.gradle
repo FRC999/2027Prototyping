@@ -125,6 +125,7 @@ jacocoTestCoverageVerification {
             includes = [
                 'frc.robot.trial.TrialGuard',
                 'frc.robot.trial.FloorRun',
+                'frc.robot.trial.CaptureGate',
                 'frc.robot.trial.DriverControls*',
                 'frc.robot.trial.RestrictedAreas',
                 'frc.robot.trial.TrialCourse*',
@@ -160,6 +161,12 @@ wpi.sim.addDriverstation()
 // Setting up my Jar File. In this case, adding all libraries into the main jar ('fat jar')
 // in order to make them all available at runtime. Also adding the manifest so WPILib
 // knows where to look for our Robot Class.
+processResources {
+    from('../MechaRAMS vision system/field-surveys/2026-12-21/practice-field.json') {
+        into 'survey'
+    }
+}
+
 jar {
     from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
     from('src') { into 'backup/src' }

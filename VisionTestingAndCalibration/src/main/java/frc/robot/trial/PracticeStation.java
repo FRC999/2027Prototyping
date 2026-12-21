@@ -41,7 +41,8 @@ public final class PracticeStation {
   private final double checkSpeed = SIM ? TrialSettings.SIM_MOTION.speed() : REAL_CHECK_SPEED_MPS;
   private TrialGuard guard = new TrialGuard();
   private Mode armed = Mode.NONE;
-  private boolean armRequested, running;
+  private boolean armRequested, running, entering, disabledSelection;
+  private final StationaryCapture capture = new StationaryCapture();
   private String lastStatus = "";
   private Mode lastMode;
   private double publishAt;
@@ -63,13 +64,18 @@ public final class PracticeStation {
     output = new TeleopOutput(drive);
     modes.setDefaultOption("DRIVER PRACTICE", Mode.PRACTICE);
     DriverStationJNI.provideNewDataEventHandle(dsPacket);
-    if (SIM) modes.addOption("STRAIGHT CHECK", Mode.STRAIGHT_CHECK);
-    for (var mode : Mode.values()) if (mode.floor()) modes.addOption(mode.label, mode);
+    modes.addOption("REPOSITION", Mode.REPOSITION);
+    if (SIM) {
+      modes.addOption("STRAIGHT CHECK", Mode.STRAIGHT_CHECK);
+      for (var mode : Mode.values()) if (mode.floor()) modes.addOption(mode.label, mode);
+    }
     SmartDashboard.putString("Robot Profile", SIM ? "DRIVE SIM" : "2026 MANUAL DRIVE");
     SmartDashboard.putData("Drive Mode", modes);
-    clearanceButton("Floor 4 - Confirm 7 m clear (Disabled Only)", Mode.FLOOR_FAST);
-    clearanceButton("Floor 5 - Confirm 10 m clear (Disabled Only)", Mode.FLOOR_SPRINT);
-    SmartDashboard.putData("Drive - Arm (Disabled Only)", Commands.runOnce(
+    if (SIM) {
+      clearanceButton("Floor 4 - Confirm 7 m clear (Disabled Only)", Mode.FLOOR_FAST);
+      clearanceButton("Floor 5 - Confirm 10 m clear (Disabled Only)", Mode.FLOOR_SPRINT);
+    }
+    if (SIM) SmartDashboard.putData("Drive - Arm (Disabled Only)", Commands.runOnce(
         () -> armRequested = DriverStation.isDisabled()).ignoringDisable(true));
     SmartDashboard.putData("Drive - Cancel", Commands.runOnce(this::cancel).ignoringDisable(true));
     Logger.recordOutput("Practice/CheckSpeedMps", checkSpeed);
@@ -103,6 +109,12 @@ public final class PracticeStation {
     if (!sticks.valid()) return "BAD_AXIS";
     if (drive.getCurrentCommand() != null) return "DRIVE_BUSY";
     if (!drive.trialSensorsValid()) return "SENSOR_FAULT";
+    if (selected == Mode.REPOSITION) {
+      if (!(now - packetTime >= 0 && now - packetTime < .080)) return "DS_STALE";
+      if (!running && pad.getAButton()) return "RELEASE_A";
+      String issue = inspectReposition();
+      if (!issue.isEmpty()) return issue;
+    }
     if (selected.floor()) {
       if (!DriverControls.XBOX.centered(sticks)) return "CENTER_STICKS";
       String issue = inspectFloor(selected, now);
@@ -110,14 +122,19 @@ public final class PracticeStation {
     }
     if (running) return output.expired(now) ? "OUTPUT_WATCHDOG" : "";
     if (!DriverControls.XBOX.centered(sticks)) return "CENTER_STICKS";
-    if (!(Math.abs(drive.getGyroYawRateRadiansPerSecond()) < Math.toRadians(1))) return "MOVING";
+    return stationary() ? "" : "MOVING";
+  }
+
+  private boolean stationary() {
+    if (!(Math.abs(drive.getGyroYawRateRadiansPerSecond()) < Math.toRadians(1))) return false;
     for (var module : drive.getState().ModuleStates)
-      if (!(Math.abs(module.speedMetersPerSecond) < .03)) return "MOVING";
-    return "";
+      if (!(Math.abs(module.speedMetersPerSecond) < .03)) return false;
+    return true;
   }
 
   private String permission(Mode mode) {
     if (mode != null && mode.floor()) {
+      if (!SIM) return "FLOOR_LOCKED";
       // A sprint consumes the successful 2 m/s stop as soon as it starts.
       String gate = running && armed == mode ? "" : floor.permission(mode);
       if (!gate.isEmpty()) return gate;
@@ -133,6 +150,31 @@ public final class PracticeStation {
   private double yawChange() {
     return Double.isNaN(initialYaw) ? 0 : Math.toDegrees(edu.wpi.first.math.MathUtil.angleModulus(
         drive.getState().RawHeading.getRadians() - initialYaw));
+  }
+
+  // Allow any starting azimuth. Verify the absolute and fused angles before motion,
+  // then monitor freshness, fault fields and speed while the azimuths turn.
+  private String inspectReposition() {
+    var state = drive.getState();
+    if (state.ModuleStates.length != 4) return "MODULE_COUNT";
+    if (!(Math.abs(state.Speeds.omegaRadiansPerSecond) <= Math.toRadians(65))) return "TURN_SPEED";
+    for (int i = 0; i < 4; ++i) {
+      var module = drive.getModule(i);
+      var angle = module.getEncoder().getAbsolutePosition();
+      var health = module.getEncoder().getMagnetHealth();
+      var steer = module.getSteerMotor().getPosition();
+      if (!angle.getStatus().isOK() || !(angle.getTimestamp().getLatency() < .1)
+          || !health.getStatus().isOK() || !(health.getTimestamp().getLatency() < 1)
+          || health.getValue() != com.ctre.phoenix6.signals.MagnetHealthValue.Magnet_Green
+          || !steer.getStatus().isOK() || !(steer.getTimestamp().getLatency() < .1)
+          || !Double.isFinite(angle.getValueAsDouble() + steer.getValueAsDouble()))
+        return "STEER_SIGNAL_" + module.getSteerMotor().getDeviceID();
+      if (!running && !(Math.abs(Math.IEEEremainder(
+          steer.getValueAsDouble() - angle.getValueAsDouble(), 1)) < .01))
+        return "STEER_MISMATCH_" + module.getSteerMotor().getDeviceID();
+      if (!(Math.abs(state.ModuleStates[i].speedMetersPerSecond) <= .80)) return "WHEEL_SPEED_" + i;
+    }
+    return "";
   }
 
   private String inspectFloor(Mode mode, double now) {
@@ -167,6 +209,10 @@ public final class PracticeStation {
     return "";
   }
 
+  public void teleopInit() {
+    entering = true;
+  }
+
   public void periodic() {
     double now = Timer.getFPGATimestamp();
     try {
@@ -198,8 +244,16 @@ public final class PracticeStation {
     }
     String problem = fault(mode, available, sticks, now);
     boolean wasActive = guard.active();
-    if (armRequested) {
-      armRequested = false;
+    boolean reposition = mode == Mode.REPOSITION;
+    if (entering && reposition) {
+      armed = mode;
+      guard = new TrialGuard();
+      guard.startReposition(disabledSelection && DriverStation.isTeleopEnabled(), problem);
+    }
+    entering = false;
+    disabledSelection = reposition && DriverStation.isDisabled() && DriverStation.isTeleop()
+        && available && problem.isEmpty();
+    if (armRequested && !reposition) {
       if (guard.active()) guard.abort("INVALID_ARM");
       else {
         armed = mode;
@@ -207,6 +261,7 @@ public final class PracticeStation {
         guard.arm(now, DriverStation.isDisabled() && DriverStation.isTeleop(), !left && !right, problem);
       }
     }
+    armRequested = false;
     if (guard.active() && armed != mode) guard.abort("MODE_CHANGED");
     var requested = new ChassisSpeeds();
     // The CAN output also expires at the profile end, independently of this tick.
@@ -218,7 +273,8 @@ public final class PracticeStation {
           && now >= started + FloorRun.DURATION && output.deadlineReached(started + FloorRun.DURATION)))
         guard.finish();
     }
-    if (guard.tick(now, DriverStation.isTeleop(), DriverStation.isEnabled(), left, right, problem)) {
+    if (reposition ? guard.tickReposition(DriverStation.isTeleopEnabled(), problem)
+        : guard.tick(now, DriverStation.isTeleop(), DriverStation.isEnabled(), left, right, problem)) {
       if (!running) {
         running = true;
         started = now;
@@ -232,11 +288,18 @@ public final class PracticeStation {
         var targets = new SwerveModuleState[4];
         for (int i = 0; i < 4; i++) targets[i] = new SwerveModuleState(speed, Rotation2d.kZero);
         output.send(targets, now, Math.min(started + FloorRun.DURATION, packetTime + .08));
+      } else if (reposition && (pad.getAButton() || capture.holding()
+          || DriverControls.XBOX.centered(sticks))) {
+        // Neutral before any camera IO. A held or a displaced stick cannot restart drive.
+        output.stop();
+        capture.tick(now, pad.getAButton(), DriverControls.XBOX.centered(sticks), stationary());
       } else {
         requested = DriverControls.XBOX.request(armed, sticks, checkSpeed);
         var targets = drive.getKinematics().toSwerveModuleStates(requested);
-        SwerveDriveKinematics.desaturateWheelSpeeds(targets, SwerveConstants.MAX_SPEED_METERS_PER_SECOND);
-        output.send(targets, now, guard.deadline());
+        SwerveDriveKinematics.desaturateWheelSpeeds(targets, reposition
+            ? DriverControls.REPOSITION_WHEEL_MPS : SwerveConstants.MAX_SPEED_METERS_PER_SECOND);
+        output.send(targets, now, reposition
+            ? Math.min(guard.deadline(), packetTime + .08) : guard.deadline());
       }
       if (output.expired(Timer.getFPGATimestamp())) guard.abort("OUTPUT_WATCHDOG");
     }
@@ -261,12 +324,15 @@ public final class PracticeStation {
     Logger.recordOutput("Practice/RequestedRobot", requested);
     Logger.recordOutput("Practice/Sticks", new double[]{sticks.leftY(), sticks.leftX(), sticks.rightX()});
     Logger.recordOutput("Practice/Running", running);
-    Logger.recordOutput("Drive/ManualDriveAllowed", running);
-    String status = guard.phase() + " / " + guard.reason();
+    Logger.recordOutput("Drive/ManualDriveAllowed", running && !capture.holding());
+    String status = guard.phase() + " / " + (capture.holding() ? "CAPTURE HOLD" : guard.reason());
+    if (reposition && DriverStation.isDisabled()) status = "DISABLED / " +
+        (disabledSelection ? "READY" : problem.isEmpty() ? "SELECT TELEOP" : problem);
     Logger.recordOutput("Practice/Status", status);
     if (mode != lastMode || !status.equals(lastStatus) || now >= publishAt) {
       lastMode = mode;
       String label = mode == Mode.PRACTICE ? "DRIVER PRACTICE" :
+          mode == Mode.REPOSITION ? "REPOSITION 0.50 m/s" :
           mode == Mode.STRAIGHT_CHECK ? "STRAIGHT CHECK" : "NO SELECTION";
       SmartDashboard.putString("Drive Selected", isFloor ? mode.label + " / FORWARD ONLY"
           : label + " / CUBIC / ROBOT RELATIVE");
@@ -284,9 +350,12 @@ public final class PracticeStation {
   private void stop() {
     running = false;
     output.stop();
+    capture.cancel();
   }
 
   public void cancel() {
+    entering = false;
+    disabledSelection = false;
     armRequested = false;
     clearUntil = 0;
     if (guard.active()) guard.abort("CANCEL_OR_MODE_EXIT");

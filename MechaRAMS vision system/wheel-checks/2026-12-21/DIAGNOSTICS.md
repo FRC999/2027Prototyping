@@ -1,5 +1,28 @@
 # Team 999 | December 21 timing checks after deployment
 
+## REPOSITION and A capture
+
+135 tests, coverage verification and offline build passed. DriveScreen
+passed move, move-stale, move-unplug, move-empty, move-capture, motor-release
+and practice. The synthetic 21/24 feed yielded 100 front-left samples.
+Moved the first-use camera and schema setup to startup after a 221 ms desktop
+overrun. The repeat showed no such capture overrun. Real camera timing is pending.
+
+Verified the prior JAR backup and Team 999 Ethernet target. Deployed
+`87dd19ef4adc13c8c8a0cea6742332038290a44850cb317af76e8f682747cfaf`
+with DS disabled. Competition JAR and robotCommand hashes unchanged.
+After restart the clock advanced, DS attached disabled, both checks OFF,
+DRIVER PRACTICE locked and capture IDLE. Local rollback and readbacks
+are in C:/MechaRAMS/roboRIO-999-Backup-2026-12-21/reposition.
+
+First minutes of akit_26-12-21_20-57-21.wpilog. Enable at 109.779 s
+occurred in locked practice. REPOSITION selected at 152.279 s showed
+CENTER_STICKS. Left X was 0.031496 versus the 0.03 deadband. At 157.943 s
+the enable aborted with SELECT_WHILE_DISABLED because disabled readiness
+had failed. No motion request. Disabled READY at 167.363 s. No active
+sensor fault reported in that check. This does not resolve the earlier
+RotorFault1. The team reported connections checked.
+
 ## FLOOR 4 abort | front-left steering Talon FX CAN ID 12
 
 Read via Ethernet at 10.9.99.2, matching host key and JAR 486d281.

@@ -159,6 +159,7 @@ public class Robot extends LoggedRobot {
 
   @Override
   public void teleopInit() {
+    if (robotContainer.practice != null) robotContainer.practice.teleopInit();
     robotContainer.steerCheck.cancel();
     if (autonomousCommand != null) {
       CommandScheduler.getInstance().cancel(autonomousCommand);

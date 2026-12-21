@@ -1,5 +1,16 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-21 | REPOSITION deployed over Ethernet
+
+[Operating steps](DRIVER_PRACTICE.md) and [evidence](wheel-checks/2026-12-21/DIAGNOSTICS.md).
+Xbox 0 cubic Teleop without bumpers. Select while disabled and wait for READY.
+The team checked connections. Verify the front-left steering response on stands.
+The first enable in REPOSITION was blocked by left X resting at 3.15 percent.
+The new [eight-tag file](field-surveys/2026-12-21/practice-field.json)
+adds 21 (4.638, 5, 1.222) and 24 (5, 5, 1.222), both vertical facing -Y.
+Pi setup, intrinsic verification and actual camera captures remain pending.
+Use the original Pi alone first and check one feed. Preserve both card backups.
+
 ## 2026-12-21 | FLOOR 4 hardware stop
 
 [Ethernet log review](wheel-checks/2026-12-21/DIAGNOSTICS.md) found

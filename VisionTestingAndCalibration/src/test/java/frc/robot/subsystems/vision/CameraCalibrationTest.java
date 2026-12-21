@@ -32,6 +32,37 @@ class CameraCalibrationTest {
     assertFalse(CameraCalibration.usable(1, .4, .9, 1.3));
   }
 
+  @Test void staticSurveyMatchesReportedCentersAndFaceNormals() throws Exception {
+    var field = edu.wpi.first.apriltag.AprilTagFieldLayout.loadFromResource("/survey/practice-field.json");
+    double[][] expected = {
+      {19, 7.5, 1.022, .686, 180}, {20, 7.5, .667, .687, 180},
+      {21, 4.638, 5, 1.222, -90}, {24, 5, 5, 1.222, -90},
+      {29, 0, 3.021, .551, 0}, {30, 0, 3.453, .556, 0},
+      {31, 4, 0, .54, 90}, {32, 3.5682, 0, .54, 90}
+    };
+    assertEquals(expected.length, field.getTags().size());
+    assertEquals(7.5, field.getFieldLength());
+    assertEquals(5, field.getFieldWidth());
+    for (var row : expected) {
+      var pose = field.getTagPose((int) row[0]).orElseThrow();
+      assertArrayEquals(new double[]{row[1], row[2], row[3], 0, 0, row[4]},
+          new double[]{pose.getX(), pose.getY(), pose.getZ(), pose.getRotation().getX(),
+              pose.getRotation().getY(), Math.toDegrees(pose.getRotation().getZ())}, 1e-8);
+    }
+  }
+
+  @Test void surveyedBareCornerRecoversRobotAtRotatedPose() {
+    var robot = CameraCalibration.surveyedRobot(2, 3, 90);
+    double[][] corners = {{1.65075, 3.34925}, {2.34925, 3.34925},
+        {1.65075, 2.65075}, {2.34925, 2.65075}};
+    for (var corner : CameraCalibration.Corner.values()) {
+      var point = corners[corner.ordinal()];
+      assertEquals(robot, CameraCalibration.fromFrameCorner(corner, point[0], point[1], 90));
+    }
+    assertThrows(IllegalArgumentException.class, () ->
+        CameraCalibration.fromFrameCorner(CameraCalibration.Corner.FL, 1, Double.NaN, 0));
+  }
+
   @Test void arbitraryLayoutRequiresDistinctKnownIds() {
     var field = new AprilTagFieldLayout(List.of(new AprilTag(8, new Pose3d()),
         new AprilTag(44, new Pose3d())), 5, 2);

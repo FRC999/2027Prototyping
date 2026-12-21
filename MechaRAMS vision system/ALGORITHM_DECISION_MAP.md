@@ -8,12 +8,14 @@ failed status up to four total attempts per module. Stop on mismatch, enable,
 cancellation or the five-second deadline. Require all four configurations
 before sampling. Discard abandoned results.
 
-[Driver practice](DRIVER_PRACTICE.md) starts without cameras. The dashboard
-defaults to locked DRIVER PRACTICE. Use the [offline floor card](Team999-Floor-Check.pdf)
-for wireless Teleop. A disabled arm and fresh two-bumper hold with centered
-sticks permit one forward profile, at most two seconds. Verify release on
-FLOOR 1. Progress through 0.50 and 0.75 m/s before gated 2 and 4 m/s runs.
-The latter require independent measured clearance. [Logic and stop gates](DRIVER_PRACTICE.md).
+[REPOSITION](DRIVER_PRACTICE.md#reposition-and-stationary-camera-capture) is the
+only real joystick drive option. DRIVER PRACTICE defaults to locked. Choose
+REPOSITION while disabled, center Xbox 0 and enable Teleop after preflight.
+No arm or bumpers. Cubic robot-relative controls cap speed at 0.50 m/s and
+turn at 45 degrees/s. A neutralizes output, waits for stillness, then logs
+four seconds of [eight-tag](field-surveys/2026-12-21/practice-field.json)
+MultiTag observations without fusion. Release A and recenter to resume.
+A fault ends the run. FLOOR profiles are simulation only.
 On stands, Test offers separate steering and [Drive Motor Check](START_HERE_2026.md#5-drive-motor-check-on-blocks) arms. The trial instructions below are for
 the separate vision profile.
 

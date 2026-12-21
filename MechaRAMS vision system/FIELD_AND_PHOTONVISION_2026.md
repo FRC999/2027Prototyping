@@ -1,5 +1,10 @@
 # Build the practice field and configure two Orange Pis
 
+**December 21 manual profile.** See [REPOSITION and A capture](DRIVER_PRACTICE.md#reposition-and-stationary-camera-capture)
+and the [eight-tag sketch](field-surveys/2026-12-21/field.png). Use the
+[December 21 layout](field-surveys/2026-12-21/practice-field.json) for the
+stationary survey. This profile records samples without fusion or mount writes.
+
 [Start here](START_HERE_2026.md) · [Camera survey](CAMERA_SURVEY_2026.md) · [Record sheet](CALIBRATION_SHEET_2026.md)
 
 The checked-in **8 × 4 m two-tag field is a demonstration**. No measurements of today's room or camera mounts have been supplied. A plausible pose on the wrong field can be very wrong. Do the survey first. Use the same metric coordinate system for the floor, all tag centers and every robot location.

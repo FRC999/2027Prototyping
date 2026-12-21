@@ -28,6 +28,20 @@ public final class CameraCalibration {
     return new Pose3d(x, y, 0, new Rotation3d(0, 0, Math.toRadians(headingDegrees)));
   }
 
+  public enum Corner { FL, FR, BL, BR }
+
+  /** 2026 bare frame, assuming the pivot center coincides with the frame center. */
+  public static Pose3d fromFrameCorner(Corner corner, double x, double y, double headingDegrees) {
+    if (corner == null || !Double.isFinite(x + y) || !(Math.abs(headingDegrees) <= 180))
+      throw new IllegalArgumentException("Check bare frame corner and heading");
+    double half = .6985 / 2;
+    double forward = corner == Corner.FL || corner == Corner.FR ? half : -half;
+    double left = corner == Corner.FL || corner == Corner.BL ? half : -half;
+    double yaw = Math.toRadians(headingDegrees);
+    return new Pose3d(x - forward * Math.cos(yaw) + left * Math.sin(yaw),
+        y - forward * Math.sin(yaw) - left * Math.cos(yaw), 0, new Rotation3d(0, 0, yaw));
+  }
+
   public static Transform3d mount(Pose3d surveyedRobot, Pose3d rawFieldCamera) {
     return new Transform3d(surveyedRobot, rawFieldCamera);
   }
