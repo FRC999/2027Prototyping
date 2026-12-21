@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team 999 | Wireless straight-line tests</title>
+<style>
+*{box-sizing:border-box}body{background:#e9eeef;color:#142835;font:16px/1.35 "Segoe UI",Arial,sans-serif;margin:0}
+main{max-width:900px;margin:auto}section{padding:32px 40px;background:white;margin:22px auto;box-shadow:0 3px 18px #17293214}
+header,footer{display:flex;align-items:center;justify-content:space-between;font-size:.8em;color:#146357;font-weight:700;letter-spacing:.09em}
+h1{font-size:2em;margin:.25em 0 .1em;line-height:1.15}h2{font-size:1.2em;color:#12564d;border-bottom:1px solid #b4cac7;margin:.78em 0 .32em;padding-bottom:.15em}
+p,ol,ul{margin:.35em 0}li{margin:.32em 0}ol,ul{padding-left:1.45em}li::marker{color:#12564d;font-weight:bold}
+b,strong{font-weight:700}aside{padding:.6em .8em;background:#fff2e8;border-left:4px solid #b03f14;color:#722903;margin:.7em 0}
+table{width:100%;border-collapse:collapse;font-size:.93em;margin:.55em 0}
+td,th{border:1px solid #b6c5c6;text-align:left;padding:.36em .48em;vertical-align:top}
+th{background:#144a4a;color:white}small{font-size:.85em}footer{border-top:1px solid #b4cac7;padding-top:.45em;margin-top:1em;letter-spacing:0}
+a{color:inherit}button{font:inherit;padding:.35em .7em}code{font:600 .92em Consolas,monospace;overflow-wrap:anywhere}
+@media(max-width:650px){section{padding:13px}table{font-size:.78em}body{font-size:15px}}
+@page{size:letter;margin:.52in}
+@media print{body{background:white;font-size:10pt;line-height:1.28}section{margin:0;padding:0;box-shadow:none;break-after:page}section:last-child{break-after:auto}
+section:last-child{font-size:9.4pt}button{display:none}th{color:#142835}*{print-color-adjust:exact}tr,aside{break-inside:avoid}}
+</style>
+<main><section>
+<header>MECHARAMS &nbsp; / &nbsp; TEAM 999 <button onclick="window.print()">Print both pages</button> 01 &nbsp; SETUP</header>
+<h1>Wireless straight-line checks</h1>
+<p>2026 Worlds chassis &nbsp; • &nbsp; Xbox port 0 &nbsp; • &nbsp; Driver Station Teleoperated &nbsp; • &nbsp; No cameras needed</p>
+<aside><b>Stop immediately</b> for drift, wheel scrub, unexpected motion, link loss, a person entering the lane or any fault. Release either bumper and hit <b>Disable</b>. For emergency stop use <b>Space</b> on the Driver Station laptop. Stay clear until stopped. Never chase or catch the robot. Never wait enabled for a response.</aside>
+<h2>1 &nbsp; Verify Wi-Fi before moving the robot</h2>
+<p>Purpose &mdash; prove the radio link works independently of USB.</p>
+<ol>
+<li>Keep the robot secure on blocks, <b>disabled</b>, both tests OFF, both bumpers up. Keep this local file open. Leave Driver Station and SmartDashboard running. Use a charged battery.</li>
+<li>With power isolated, disconnect the roboRIO USB tether. Keep the Xbox connected to the laptop. Power the robot back up on blocks. Connect Windows to the team's confirmed robot Wi-Fi, expected <b>FRC-999-C2026</b>. Stay connected even if Windows reports no internet. Team 999 radio-side roboRIO address is <b>10.9.99.2</b>.</li>
+<li>Select <b>Teleoperated</b>, stay disabled. Confirm team 999, Communications, Robot Code and Joysticks green and dashboard values updating. Under USB Devices check Xbox 0. Tap each bumper and check release. Watch the link for at least 15 seconds. If unstable, stop. Never run tethered.</li>
+<li>In SmartDashboard select <b>Drive Mode → FLOOR 1 - 0.25 m/s</b>. Require <b>Drive Selected</b> to match, <b>Drive Permission = CONFIGURED</b> and <b>Drive Preflight = OK</b>. Do not arm on blocks. If a widget is missing, check SmartDashboard team 999, reconnect and look for new widgets. No substitutions.</li>
+</ol>
+<h2>2 &nbsp; Set up a clear, measured lane</h2>
+<p>Purpose &mdash; measure the robot's real path independently of its wheel encoders.</p>
+<ol>
+<li>Disable, open the main breaker and unplug the battery before lifting, adjusting or touching wheels. Use the team lift procedure to lower the chassis. Secure the battery, bumpers and mechanisms. No cables to the robot. Use a flat, dry, grippy surface with a clear runout, rear clearance and generous side space.</li>
+<li>Before powering up, mark a straight centerline and distance marks every 0.5 m along the side. Square the front bumper with a cross-line. Record the starting front-center mark. Use a fixed camera or side observer well outside the lane. Keep all people out of the path and runout. Keep a mentor at Driver Station ready to disable.</li>
+<li>Measure free distance from the <b>current front bumper</b> to the first obstruction, including protrusions. Plan for runout on every attempt. The table gives minimum conditions for this session. Skip a run if stopping margin, traction, or visibility is uncertain. Clearance is a human check.</li>
+<li>Power up disabled on the floor. Recheck Wi-Fi, DS, Xbox 0, dashboard and FLOOR 1 as above. Use <b>Teleoperated</b> only. Leave Test, Practice, Wheel Zero and Drive Motor Check alone. Do not use the laser.</li>
+</ol>
+<h2>3 &nbsp; Know the limits</h2>
+<p>The robot drives forward relative to its nose with no automatic heading correction. Each run needs a new arm and a fresh hold. There is no automatic next run. The two-second limit ends the command. Physical stopping can take longer. If you need to reposition, isolate power first. Rebooting resets the speed sequence.</p>
+<footer><span>Offline field sheet &nbsp; • &nbsp; December 21, 2026</span><span>Turn over for the runs →</span></footer></section>
+<section><header>MECHARAMS &nbsp; / &nbsp; TEAM 999 <span>02 &nbsp; RUNS &amp; RECORD</span></header>
+<h1>One arm, one forward run</h1>
+<aside><b>Release either bumper and disable immediately if anything looks wrong.</b> Do not approach while powered. No higher speed after a fault, unexpected drift, delayed stopping, unstable radio or a missed gate.</aside>
+<h2>Repeat this sequence for each row</h2>
+<ol>
+<li><b>Disabled, Teleoperated.</b> Measure remaining clearance and starting offset. Select the row under <b>Drive Mode</b>. Center both sticks and release LB and RB. Check <b>Drive Selected</b> to prevent a wrong-speed run. For rows 4 and 5 do the additional checks below before arming.</li>
+<li>Require <b>CONFIGURED</b> and <b>Drive Preflight = OK</b>. Click <b>Drive - Arm (Disabled Only)</b> once. Require <b>ARMED</b>. Within 30 s enable Teleop with bumpers up. Wait for <b>READY</b> and no movement. If anything is wrong, disable. Both sticks stay centered throughout.</li>
+<li>With everyone clear, hold <b>LB + RB</b> together. Follow the row below. At the stop release both and <b>disable immediately</b>. Have the observer record status, actual path and stopping. Check that the robot stays stopped before continuing.</li>
+</ol>
+<table><tr><th>Drive Mode</th><th>Clear ahead</th><th>Operator action and purpose</th><th>Full profile*</th></tr>
+<tr><td><b>FLOOR 1</b><br>0.25 m/s</td><td>≥ 4 m</td><td>Release RB after about <b>one second</b> while moving, then LB. Verify prompt stop and <b>ABORTED / RELEASED</b>. This is the intended early stop.</td><td>0.4 m<br>less on release</td></tr>
+<tr><td><b>FLOOR 2</b><br>0.50 m/s</td><td>≥ 4 m</td><td>Hold through automatic stop, at most 2 s. Check smooth acceleration and compare lateral offset.</td><td>0.8 m</td></tr>
+<tr><td><b>FLOOR 3</b><br>0.75 m/s</td><td>≥ 4 m</td><td>Hold through automatic stop. Check repeatability and braking before optional tests.</td><td>1.2 m</td></tr>
+<tr><td><b>FLOOR 4</b><br>2.00 m/s</td><td>≥ 7 m</td><td>Optional. After three clean runs, measure again and click <b>Floor 4 - Confirm 7 m clear (Disabled Only)</b>. Arm and start promptly. Hold through stop.</td><td>2.4 m</td></tr>
+<tr><td><b>FLOOR 5</b><br>4.00 m/s</td><td>≥ 10 m</td><td>Optional. Only after a clean 2 m/s stop and checks below. Click <b>Floor 5 - Confirm 10 m clear (Disabled Only)</b>. Arm and start promptly. Hold through stop.</td><td>4.4 m</td></tr></table>
+<p><small>* Integrated target distance before coast or slip. No guaranteed physical stopping distance. Rows 2-5 expect <b>COMPLETE / VERIFY_PHYSICAL_STOP</b>. Confirmations last 30 s including the run. Do not rush. Disable if in doubt.</small></p>
+<p><b>Before 4 m/s</b> require a fully controlled 2 m/s run, ≤ 2° yaw change, ≤ 10 cm lateral miss, no slip or excessive coast, an isolated straight lane and mentor approval. Measure ≥ 10 m remaining ahead from the new front edge. Skip if uncertain. <b>VERIFY_2MPS_STOP_FIRST</b> means locked. Never bypass a lock.</p>
+<p><b>If blocked</b> &mdash; RELEASE_LOW_FIRST requires an early moving release on row 1. RUN_MID_FIRST and COMPLETE_HIGH_FIRST require the preceding run. CONFIRM indicates the measured-clearance step. On DS_STALE, OUTPUT_WATCHDOG, sensor errors or unexplained stops, disable and save the result for review.</p>
+<h2>Record each stop from outside the lane</h2>
+<table><tr><th>Run</th><th>Clear m</th><th>Travel m</th><th>Side miss cm L/R</th><th>Yaw Δ °</th><th>Coast cm</th><th>Stop status / time</th></tr>
+<tr><td>1</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>2</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>3</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>4</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>5</td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>
+<p><small>Record Drive Yaw Change Deg and use the same front-center point for start and finish. Use video for travel after release or cutoff. Mark unknowns. After the final stop, disable, isolate power before handling, reconnect USB at rest, then power up disabled. Restore internet. Keep all roboRIO logs and report the run numbers and observations.</small></p>
+<footer><a href="https://docs.wpilib.org/en/stable/docs/software/driverstation/driver-station.html">WPILib Driver Station</a><a href="https://www.firstinspires.org/hubfs/web/program/all/safety-manual.pdf?hsLang=en">FIRST Safety Manual §3.1</a></footer></section></main></html>

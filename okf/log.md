@@ -2,6 +2,10 @@
 
 ## 2026-12-21
 
+- Deployed [wireless floor profiles](../MechaRAMS%20vision%20system/DRIVER_PRACTICE.md)
+  and saved a [printable offline guide](../MechaRAMS%20vision%20system/Team999-Floor-Check.pdf).
+  Wi-Fi preflight and physical trials pending.
+
 - Deployed [Drive Motor Check](../MechaRAMS%20vision%20system/START_HERE_2026.md#5-drive-motor-check-on-blocks).
   [First motor pulse](../MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md)
   verified matched speeds and automatic cutoff. The second confirmed

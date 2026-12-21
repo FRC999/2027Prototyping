@@ -30,6 +30,9 @@ final class TeleopOutput {
 
   boolean expired(double now) { return tripped || (expires > 0 && now >= expires); }
 
+  // A normal end must have been the last scheduled output limit, never an earlier gap.
+  boolean deadlineReached(double deadline) { return expires == deadline; }
+
   void trip() { tripped = true; }
 
   void stop() {

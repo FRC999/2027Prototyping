@@ -1,5 +1,13 @@
 # AI Prompt Log
 
+## 2026-12-21 | Wireless straight-line checks
+
+The mentor authorized preparation, build and deployment while disabled on
+stands. Use Wi-Fi on the floor and provide complete offline instructions.
+After three initial speeds add optional measured-clearance 2 and 4 m/s
+runs for the longer lane. Preserve the surveyed six-tag field. Retrieve
+robot logs by USB later.
+
 ## 2026-12-21 | Operator clarification
 
 During the powered test the operator intentionally held both bumpers until

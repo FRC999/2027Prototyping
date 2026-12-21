@@ -1,5 +1,24 @@
 # Team 999 | December 21 timing checks after deployment
 
+## Wireless floor deployment | operator results pending
+
+Installed and re-read JAR SHA-256
+`e4255711b82c3601cfc5051c7fad9b28c7551e74a96885fe89635500b051c443` on
+roboRIO-999-FRC via USB. Backed up 1ad0a8e under straight-floor on laptop.
+Startup command and competition JAR hashes unchanged. Driver Station attached
+and disabled before and after, no FMS, tests OFF, buttons up, 12.32 V after.
+Read back IDLE / NOT_RUN, locked practice default, five FLOOR options and
+both confirmation buttons inactive. First log akit_26-12-21_19-39-59.wpilog.
+Radio-side address 10.9.99.2 and saved network FRC-999-C2026 observed.
+Operator must verify wireless-only DS before any floor enable.
+
+129 tests and JaCoCo passed. DriveScreen completed two five-run simulations
+with RELEASED on row 1 and COMPLETE on rows 2-5. Simulated DS silence,
+mode switch and stick motion each aborted. Motor-release and original
+straight/practice simulation passed. Corrected a near-deadline watchdog
+race by ending requests in the last 20 ms. No hardware speed or stop
+claim follows from simulation. See [field card](../../Team999-Floor-Check.pdf).
+
 ## Disabled Xbox check after the second pulse
 
 The operator saw immediate release on the DS indicators. Xbox 0 in the

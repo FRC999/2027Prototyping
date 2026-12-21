@@ -2,20 +2,18 @@
 
 **Paste this into a new chat with the checkout open**
 
-> Read CONTINUE.md and follow the Team 999 restart checklist on codex/2026-worlds-measured-chassis. Read the December 21 diagnostics for the deployed Drive Motor Check. Check for new captures. Summarize the power-only results, Xbox port 0 and hands-off READY checks, remaining alignment and timing questions, then wait for me. Keep the existing offsets and all motion locks. Do not deploy, arm or enable.
+> Read CONTINUE.md and follow the Team 999 restart checklist on codex/2026-worlds-measured-chassis. Read the December 21 diagnostics and wireless floor card. Check for new floor logs and summarize measured speed, yaw, travel, stopping and unresolved physical measurements. Prioritize stationary localization next, then wait for me. Keep the existing offsets and all motion locks. Do not deploy, arm or enable.
 
 ## Team 999 measured chassis | 2026-12-21
 
 **Current deployment**. Read the [diagnostic results](MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md) first.
-Drive Motor Check is deployed on Team 999 and verified disabled, both tests OFF.
-Both runs on 1ad0a8e ended at the two-second timeout. Operator confirmed
-forward motion on all four wheels and holding the bumpers until cutoff.
-The disabled log then showed three clean holds of 160, 200 and 200 ms
-and three releases. No unexplained delay. Early release under power is
-unverified. Include a release stop before progressing to higher speeds.
-Keep Worlds offsets, both real Teleop locks and separate arming. No routine
-laser repeat. Plan a separate multi-speed straight floor run, then prioritize
-one-camera static localization and survey all four mounts before autonomous work.
+Wireless FLOOR build verified on Team 999 via USB, disabled and IDLE.
+No floor motion observed during deployment. The [offline checklist](MechaRAMS%20vision%20system/Team999-Floor-Check.pdf)
+covers Wi-Fi preflight, three lower speeds and optional gated 2 and 4 m/s.
+On reconnect review all new WPILOGs, including logs before power cycles.
+Keep full practice and vision locked. Physical forward verified on stands.
+No routine laser repeat. Start with one-camera static localization after
+straight-line review. The longer test lane does not change the surveyed map.
 
 ### Earlier December 21 evidence
 

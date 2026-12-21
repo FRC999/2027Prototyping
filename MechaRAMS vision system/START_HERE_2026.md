@@ -130,7 +130,13 @@ The output lease lasts at most 60 ms on the Phoenix thread. Absolute and
 module angles must stay within 3 degrees. Wheel speeds must start below
 0.03 m/s in magnitude. Measured speeds outside -0.05 to +0.60 m/s during
 the pulse trip the guard. These are detection thresholds, not speed setpoints.
-Keep Teleop locked. Plan a separate floor run measuring independent lateral
-offset, yaw and stop distance at increasing speeds before static localization.
+Leave Teleop unarmed on stands.
+
+## 6. Wireless floor checks
+
+Open the [two-page field card](Team999-Floor-Check.pdf) before disconnecting
+from the internet. Verify Wi-Fi disabled on stands. Isolate power for lowering.
+Use the [separate Teleop FLOOR modes](DRIVER_PRACTICE.md) to measure drift,
+yaw and stopping before moving to static localization.
 
 Continue with [the field and Pi setup](FIELD_AND_PHOTONVISION_2026.md).

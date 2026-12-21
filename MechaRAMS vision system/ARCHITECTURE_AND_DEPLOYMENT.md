@@ -16,9 +16,12 @@ polls results and owns validation and review. A pending abandoned read blocks
 new requests until it finishes. The deployed December 20 JAR predates this fix.
 
 [Driver practice](DRIVER_PRACTICE.md) starts without cameras. The dashboard
-defaults to DRIVER PRACTICE. STRAIGHT CHECK isolates forward and reverse.
-Both use cubic sticks, disabled arming and both bumpers. Hardware Teleop is
-locked. On stands, Test offers separate steering and [Drive Motor Check](START_HERE_2026.md#5-drive-motor-check-on-blocks) arms. The trial instructions below are for
+defaults to locked DRIVER PRACTICE. Use the [offline floor card](Team999-Floor-Check.pdf)
+for wireless Teleop. A disabled arm and fresh two-bumper hold with centered
+sticks permit one forward profile, at most two seconds. Verify release on
+FLOOR 1. Progress through 0.50 and 0.75 m/s before gated 2 and 4 m/s runs.
+The latter require independent measured clearance. [Logic and stop gates](DRIVER_PRACTICE.md).
+On stands, Test offers separate steering and [Drive Motor Check](START_HERE_2026.md#5-drive-motor-check-on-blocks) arms. The trial instructions below are for
 the separate vision profile.
 
 ## Post-calibration branch for the 2026 Worlds chassis

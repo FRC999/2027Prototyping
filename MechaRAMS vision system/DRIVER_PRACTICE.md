@@ -2,8 +2,54 @@
 
 Use **Teleoperated** on Driver Station. Choose one **Drive Mode** on
 SmartDashboard while disabled. [Driver Station Practice](https://docs.wpilib.org/en/stable/docs/software/driverstation/driver-station.html)
-runs a timed match sequence. **Test** offers separate [steering and motor checks on stands](START_HERE_2026.md#5-drive-motor-check-on-blocks). Straight Check commands drive motors and belongs on a
-cleared floor after separate review. Keep the robot disconnected for simulation.
+runs a timed match sequence. **Test** offers separate [steering and motor checks on stands](START_HERE_2026.md#5-drive-motor-check-on-blocks). Keep the robot disconnected for simulation.
+
+## Hardware | wireless straight-line checks
+
+Use the [offline PDF](Team999-Floor-Check.pdf) or [HTML](Team999-Floor-Check.html).
+DRIVER PRACTICE remains the locked default. The original stick-controlled
+STRAIGHT CHECK is simulation only. The five FLOOR choices use the Xbox 0
+bumpers with sticks centered throughout. No autonomous start, steering
+correction, reverse, camera input or automatic next run.
+
+| Mode | Peak m/s | Ramp each way | Nominal full profile | Condition |
+| --- | ---: | ---: | ---: | --- |
+| FLOOR 1 | 0.25 | 0.4 s | 0.4 m | Release after about 1 s to verify stopping early |
+| FLOOR 2 | 0.50 | 0.4 s | 0.8 m | First run RELEASED after at least 0.35 s and 4 cm per wheel |
+| FLOOR 3 | 0.75 | 0.4 s | 1.2 m | Second run for at least 1 s with travel and release or completion |
+| FLOOR 4 | 2.00 | 0.8 s | 2.4 m | Third completed with at least 0.8 m per wheel. Confirm 7 m clear |
+| FLOOR 5 | 4.00 | 0.9 s | 4.4 m | Fourth qualifies below. Confirm 10 m clear |
+
+These are commanded speeds and ideal distances. Neither is a measured stop.
+Recheck remaining clear lane from the front bumper and physical results
+before each run. Confirmation is a mentor action, valid 30 s including
+the run. Power cycles reset the sequence. A sprint consumes its qualification.
+Never reposition under power to recover clearance. Skip any uncertain run.
+
+The 2 m/s qualification requires a complete profile, measured forward speed
+at least 1.75 m/s, absolute yaw change at most 2 degrees, lateral speed
+at most 0.06 m/s, each module between 2 and 2.5 m, spread at most 0.10 m.
+Within the post-stop window check healthy data, absolute yaw at most
+2 degrees, coast within 0.15 m on each encoder and wheel speeds below
+0.03 m/s at the first sample at or after 0.30 s, no later than 0.60 s.
+Separately observe the physical stop and require lateral miss within 10 cm
+and adequate runout. Encoder travel cannot rule out slip.
+
+Output stops on release, disable, mode change, stale DS data, stick motion,
+link or sensor fault. The output deadline is the earliest of the two-second
+end, 80 ms from the tick or 80 ms from the last observed HAL packet event.
+Avoid issuing a final command in the last 20 ms. Normal finish reports
+COMPLETE / VERIFY_PHYSICAL_STOP. Release reports ABORTED / RELEASED.
+These limits end the request, not physical motion. Also abort for more than
+5 degrees wheel or yaw error (3 at 4 m/s), 30 deg/s yaw rate, 0.12 m/s
+strafe, reverse wheel speed below -0.08 m/s, speed above peak + 0.20,
+or encoder travel outside -0.025 m through nominal + 0.10 m.
+
+Compare Practice/Status, RequestedRobot, YawChangeDeg, Floor/PacketAgeMs,
+TargetMps, TravelM and CoastM with measured Drive/Speeds and ModuleStates.
+Use the observer notes to assess true drift. Preserve roboRIO and DS logs.
+
+## Desktop stick profiles
 
 | Drive Mode | Xbox port 0 | Full stick request | Duration |
 |---|---|---|---|
@@ -48,7 +94,7 @@ On December 20 the team deployed `63a8056` and completed four disabled
 captures on blocks. Review [the measured angles and timing](wheel-checks/2026-12-20/README.md)
 before proceeding. See the [later hardware results](wheel-checks/2026-12-21/DIAGNOSTICS.md) before any powered check.
 
-Both real drive options are locked in [PracticeStation](../VisionTestingAndCalibration/src/main/java/frc/robot/trial/PracticeStation.java).
+Both original stick-controlled options remain locked on hardware in [PracticeStation](../VisionTestingAndCalibration/src/main/java/frc/robot/trial/PracticeStation.java).
 **LOCKED** is expected. Selection cannot grant approval. REAL_PRACTICE_APPROVED
 is false, REAL_CHECK_SPEED_MPS is zero and REAL_TRIAL_PROFILE is false.
 Each requires its own review. The software ceiling of 1 m/s for Straight

@@ -21,7 +21,7 @@ public class DriveScreen {
     for (int i = 0; i < 400; i++) {
       tick();
       if (read(name).startsWith(prefix)) return;
-      if (name.equals("Drive Status") && read(name).startsWith("ABORTED")) break;
+      if (name.equals("Drive Status") && read(name).startsWith("ABORTED") && i > 4) break;
     }
     throw new AssertionError(name + " expected " + prefix + " got " + read(name)
         + " / " + read("Drive Preflight") + " / " + read("Drive Status") + " / "
@@ -93,6 +93,78 @@ public class DriveScreen {
     System.out.println("SCREEN PASS " + action);
   }
 
+  static void floorCheck(String action) throws Exception {
+    String[] modes = {"FLOOR 1 - 0.25 m/s", "FLOOR 2 - 0.50 m/s",
+        "FLOOR 3 - 0.75 m/s", "FLOOR 4 - 2.00 m/s", "FLOOR 5 - 4.00 m/s"};
+    double[] peaks = {.25, .5, .75, 2, 4};
+    for (int i = 0; i < 65; i++) tick();
+    select(modes[4]);
+    expect("Drive Preflight", "VERIFY_2MPS_STOP_FIRST");
+    select(modes[3]);
+    expect("Drive Preflight", "COMPLETE_HIGH_FIRST");
+    select(modes[1]);
+    expect("Drive Preflight", "RELEASE_LOW_FIRST");
+    try (var requests = nt.getStructTopic("/AdvantageKit/RealOutputs/Practice/RequestedRobot",
+            ChassisSpeeds.struct).subscribe(new ChassisSpeeds());
+         var measured = nt.getStructTopic("/AdvantageKit/RealOutputs/Drive/Speeds",
+            ChassisSpeeds.struct).subscribe(new ChassisSpeeds())) {
+      for (int run = 0; run < modes.length; run++) {
+        select(modes[run]);
+        expect("Drive Selected", modes[run]);
+        if (run == 4) {
+          expect("Drive Preflight", "CONFIRM_10M_CLEAR");
+          nt.getEntry("/SmartDashboard/Floor 5 - Confirm 10 m clear (Disabled Only)/running").setBoolean(true);
+        }
+        if (run == 3) {
+          expect("Drive Preflight", "CONFIRM_7M_CLEAR");
+          nt.getEntry("/SmartDashboard/Floor 4 - Confirm 7 m clear (Disabled Only)/running").setBoolean(true);
+        }
+        expect("Drive Preflight", "OK");
+        nt.getEntry("/SmartDashboard/Drive - Arm (Disabled Only)/running").setBoolean(true);
+        expect("Drive Status", "ARMED");
+        hold(true);
+        DriverStationSim.setEnabled(true);
+        expect("Drive Status", "WAIT_RELEASE");
+        hold(false);
+        expect("Drive Status", "READY");
+        hold(true);
+        expect("Drive Status", "RUNNING");
+        // Sample the actual plateau. Host sleep duration varies, especially during JVM startup.
+        for (int i = 0; i < 32; i++) tick();
+        for (int i = 0; i < 30 && requests.get().vxMetersPerSecond < peaks[run] - .001; i++) tick();
+        var cmd = requests.get();
+        var act = measured.get();
+        System.out.println("FLOOR " + run + " " + read("Drive Status") + " cmd " + cmd + " sim " + act);
+        if (Math.abs(cmd.vxMetersPerSecond - peaks[run]) > .001 || cmd.vyMetersPerSecond != 0
+            || cmd.omegaRadiansPerSecond != 0 || !(act.vxMetersPerSecond > peaks[run] * .5))
+          throw new AssertionError("speed " + read("Drive Preflight"));
+        if (run == 0) {
+          if (action.equals("floor-change")) select(modes[1]);
+          else if (action.equals("floor-stick")) DriverStationSim.setJoystickAxis(0, 1, -.5);
+          else if (action.equals("floor-stale")) Thread.sleep(180);
+          else DriverStationSim.setJoystickButton(0, 6, false);
+          expect("Drive Status", switch (action) {
+            case "floor-change" -> "ABORTED / MODE_CHANGED";
+            case "floor-stick" -> "ABORTED / CENTER_STICKS";
+            case "floor-stale" -> "ABORTED / DS_STALE";
+            default -> "ABORTED / RELEASED";
+          });
+        } else expect("Drive Status", "COMPLETE");
+        System.out.println("STOP " + read("Drive Status"));
+        hold(true);
+        for (int i = 0; i < 25; i++) tick();
+        if (requests.get().vxMetersPerSecond != 0 || Math.abs(measured.get().vxMetersPerSecond) > .03
+            || read("Drive Status").startsWith("RUNNING")) throw new AssertionError("stop");
+        hold(false);
+        DriverStationSim.setEnabled(false);
+        for (int i = 0; i < 15; ++i) tick();
+        if (!action.equals("floor")) break;
+      }
+      if (action.equals("floor")) expect("Drive Preflight", "VERIFY_2MPS_STOP_FIRST");
+    }
+    System.out.println("SCREEN PASS " + action);
+  }
+
   static void exercise(String action) throws Exception {
     DriverStationSim.setDsAttached(true);
     DriverStationSim.setJoystickIsXbox(0, true);
@@ -102,6 +174,10 @@ public class DriveScreen {
     DriverStationSim.setAutonomous(false);
     expect("Robot Profile", "DRIVE SIM");
     expect("Drive Selected", "DRIVER PRACTICE");
+    if (action.startsWith("floor")) {
+      floorCheck(action);
+      return;
+    }
     if (action.startsWith("motor-")) {
       motorCheck(action);
       return;

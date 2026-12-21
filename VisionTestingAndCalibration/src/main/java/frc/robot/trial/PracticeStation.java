@@ -1,7 +1,11 @@
 package frc.robot.trial;
 
+import edu.wpi.first.hal.DriverStationJNI;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
+import edu.wpi.first.util.WPIUtilJNI;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.Timer;
@@ -42,21 +46,47 @@ public final class PracticeStation {
   private Mode lastMode;
   private double publishAt;
   private double initialYaw = Double.NaN;
+  private final FloorRun floor = new FloorRun();
+  private final double[] startMeters = new double[4];
+  private final double[] travel = new double[4];
+  private double started, minTravel;
+  private double clearUntil;
+  private Mode confirmed = Mode.NONE;
+  private final double[] endMeters = new double[4];
+  // One handle for the lifetime of the robot. Poll without blocking the scheduler.
+  private final int dsPacket = WPIUtilJNI.createEvent(false, false);
+  private double packetTime = Double.NEGATIVE_INFINITY;
 
   public PracticeStation(DriveSubsystem drive, XboxController pad) {
     this.drive = drive;
     this.pad = pad;
     output = new TeleopOutput(drive);
     modes.setDefaultOption("DRIVER PRACTICE", Mode.PRACTICE);
-    modes.addOption("STRAIGHT CHECK", Mode.STRAIGHT_CHECK);
+    DriverStationJNI.provideNewDataEventHandle(dsPacket);
+    if (SIM) modes.addOption("STRAIGHT CHECK", Mode.STRAIGHT_CHECK);
+    for (var mode : Mode.values()) if (mode.floor()) modes.addOption(mode.label, mode);
     SmartDashboard.putString("Robot Profile", SIM ? "DRIVE SIM" : "2026 MANUAL DRIVE");
     SmartDashboard.putData("Drive Mode", modes);
+    clearanceButton("Floor 4 - Confirm 7 m clear (Disabled Only)", Mode.FLOOR_FAST);
+    clearanceButton("Floor 5 - Confirm 10 m clear (Disabled Only)", Mode.FLOOR_SPRINT);
     SmartDashboard.putData("Drive - Arm (Disabled Only)", Commands.runOnce(
         () -> armRequested = DriverStation.isDisabled()).ignoringDisable(true));
     SmartDashboard.putData("Drive - Cancel", Commands.runOnce(this::cancel).ignoringDisable(true));
     Logger.recordOutput("Practice/CheckSpeedMps", checkSpeed);
     Logger.recordOutput("Practice/Controller", DriverControls.XBOX.toString());
     output.stop();
+  }
+
+  private void clearanceButton(String label, Mode required) {
+    SmartDashboard.putData(label, Commands.runOnce(() -> {
+      clearUntil = 0;
+      if (!guard.active() && DriverStation.isDisabled() && DriverStation.isTeleop()
+          && modes.getSelected() == required && connected() && floor.permission(required).isEmpty()
+          && !pad.getLeftBumperButton() && !pad.getRightBumperButton()) {
+        confirmed = required;
+        clearUntil = Timer.getFPGATimestamp() + 30;
+      }
+    }).ignoringDisable(true));
   }
 
   private boolean connected() {
@@ -67,12 +97,17 @@ public final class PracticeStation {
   }
 
   private String fault(Mode selected, boolean connected, Sticks sticks, double now) {
-    String permission = DriverControls.permission(selected, SIM || REAL_PRACTICE_APPROVED, checkSpeed);
+    String permission = permission(selected);
     if (!permission.isEmpty()) return permission;
     if (!connected) return "DS_XBOX_OR_FMS";
     if (!sticks.valid()) return "BAD_AXIS";
     if (drive.getCurrentCommand() != null) return "DRIVE_BUSY";
     if (!drive.trialSensorsValid()) return "SENSOR_FAULT";
+    if (selected.floor()) {
+      if (!DriverControls.XBOX.centered(sticks)) return "CENTER_STICKS";
+      String issue = inspectFloor(selected, now);
+      if (!issue.isEmpty()) return issue;
+    }
     if (running) return output.expired(now) ? "OUTPUT_WATCHDOG" : "";
     if (!DriverControls.XBOX.centered(sticks)) return "CENTER_STICKS";
     if (!(Math.abs(drive.getGyroYawRateRadiansPerSecond()) < Math.toRadians(1))) return "MOVING";
@@ -81,15 +116,88 @@ public final class PracticeStation {
     return "";
   }
 
+  private String permission(Mode mode) {
+    if (mode != null && mode.floor()) {
+      // A sprint consumes the successful 2 m/s stop as soon as it starts.
+      String gate = running && armed == mode ? "" : floor.permission(mode);
+      if (!gate.isEmpty()) return gate;
+      if (mode != confirmed || !(Timer.getFPGATimestamp() < clearUntil)) {
+        if (mode == Mode.FLOOR_FAST) return "CONFIRM_7M_CLEAR";
+        if (mode == Mode.FLOOR_SPRINT) return "CONFIRM_10M_CLEAR";
+      }
+      return "";
+    }
+    return DriverControls.permission(mode, SIM || REAL_PRACTICE_APPROVED, checkSpeed);
+  }
+
+  private double yawChange() {
+    return Double.isNaN(initialYaw) ? 0 : Math.toDegrees(edu.wpi.first.math.MathUtil.angleModulus(
+        drive.getState().RawHeading.getRadians() - initialYaw));
+  }
+
+  private String inspectFloor(Mode mode, double now) {
+    var state = drive.getState();
+    String issue = FloorRun.motionFault(running ? yawChange() : 0,
+        Math.toDegrees(drive.getGyroYawRateRadiansPerSecond()), state.Speeds.vyMetersPerSecond,
+        now - packetTime);
+    if (!issue.isEmpty()) return issue;
+    if (state.ModuleStates.length != 4 || state.ModulePositions.length != 4) return "MODULE_COUNT";
+    minTravel = Double.POSITIVE_INFINITY;
+    for (int i = 0; i < 4; ++i) {
+      var wheel = state.ModuleStates[i];
+      var encoder = drive.getModule(i).getEncoder();
+      var angle = encoder.getAbsolutePosition();
+      var magnet = encoder.getMagnetHealth();
+      if (!angle.getStatus().isOK() || !(angle.getTimestamp().getLatency() < .1)
+          || !magnet.getStatus().isOK() || !(magnet.getTimestamp().getLatency() < 1)
+          || magnet.getValue() != com.ctre.phoenix6.signals.MagnetHealthValue.Magnet_Green
+          || !(Math.abs(Math.IEEEremainder(angle.getValueAsDouble(), 1)) <= 5.0 / 360))
+        return "ENCODER_" + i;
+      if (!running) startMeters[i] = state.ModulePositions[i].distanceMeters;
+      travel[i] = state.ModulePositions[i].distanceMeters - startMeters[i];
+      minTravel = Math.min(minTravel, travel[i]);
+      issue = FloorRun.wheelFault(mode, wheel.angle.getDegrees(), wheel.speedMetersPerSecond, travel[i]);
+      if (!issue.isEmpty()) return issue + "_" + i;
+    }
+    if (running && mode == Mode.FLOOR_SPRINT && Math.abs(yawChange()) > 3) return "YAW";
+    if (running) {
+      floor.observe(yawChange(), state.Speeds.vyMetersPerSecond, state.Speeds.vxMetersPerSecond);
+      Logger.recordOutput("Floor/TravelM", travel);
+    }
+    return "";
+  }
+
   public void periodic() {
     double now = Timer.getFPGATimestamp();
+    try {
+      if (!WPIUtilJNI.waitForObjectTimeout(dsPacket, 0)) packetTime = now;
+    } catch (InterruptedException ex) {
+      packetTime = Double.NEGATIVE_INFINITY;
+      Thread.currentThread().interrupt();
+    }
     Mode mode = modes.getSelected();
+    boolean isFloor = mode != null && mode.floor();
+    Logger.recordOutput("Floor/PacketAgeMs", (now - packetTime) * 1000);
     boolean available = connected();
+    if (mode != confirmed || !available || !DriverStation.isTeleop()
+        || (DriverStation.isEnabled() && !guard.active())) clearUntil = 0;
     boolean left = available && pad.getLeftBumperButton();
     boolean right = available && pad.getRightBumperButton();
     Sticks sticks = available ? new Sticks(pad.getLeftY(), pad.getLeftX(), pad.getRightX())
                               : new Sticks(0, 0, 0);
+    if (floor.pendingStop()) {
+      var state = drive.getState();
+      double coast = 0, speed = 0;
+      for (int i = 0; i < 4; ++i) {
+        coast = Math.max(coast, Math.abs(state.ModulePositions[i].distanceMeters - endMeters[i]));
+        speed = Math.max(speed, Math.abs(state.ModuleStates[i].speedMetersPerSecond));
+      }
+      floor.observeStop(now, available && now - packetTime < .08 && drive.trialSensorsValid(),
+          speed, coast, yawChange());
+      Logger.recordOutput("Floor/CoastM", coast);
+    }
     String problem = fault(mode, available, sticks, now);
+    boolean wasActive = guard.active();
     if (armRequested) {
       armRequested = false;
       if (guard.active()) guard.abort("INVALID_ARM");
@@ -101,21 +209,53 @@ public final class PracticeStation {
     }
     if (guard.active() && armed != mode) guard.abort("MODE_CHANGED");
     var requested = new ChassisSpeeds();
+    // The CAN output also expires at the profile end, independently of this tick.
+    // Do not send a new request with less than one control cycle remaining.
+    // The last ramp sample would race the CAN cutoff and spuriously trip the watchdog.
+    if (running && guard.active() && isFloor && now >= started + FloorRun.FINISH_AT
+        && DriverStation.isTeleopEnabled()) {
+      if (problem.isEmpty() || (problem.equals("OUTPUT_WATCHDOG")
+          && now >= started + FloorRun.DURATION && output.deadlineReached(started + FloorRun.DURATION)))
+        guard.finish();
+    }
     if (guard.tick(now, DriverStation.isTeleop(), DriverStation.isEnabled(), left, right, problem)) {
       if (!running) {
         running = true;
+        started = now;
+        floor.begin(armed);
         initialYaw = drive.getState().RawHeading.getRadians();
         output.begin();
       }
-      requested = DriverControls.XBOX.request(armed, sticks, checkSpeed);
-      var targets = drive.getKinematics().toSwerveModuleStates(requested);
-      SwerveDriveKinematics.desaturateWheelSpeeds(targets, SwerveConstants.MAX_SPEED_METERS_PER_SECOND);
-      output.send(targets, now, guard.deadline());
+      if (isFloor) {
+        double speed = FloorRun.demand(armed, now - started);
+        requested = new ChassisSpeeds(speed, 0, 0);
+        var targets = new SwerveModuleState[4];
+        for (int i = 0; i < 4; i++) targets[i] = new SwerveModuleState(speed, Rotation2d.kZero);
+        output.send(targets, now, Math.min(started + FloorRun.DURATION, packetTime + .08));
+      } else {
+        requested = DriverControls.XBOX.request(armed, sticks, checkSpeed);
+        var targets = drive.getKinematics().toSwerveModuleStates(requested);
+        SwerveDriveKinematics.desaturateWheelSpeeds(targets, SwerveConstants.MAX_SPEED_METERS_PER_SECOND);
+        output.send(targets, now, guard.deadline());
+      }
       if (output.expired(Timer.getFPGATimestamp())) guard.abort("OUTPUT_WATCHDOG");
     }
-    if (running && !guard.active()) stop();
-    double yaw = Double.isNaN(initialYaw) ? 0 : Math.toDegrees(edu.wpi.first.math.MathUtil.angleModulus(
-        drive.getState().RawHeading.getRadians() - initialYaw));
+    if (running && !guard.active()) {
+      stop();
+      requested = new ChassisSpeeds();
+      if (armed.floor()) floor.record(armed, guard.reason(), now - started, minTravel);
+      if (armed == Mode.FLOOR_FAST) {
+        double maxTravel = Double.NEGATIVE_INFINITY;
+        for (int i = 0; i < 4; i++) {
+          maxTravel = Math.max(maxTravel, travel[i]);
+          endMeters[i] = startMeters[i] + travel[i];
+        }
+        floor.finishFast(now, guard.reason(), minTravel, maxTravel);
+      }
+    }
+    if (!guard.active() && (wasActive || DriverStation.isEnabled())) clearUntil = 0;
+    double yaw = yawChange();
+    Logger.recordOutput("Floor/TargetMps", isFloor ? mode.speed : 0);
     Logger.recordOutput("Practice/YawChangeDeg", yaw);
     Logger.recordOutput("Practice/Mode", String.valueOf(mode));
     Logger.recordOutput("Practice/RequestedRobot", requested);
@@ -128,9 +268,10 @@ public final class PracticeStation {
       lastMode = mode;
       String label = mode == Mode.PRACTICE ? "DRIVER PRACTICE" :
           mode == Mode.STRAIGHT_CHECK ? "STRAIGHT CHECK" : "NO SELECTION";
-      SmartDashboard.putString("Drive Selected", label + " / CUBIC / ROBOT RELATIVE");
+      SmartDashboard.putString("Drive Selected", isFloor ? mode.label + " / FORWARD ONLY"
+          : label + " / CUBIC / ROBOT RELATIVE");
       SmartDashboard.putString("Drive Permission",
-          DriverControls.permission(mode, SIM || REAL_PRACTICE_APPROVED, checkSpeed).isEmpty()
+          permission(mode).isEmpty()
               ? (SIM ? "SIMULATION ONLY" : "CONFIGURED") : "LOCKED");
       SmartDashboard.putString("Drive Status", status);
       SmartDashboard.putString("Drive Preflight", problem.isEmpty() ? "OK" : problem);
@@ -147,6 +288,7 @@ public final class PracticeStation {
 
   public void cancel() {
     armRequested = false;
+    clearUntil = 0;
     if (guard.active()) guard.abort("CANCEL_OR_MODE_EXIT");
     if (running) stop();
   }

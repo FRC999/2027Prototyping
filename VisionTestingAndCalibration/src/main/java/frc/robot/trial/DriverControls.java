@@ -5,7 +5,21 @@ import frc.robot.Constants.SwerveConstants;
 
 /** Robot-relative Xbox axes. Deadbands are in raw stick units, before cubing. */
 record DriverControls(double forwardDeadband, double strafeDeadband, double turnDeadband) {
-  enum Mode { NONE, STRAIGHT_CHECK, PRACTICE }
+  enum Mode {
+    NONE, STRAIGHT_CHECK, PRACTICE,
+    FLOOR_LOW(.25, "FLOOR 1 - 0.25 m/s"),
+    FLOOR_MID(.50, "FLOOR 2 - 0.50 m/s"),
+    FLOOR_HIGH(.75, "FLOOR 3 - 0.75 m/s"),
+    FLOOR_FAST(2.0, "FLOOR 4 - 2.00 m/s"),
+    FLOOR_SPRINT(4.0, "FLOOR 5 - 4.00 m/s");
+
+    final double speed;
+    final String label;
+
+    Mode() { this(0, ""); }
+    Mode(double speed, String label) { this.speed = speed; this.label = label; }
+    boolean floor() { return speed > 0; }
+  }
 
   // Worlds ControllerDevice used separate Y, X and omega deadbands.
   static final DriverControls XBOX = new DriverControls(.05, .03, .03);
@@ -44,7 +58,7 @@ record DriverControls(double forwardDeadband, double strafeDeadband, double turn
   }
 
   ChassisSpeeds request(Mode mode, Sticks sticks, double straightSpeed) {
-    if (!sticks.valid() || !permission(mode, true, straightSpeed).isEmpty())
+    if (mode == null || mode.floor() || !sticks.valid() || !permission(mode, true, straightSpeed).isEmpty())
       return new ChassisSpeeds();
     double x = -cube(sticks.leftY, forwardDeadband);
     if (mode == Mode.STRAIGHT_CHECK) return new ChassisSpeeds(x * straightSpeed, 0, 0);

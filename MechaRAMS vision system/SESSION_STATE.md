@@ -1,5 +1,13 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-21 | Wireless straight-line build deployed
+
+[Offline card](Team999-Floor-Check.pdf) and [limits](DRIVER_PRACTICE.md).
+Verified disabled via USB, all five choices, practice locked, both Test
+checks OFF. No arm or motion by the assistant. Team to verify Wi-Fi on
+stands before lowering. On USB return collect all new logs, compare the
+observed straight path and braking, then prioritize static localization.
+
 ## 2026-12-21 | Drive Motor Check deployed
 
 Verified [deployment and limits](wheel-checks/2026-12-21/DIAGNOSTICS.md)
