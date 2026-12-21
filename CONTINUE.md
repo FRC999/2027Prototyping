@@ -8,9 +8,10 @@
 
 **Current deployment**. Read the [diagnostic results](MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md) first.
 Drive Motor Check is deployed on Team 999 and verified disabled, both tests OFF.
-First hardware pulse on 1ad0a8e showed 0.187 to 0.192 m/s forward by
-encoder and a two-second timeout before bumper release. Next combine
-physical direction and early release in [one brief check on blocks](MechaRAMS%20vision%20system/START_HERE_2026.md#5-drive-motor-check-on-blocks).
+Both runs on 1ad0a8e ended at the two-second timeout. Operator confirmed
+forward motion on all four wheels. The second intended half-second hold
+registered as 2.592 s. Next compare short bumper taps in Driver Station
+USB Devices with the disabled robot log. Early release remains unverified.
 Keep Worlds offsets, both real Teleop locks and separate arming. No routine
 laser repeat. Plan a separate multi-speed straight floor run, then prioritize
 one-camera static localization and survey all four mounts before autonomous work.

@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## 2026-12-21 | Second drive pulse
+
+The operator reported a brief hold, all four wheels forward, then a stop
+and disable. Compare the logged stop reason and recommend the next step.
+
 ## 2026-12-21 | First drive pulse
 
 After selecting the motor check and seeing slow wheel motion, the operator

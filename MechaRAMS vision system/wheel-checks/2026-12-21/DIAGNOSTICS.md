@@ -1,5 +1,39 @@
 # Team 999 | December 21 timing checks after deployment
 
+## Drive Motor Check on blocks | second pulse and release timing
+
+The operator saw all four tires rotate forward and stop and estimated
+a half-second hold. Physical direction is confirmed. Robot time records
+both Xbox 0 buttons down at 363.071788 s, DRIVING at +0.65 V, TIMEOUT
+and zero request at 365.081532 s, both buttons up at 365.663613 s,
+then disabled OFF at 368.006107 s. The robot observed a 2.592 s hold.
+Release came 0.582 s after the cutoff. Neither run demonstrated RELEASED
+while driving. The log cannot establish when the operator physically let go.
+
+Driver Station stayed attached. Button mask was 48 throughout DRIVING.
+Longest robot tick interval during drive was 30.6 ms and near the recorded
+release was 20.1 ms. Steady signed means after 0.5 s were FL +0.1903,
+FR +0.1894, BL +0.1913 and BR +0.1834 m/s. Peak absolute steering error
+was 0.704 degrees or less. All speeds were below 0.03 m/s by the first
+sample 17.8 ms after cutoff and stayed below it through disable.
+
+Phoenix sampled all four drives in VoltageFOC then NeutralOut, with about
+2.00 s between transitions. A roughly 289 ms gap in the Phoenix recording
+during the pulse limits continuous coverage. No sampled device faults.
+The separate robot log continued through that interval.
+
+Next check short LB and RB transitions on Xbox 0 in Driver Station USB
+Devices while disabled, both checks OFF. Compare against the robot log.
+Verify early release under command on stands before any floor run. Keep
+both Teleop modes locked. No offset changes or repeat laser work indicated.
+
+Local motor-check snapshots, SHA-256
+
+- run2-akit_26-12-21_19-18-10.wpilog
+  `96757850102bdb5692331f9910c8946bf082dffcc7206f32a8edd5e9d9cf2e61`
+- run2-canivore.hoot
+  `feb09f6ee7b81960990f2b40e4a08d7be56c268e22c4dafe6f8868f05d089432`
+
 ## Drive Motor Check on blocks | first motor pulse
 
 The operator saw slow wheel motion. An earlier arm selected Wheel Zero

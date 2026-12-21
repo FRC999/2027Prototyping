@@ -4,8 +4,10 @@
 
 Verified [deployment and limits](wheel-checks/2026-12-21/DIAGNOSTICS.md)
 while disabled. First motor pulse reached TIMEOUT before bumper release.
-All four reported positive speeds averaging 0.189 m/s. Confirm physical
-direction and early release together using [section 5](START_HERE_2026.md#5-drive-motor-check-on-blocks).
+The second pulse confirmed physical forward on all four wheels but also
+reached TIMEOUT. The reported half-second hold registered as 2.592 s.
+Next check Xbox bumper transitions while disabled. Verify early release
+on blocks before floor work.
 
 The mentor approved a guarded drive pulse on blocks. Keep both real Teleop
 locks, skip routine laser realignment, and plan a separate straight floor
