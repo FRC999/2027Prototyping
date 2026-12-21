@@ -1,5 +1,11 @@
 # AI Prompt Log
 
+## 2026-12-21 | Disabled taps and drive consistency
+
+Review the three disabled taps, explain what timeout means for driving
+and controller quality, and prioritize consistent driving over further
+controller investigation.
+
 ## 2026-12-21 | Second drive pulse
 
 The operator reported a brief hold, all four wheels forward, then a stop

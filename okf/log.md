@@ -5,8 +5,9 @@
 - Deployed [Drive Motor Check](../MechaRAMS%20vision%20system/START_HERE_2026.md#5-drive-motor-check-on-blocks).
   [First motor pulse](../MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md)
   verified matched speeds and automatic cutoff. The second confirmed
-  physical direction and recorded TIMEOUT again. Compare bumper taps while
-  disabled before verifying early release. Real Teleop locked.
+  physical direction and recorded TIMEOUT again. All three disabled taps
+  and releases registered. Early stop under command remains unverified.
+  Real Teleop locked.
 
 - Recorded [steering timeout and four wheel readings](../MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md).
   Check physical alignment next.

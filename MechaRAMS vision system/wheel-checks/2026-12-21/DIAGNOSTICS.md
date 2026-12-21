@@ -1,5 +1,27 @@
 # Team 999 | December 21 timing checks after deployment
 
+## Disabled Xbox check after the second pulse
+
+The operator saw immediate release on the DS indicators. Xbox 0 in the
+roboRIO log showed three distinct holds with both buttons down for 160,
+200 and 200 ms. Both bits cleared after each tap. Over the 281 ticks from
+0.5 s before to 0.5 s after the series, DS stayed attached and disabled,
+both checks stayed OFF, drive requested 0 V, wheels stopped, and the
+largest logged tick interval was 30.22 ms. This does not measure latency
+from the physical switch. No further controller diagnosis planned.
+
+TIMEOUT is the programmed two-second limit, not a drive quality metric.
+The prior runs confirmed forward direction and similar unloaded speeds.
+Before floor work, verify one early stop on stands by holding LB after
+READY and tapping RB once briefly, then releasing both and disabling.
+Look for DRIVING to RELEASED and neutral output before timeout. Do not
+use the blocks command on the floor. Keep real Teleop locked pending
+a separate straight-run review. Compare lateral deviation, yaw and stopping
+distance at several speeds, then prioritize stationary localization.
+
+Local snapshot taps-akit_26-12-21_19-18-10.wpilog, SHA-256
+`cb6e742e2838f928f015a280fc3559756d32a26b9aed57347e2ae63479db4738`.
+
 ## Drive Motor Check on blocks | second pulse and release timing
 
 The operator saw all four tires rotate forward and stop and estimated

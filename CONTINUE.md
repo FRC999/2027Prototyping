@@ -10,8 +10,9 @@
 Drive Motor Check is deployed on Team 999 and verified disabled, both tests OFF.
 Both runs on 1ad0a8e ended at the two-second timeout. Operator confirmed
 forward motion on all four wheels. The second intended half-second hold
-registered as 2.592 s. Next compare short bumper taps in Driver Station
-USB Devices with the disabled robot log. Early release remains unverified.
+registered as 2.592 s. The disabled log then showed three clean holds
+of 160, 200 and 200 ms and three releases. Controller diagnosis paused.
+Verify a brief early stop on blocks before the floor run.
 Keep Worlds offsets, both real Teleop locks and separate arming. No routine
 laser repeat. Plan a separate multi-speed straight floor run, then prioritize
 one-camera static localization and survey all four mounts before autonomous work.

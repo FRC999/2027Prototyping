@@ -6,8 +6,9 @@ Verified [deployment and limits](wheel-checks/2026-12-21/DIAGNOSTICS.md)
 while disabled. First motor pulse reached TIMEOUT before bumper release.
 The second pulse confirmed physical forward on all four wheels but also
 reached TIMEOUT. The reported half-second hold registered as 2.592 s.
-Next check Xbox bumper transitions while disabled. Verify early release
-on blocks before floor work.
+Three disabled taps registered 160, 200 and 200 ms with clean releases.
+Pause controller diagnosis. Check early stop under command on blocks before
+floor work. A timeout alone says nothing about straight tracking.
 
 The mentor approved a guarded drive pulse on blocks. Keep both real Teleop
 locks, skip routine laser realignment, and plan a separate straight floor
