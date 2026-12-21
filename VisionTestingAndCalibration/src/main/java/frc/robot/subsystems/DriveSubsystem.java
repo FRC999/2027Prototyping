@@ -517,16 +517,24 @@ public class DriveSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder>
      * what AdvantageScope's 2D/3D Field tab and a robot model render. (Review BUG/ISSUE 4.)
      */
     var state = getState();
+    long afterState = System.nanoTime();
     Command commandOwner = getCurrentCommand();
+    long logStart = System.nanoTime();
     Logger.recordOutput("Drive/CommandOwner", commandOwner == null ? "None" : commandOwner.getName());
     Logger.recordOutput("Drive/PrecisionAngleHoldActive", precisionAngleHold != null);
     Logger.recordOutput("Drive/ManualDriveAllowed",
         DriverStation.isTeleopEnabled() && getDefaultCommand() != null);
+    long gyroStart = System.nanoTime();
     pigeonYawRateSignal.refresh(false);
+    long refreshed = System.nanoTime();
     double gyroYawRateDegreesPerSecond =
         pigeonYawRateSignal.getValue().in(DegreesPerSecond);
+    boolean gyroOk = pigeonYawRateSignal.getStatus().isOK();
+    double gyroHz = pigeonYawRateSignal.getAppliedUpdateFrequency();
+    long afterGyro = System.nanoTime();
     double kinematicOmegaDegreesPerSecond =
         Math.toDegrees(state.Speeds.omegaRadiansPerSecond);
+    long poseLogStart = System.nanoTime();
     Logger.recordOutput("Drive/Pose", state.Pose);
     Logger.recordOutput("Drive/Speeds", state.Speeds);
     Logger.recordOutput("Drive/GyroYawRateDegreesPerSecond", gyroYawRateDegreesPerSecond);
@@ -535,18 +543,18 @@ public class DriveSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder>
     Logger.recordOutput(
         "Drive/GyroMinusKinematicOmegaDegreesPerSecond",
         gyroYawRateDegreesPerSecond - kinematicOmegaDegreesPerSecond);
-    Logger.recordOutput("Drive/GyroYawRateSignalOK", pigeonYawRateSignal.getStatus().isOK());
-    Logger.recordOutput(
-        "Drive/GyroYawRateAppliedUpdateFrequencyHz",
-        pigeonYawRateSignal.getAppliedUpdateFrequency());
+    Logger.recordOutput("Drive/GyroYawRateSignalOK", gyroOk);
+    Logger.recordOutput("Drive/GyroYawRateAppliedUpdateFrequencyHz", gyroHz);
     Logger.recordOutput("Drive/ModuleStates", state.ModuleStates);
     Logger.recordOutput("Drive/ModuleTargets", state.ModuleTargets);
+    long poseLogEnd = System.nanoTime();
     double maximumSteeringErrorDegrees = 0.0;
     for (int i = 0; i < state.ModuleStates.length; i++) {
       double error = edu.wpi.first.math.MathUtil.angleModulus(
           state.ModuleTargets[i].angle.getRadians() - state.ModuleStates[i].angle.getRadians());
       maximumSteeringErrorDegrees = Math.max(maximumSteeringErrorDegrees, Math.abs(Math.toDegrees(error)));
     }
+    long gainsLogStart = System.nanoTime();
     Logger.recordOutput("Drive/MaxAbsSteeringErrorDegrees", maximumSteeringErrorDegrees);
     Logger.recordOutput("Drive/ConfiguredDriveGains/KP", SwerveConstants.DRIVE_KP);
     Logger.recordOutput("Drive/ConfiguredDriveGains/KI", SwerveConstants.DRIVE_KI);
@@ -557,6 +565,7 @@ public class DriveSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder>
     Logger.recordOutput(
         "DriveToPose/Controller/ConfiguredSettleSeconds",
         AutoConstants.PRECISION_SETTLE_SECONDS);
+    long gainsLogEnd = System.nanoTime();
     double moduleSpeedSum = 0.0;
     double moduleSpeedMax = 0.0;
     for (var moduleState : state.ModuleStates) {
@@ -571,6 +580,7 @@ public class DriveSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder>
       moduleTargetSpeedSum += speed;
       moduleTargetSpeedMax = Math.max(moduleTargetSpeedMax, speed);
     }
+    long speedsLogStart = System.nanoTime();
     Logger.recordOutput(
         "Drive/MeanAbsModuleSpeedMetersPerSecond",
         state.ModuleStates.length == 0 ? 0.0 : moduleSpeedSum / state.ModuleStates.length);
@@ -583,6 +593,12 @@ public class DriveSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder>
     Logger.recordOutput("Drive/MaxAbsModuleTargetSpeedMetersPerSecond", moduleTargetSpeedMax);
     Logger.recordOutput(
         "Drive/WheelsStopped", moduleSpeedMax <= MODULE_STOPPED_SPEED_METERS_PER_SECOND);
+    long logNanos = (gyroStart - logStart) + (poseLogEnd - poseLogStart)
+        + (gainsLogEnd - gainsLogStart) + (System.nanoTime() - speedsLogStart);
+    Logger.recordOutput("RobotLoop/DriveGetStateMs", (afterState - periodicStart) / 1e6);
+    Logger.recordOutput("RobotLoop/GyroRefreshMs", (refreshed - gyroStart) / 1e6);
+    Logger.recordOutput("RobotLoop/GyroReadMs", (afterGyro - refreshed) / 1e6);
+    Logger.recordOutput("RobotLoop/DriveTelemetryMs", logNanos / 1e6);
     Logger.recordOutput("RobotLoop/DrivePeriodicMs", (System.nanoTime() - periodicStart) / 1e6);
   }
 

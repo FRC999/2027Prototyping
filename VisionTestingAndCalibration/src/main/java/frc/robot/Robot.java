@@ -9,7 +9,9 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
+import frc.robot.util.CANivoreMonitor;
 import frc.robot.util.RotatingWPILOGWriter;
+import frc.robot.util.TimedReceiver;
 
 /**
  * Main robot lifecycle for the vision/localization prototype.
@@ -27,6 +29,11 @@ public class Robot extends LoggedRobot {
   private Command autonomousCommand;
   private RobotContainer robotContainer;
   private final RotatingWPILOGWriter logWriter;
+  private final TimedReceiver fileTiming;
+  private final TimedReceiver ntTiming;
+  private final CANivoreMonitor busMonitor;
+  private long loopStart;
+  private long periodicEnd;
 
   public Robot() {
     Logger.recordMetadata("ProjectName", "VisionTestingAndCalibration");
@@ -38,17 +45,38 @@ public class Robot extends LoggedRobot {
      * desktop tests can be replayed without pulling files from the robot.
      */
     logWriter = new RotatingWPILOGWriter(isReal() ? "/home/lvuser/logs" : "logs/sim");
-    Logger.addDataReceiver(logWriter);
-    Logger.addDataReceiver(new NT4Publisher());
+    fileTiming = new TimedReceiver("File", logWriter);
+    ntTiming = new TimedReceiver("NT4", new NT4Publisher());
+    Logger.addDataReceiver(fileTiming);
+    Logger.addDataReceiver(ntTiming);
 
     Logger.start();
     robotContainer = new RobotContainer();
+    busMonitor = new CANivoreMonitor(Constants.SwerveConstants.CAN_BUS);
     SmartDashboard.putData(
         "Close Current Log And Start New (Disabled Only)",
         Commands.runOnce(this::requestLogRotation).ignoringDisable(true));
     SmartDashboard.putData(
         "Delete Stored Logs And Start Fresh (Disabled Only)",
         Commands.runOnce(this::requestLogPurge).ignoringDisable(true));
+  }
+
+  @Override
+  public void close() {
+    busMonitor.close();
+    super.close();
+  }
+
+  @Override
+  protected void loopFunc() {
+    periodicEnd = 0;
+    loopStart = System.nanoTime();
+    super.loopFunc();
+    // WPILib updates dashboards and processes watchdog reports after robotPeriodic.
+    // Never call those functions a second time just to measure them.
+    if (periodicEnd != 0) {
+      Logger.recordOutput("RobotLoop/FrameworkAfterMs", (System.nanoTime() - periodicEnd) / 1e6);
+    }
   }
 
   @Override
@@ -61,6 +89,7 @@ public class Robot extends LoggedRobot {
     if (robotContainer.practice != null) robotContainer.practice.periodic();
     else if (robotContainer.station != null) robotContainer.station.periodic();
     else robotContainer.logVisionTestStartPreflight();
+    long afterStation = System.nanoTime();
     Logger.recordOutput("Logging/RotationPending", logWriter.isRotationPending());
     Logger.recordOutput("Logging/PurgePending", logWriter.isPurgePending());
     Logger.recordOutput("Logging/RotationCount", logWriter.getRotationCount());
@@ -73,9 +102,15 @@ public class Robot extends LoggedRobot {
         logWriter.getLastPurgeTimestampMicros() / 1_000_000.0);
     Logger.recordOutput("Logging/LastRotationError", logWriter.getLastError());
     Logger.recordOutput("Logging/ActiveLogPath", logWriter.getActiveLogPath());
+    busMonitor.publish();
+    fileTiming.publish();
+    ntTiming.publish();
     long end = System.nanoTime();
+    Logger.recordOutput("RobotLoop/FrameworkBeforeMs", (start - loopStart) / 1e6);
+    Logger.recordOutput("RobotLoop/StationMs", (afterStation - afterScheduler) / 1e6);
     Logger.recordOutput("RobotLoop/SchedulerMs", (afterScheduler - start) / 1e6);
     Logger.recordOutput("RobotLoop/AfterSchedulerMs", (end - afterScheduler) / 1e6);
+    periodicEnd = System.nanoTime();
   }
 
   private void requestLogRotation() {

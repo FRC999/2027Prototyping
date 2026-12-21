@@ -138,6 +138,7 @@ jacocoTestCoverageVerification {
                 'frc.robot.subsystems.vision.RearCornerMeasurement',
                 'frc.robot.subsystems.vision.StationaryPose3dAccumulator',
                 'frc.robot.util.AimingCalculator',
+                'frc.robot.util.TimedReceiver*',
                 'frc.robot.util.BLineTravelPolicy',
                 'frc.robot.util.BLineRouteFactory',
             ]
