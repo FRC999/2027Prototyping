@@ -8,9 +8,10 @@
 
 **Current deployment**. Read the [diagnostic results](MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md) first.
 Wireless FLOOR build verified on Team 999 via USB, disabled and IDLE.
-Operator subsequently ran FLOOR 1-3 on a separate driver laptop. FLOOR 4
-reported COMPLETE_HIGH_FIRST. Verify FLOOR 3 yaw, end reason and minimum
-encoder travel before faster runs. The [offline checklist](MechaRAMS%20vision%20system/Team999-Floor-Check.pdf)
+**Hold all powered tests.** FLOOR 2 and 3 repeats completed. FLOOR 4 aborted
+on front-left steering Talon FX 12 RotorFault1. Telemetry continued and
+active fault cleared. Check the prior Anderson repair and steering assembly
+with power isolated. No FLOOR 5 pending diagnosis. The [offline checklist](MechaRAMS%20vision%20system/Team999-Floor-Check.pdf)
 covers Wi-Fi preflight, three lower speeds and optional gated 2 and 4 m/s.
 On reconnect review all new WPILOGs, including logs before power cycles.
 Keep full practice and vision locked. Physical forward verified on stands.

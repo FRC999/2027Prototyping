@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## 2026-12-21 | FLOOR 4 fault
+
+Review the sensor abort over Ethernet, confirm the CAN ID and whether
+the front-left steering controller is reporting after an Anderson repair.
+
 ## 2026-12-21 | Floor measurements
 
 The operator reported successful early release, rear corner marks through

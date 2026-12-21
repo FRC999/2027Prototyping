@@ -2,6 +2,9 @@
 
 ## 2026-12-21
 
+- Recorded [FLOOR 4 abort and CAN ID 12 evidence](../MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md).
+  Hold powered tests pending inspection.
+
 - Saved [operator floor marks](../MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md)
   through FLOOR 3. FLOOR 4 blocked pending review.
 

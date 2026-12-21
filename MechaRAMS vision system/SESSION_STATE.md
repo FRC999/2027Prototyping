@@ -1,5 +1,12 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-21 | FLOOR 4 hardware stop
+
+[Ethernet log review](wheel-checks/2026-12-21/DIAGNOSTICS.md) found
+RotorFault1 on front-left steering Talon FX 12. No reset observed.
+Inspect the repaired Anderson and mechanical assembly with power isolated.
+Faster testing on hold. Preserve all faults, logs and interlocks.
+
 ## 2026-12-21 | Wireless straight-line build deployed
 
 [Offline card](Team999-Floor-Check.pdf) and [limits](DRIVER_PRACTICE.md).

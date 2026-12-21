@@ -1,6 +1,53 @@
 # Team 999 | December 21 timing checks after deployment
 
-## First wireless floor measurements | operator report, logs pending
+## FLOOR 4 abort | front-left steering Talon FX CAN ID 12
+
+Read via Ethernet at 10.9.99.2, matching host key and JAR 486d281.
+Team reported a prior power/Anderson repair on this motor. Keep disabled.
+No FLOOR 5 or repeat powered run pending inspection. Preserve sticky
+faults. No motor configuration, code or interlock changes during analysis.
+
+| Attempt | Robot time s | Result | Peak forward m/s | Settled yaw deg |
+| --- | ---: | --- | ---: | ---: |
+| 1 release | 1114.259 | RELEASED | 0.192 | +0.20 |
+| 2 initial | 1209.946 | RELEASED | 0.448 | +0.72 |
+| 3 initial | 1316.303 | RELEASED | 0.707 | +1.20 |
+| 3 repeat | 1757.745 | COMPLETE | 0.712 | +0.66 |
+| 2 repeat | 1829.919 | COMPLETE | 0.446 | +1.16 |
+| 4 | 1887.513 | SENSOR_FAULT | 1.971 | +0.19 |
+
+Signed wheel-derived speed and gyro yaw at about 0.65 s after request end.
+First FLOOR 3 ended by bumper release at 1.62 s. The repeat completed.
+The first short FLOOR 1 attempt also reached OUTPUT_WATCHDOG before motion.
+
+At robot 1888.534 s, 1.021 s into FLOOR 4, LastSensorFault was
+STEER_12_FAULTS_33554432. Packet age 0 ms, battery 11.69 V, loop 7.57 ms.
+Yaw was +0.88 degrees. Speed dropped below 0.03 m/s in about 0.40 s.
+Integrated forward speed suggests about 0.30 m after cutoff, not a physical
+measurement. The front-left, front-right and back-left modules settled
+outside the 5 degree preflight window after neutral. Inspect alignment
+with power isolated. This does not establish an offset error.
+
+Independent Phoenix clock. Talon 12 v26.3.1.0 reported Fault_RotorFault1
+at 1461.570772, then all eight controllers sampled neutral by 1461.598.
+Active fault cleared by 1466.570. CANcoder 21 green. Motor 12 reported
+11.725 V near the first fault sample, 11.0 V minimum over the run, with
+no new undervoltage, bridge brownout, boot-during-enable or reset recorded.
+The prior sticky boot and bridge brownout flags were set at log start.
+Only the sticky RotorFault1 bit was added on ID 12. The last complete
+samples at 1781.7 s showed neutral, 12.2 V, 22 C and active fault zero.
+The dashboard retains the last abort even after a device recovers.
+[CTRE documentation](https://api.ctr-electronics.com/changelog.html) describes
+a rotor position recovery and suggests checking axial shock and ESD for
+recurring events. Cause unconfirmed. Inspect repaired connector seating,
+crimps, harness strain, damage and mechanical loading first with power isolated.
+
+Local straight-floor folder contains floor-akit_26-12-21_20-10-04.wpilog,
+floor-canivore.hoot and floor-12-ethernet.hoot with floor-readbacks.sha256.
+Owlet reported incomplete active-file tails. Complete samples bracket the
+fault. Gaps after neutral and finite sample rates limit dropout detection.
+
+## First wireless floor measurements | operator report before log review
 
 Separate driver laptop. The operator reported an initial FLOOR 1 reading
 of 28 (reference unspecified). Repeated FLOOR 1 produced ABORTED / RELEASED
