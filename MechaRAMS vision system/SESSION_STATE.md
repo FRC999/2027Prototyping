@@ -1,5 +1,12 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-21 | Power-only check complete
+
+[All three readings](wheel-checks/2026-12-21/power-cycle.csv) stayed
+within 0.058 degrees per wheel. Retain offsets. The last log showed vJoy
+on port 0 and no Xbox. Verify the controller and both bumpers while disabled
+before the guarded steering check. No motion authorized.
+
 ## 2026-12-21 | Diagnostic build deployed, two disabled REVIEWs
 
 [Hardware results and traces](wheel-checks/2026-12-21/DIAGNOSTICS.md).

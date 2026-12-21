@@ -2,14 +2,15 @@
 
 **Paste this into a new chat with the checkout open**
 
-> Read CONTINUE.md and follow the Team 999 restart checklist on codex/2026-worlds-measured-chassis. Read the December 21 diagnostics for deployed 5dc03bc. Check for new captures. Summarize the next disabled power-only comparison, unresolved left alignment and logging delays, then wait for me. Keep the existing offsets and all motion locks. Do not deploy, arm or enable.
+> Read CONTINUE.md and follow the Team 999 restart checklist on codex/2026-worlds-measured-chassis. Read the December 21 diagnostics for deployed 5dc03bc. Check for new captures. Summarize the power-only results, Xbox port 0 check, remaining alignment and timing questions, then wait for me. Keep the existing offsets and all motion locks. Do not deploy, arm or enable.
 
 ## Team 999 measured chassis | 2026-12-21
 
 **Current deployment**. Read the [disabled diagnostic results](MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md) first.
-`5dc03bc` is verified on Team 999. Both captures reached REVIEW. Maximum
-change was 0.018 degrees. Longest post-startup loop was 169 ms. Continue
-disabled calibration with a power cycle only, leaving all wheels untouched.
+`5dc03bc` is verified on Team 999. Two captures and a power-only repeat
+reached REVIEW. The largest shift from either pre-cycle reading was 0.0572
+degrees or less. Verify the Xbox on port 0 while disabled. The last log
+reported vJoy. Physical steering zero and straight drive remain untested.
 Keep motion locked. Prioritize basic drive validation, then camera calibration
 and measured localization before autonomous driving.
 

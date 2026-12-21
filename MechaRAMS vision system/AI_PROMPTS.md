@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## 2026-12-21 | Power cycle
+
+The team reported REVIEW after cycling power without touching the wheels.
+Compare both earlier runs and assess readiness to advance beyond repeatability.
+
 ## 2026-12-21 | Deploy timing diagnostics
 
 The mentor authorized timing instrumentation, build and deployment while

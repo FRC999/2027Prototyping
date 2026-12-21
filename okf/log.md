@@ -2,6 +2,9 @@
 
 ## 2026-12-21
 
+- Added the [power-only comparison](../MechaRAMS%20vision%20system/wheel-checks/2026-12-21/power-cycle.csv)
+  and identified the disabled Xbox port check as next.
+
 - Recorded [timing diagnostics and hardware captures](../MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md)
   on deployed `5dc03bc`. Added [Phoenix signal observations](../MechaRAMS%20vision%20system/wheel-checks/2026-12-21/phoenix-signal-intervals.csv).
   Keep calibration disabled for the power-only comparison.

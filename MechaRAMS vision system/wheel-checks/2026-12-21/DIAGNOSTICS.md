@@ -1,9 +1,9 @@
 # Team 999 | December 21 timing checks after deployment
 
-**Next step for disabled calibration** Check the effect of one power cycle without
-moving the wheels. Compare the same four errors before redoing the mechanical
-alignment separately. Keep the Worlds offsets. No steering arm, enable,
-drive permission or camera configuration change was made.
+**Next step**. Verify the physical Xbox on Driver Station USB port 0 while
+disabled. The power-only comparison is complete. Keep the Worlds offsets.
+No steering arm, enable, drive permission or camera configuration change
+was made.
 
 ## What ran
 
@@ -41,6 +41,36 @@ configuration reads took 52.737 ms. Both phases also ran late on the
 after startup. Cold first use is plausible. Neither delay is explained by
 the measured CANcoder read times alone. The repeat checks sensor consistency.
 Mechanical forward still needs independent verification, particularly BL.
+
+## Power cycle with no wheel adjustment
+
+The team reported no wheel adjustment through the power cycle. Same JAR
+hash and all four configured offsets verified. See [raw comparisons](power-cycle.csv).
+The third capture at 53.240228 to 53.991708 s in the new log reached REVIEW
+with all four reads successful on attempt one. Driver Station stayed disabled,
+Test OFF, wheels stopped. Five of 30 cycles exceeded 20 ms with a 146.693 ms
+peak on the first configuration request. Sampled CANivore error counters
+remained zero. No correction was applied.
+
+| Wheel | After reboot (deg) | Change from mean of first two (deg) |
+|---|---:|---:|
+| FL | -0.4702 | +0.0549 |
+| FR | +0.0835 | +0.0022 |
+| BL | -0.9624 | +0.0352 |
+| BR | +0.3604 | +0.0066 |
+
+The largest change from either earlier reading was 0.0572 degrees or less.
+The larger left shift seen December 20 did not recur with power cycling alone.
+One cycle does not identify its cause. Treat the readings as repeatable for
+preflight. Compare physical marks after the guarded steering check, especially
+BL. Physical zero, drive polarity, radius and straight travel remain unverified.
+
+The last sample reported vJoy Device on port 0 and no Xbox flag on ports 0-5.
+Confirm the physical controller and separate LB/RB indicators before any
+arming. Follow [section 4](../../START_HERE_2026.md) with the mentor.
+The new log snapshot `powercycle-akit_26-12-21_18-55-25.wpilog` in the same
+local timing folder has SHA-256
+`c9034d421aa97b59ae744f6ad8526a57507ba5b01db7352c05d4b92e21fd0273`.
 
 ## Timing and logging
 
