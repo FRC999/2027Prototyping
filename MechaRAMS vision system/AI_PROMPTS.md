@@ -1,5 +1,14 @@
 # AI Prompt Log
 
+## 2026-12-21 | Deploy timing diagnostics
+
+The mentor authorized timing instrumentation, build and deployment while
+disabled on blocks. Check whether logging contributes. Basic drivability
+comes first, followed by camera calibration and measured localization.
+Autonomous driving is lower priority. The team confirmed two REVIEWs
+after deployment. Separate startup from steady operation. The mentor asked
+to proceed with calibration if occasional stalls do not invalidate results.
+
 ## 2026-12-21 | Deploy and check timing
 
 The mentor authorized the updated build on blocks with Driver Station

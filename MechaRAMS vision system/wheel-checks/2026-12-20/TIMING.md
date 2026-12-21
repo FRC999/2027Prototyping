@@ -231,6 +231,9 @@ Driver Station event snapshot checksums.
 
 ## Before steering
 
+See the [subsequent deployment and diagnostics](../2026-12-21/DIAGNOSTICS.md)
+for the latest hardware status.
+
 Keep the robot disabled. Inspect `RobotLoop/SchedulerMs`,
 `RobotLoop/DrivePeriodicMs` (inside scheduler), `RobotLoop/AfterSchedulerMs`
 and `WheelZero/InitMs`. Compare `WheelZero/RequestedId` with completed

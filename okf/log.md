@@ -2,6 +2,9 @@
 
 ## 2026-12-21
 
+- Recorded [timing diagnostics and hardware captures](../MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md)
+  on deployed `5dc03bc`. Keep calibration disabled for the power-only comparison.
+
 - Verified deployment of `23ede59` and recorded the [disabled idle baseline](../MechaRAMS%20vision%20system/wheel-checks/2026-12-20/TIMING.md).
   Added the [two capture traces](../MechaRAMS%20vision%20system/wheel-checks/2026-12-21/timing.csv).
   No powered motion or offset changes.

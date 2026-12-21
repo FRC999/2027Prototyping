@@ -4,6 +4,12 @@ Wheel Zero uses the same four encoder offsets as before. [Measured pivot spacing
 
 ## Default on the measured chassis branch
 
+**[Timing diagnostics](wheel-checks/2026-12-21/DIAGNOSTICS.md)** (`5dc03bc`)
+
+No new controls. Keep Driver Station disabled, Test OFF and hands clear.
+Use one Wheel Zero capture at a time. Save the idle window first, then
+compare a first capture and untouched repeat before any steering.
+
 **[Disabled capture update](wheel-checks/2026-12-20/TIMING.md)** - Deployed December 21, disabled checks only.
 Click Wheel Zero Capture once while disabled. READING can span many
 ticks. BUSY means an earlier read is draining. READ FAILED or CAN TIMEOUT

@@ -1,5 +1,15 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-21 | Diagnostic build deployed, two disabled REVIEWs
+
+[Hardware results and traces](wheel-checks/2026-12-21/DIAGNOSTICS.md).
+Verified `5dc03bc` on Team 999. Both runs passed all reads on first attempts.
+Maximum change was 0.018 degrees. Logging backlog occurred. No 800 ms
+robot-loop delay recurred. The 169 ms post-startup peak remains relevant
+to watchdogs. Continue disabled wheel calibration with a power-only
+comparison before mechanical re-alignment. Keep offsets and locks. Basic
+drive checks precede camera calibration and localization. Autonomous later.
+
 ## 2026-12-21 | Deployment and timing check
 
 The mentor authorized the `23ede59` deployment on blocks. Verified the

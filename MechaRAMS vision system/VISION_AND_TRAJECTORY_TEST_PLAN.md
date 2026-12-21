@@ -4,6 +4,14 @@ Check [measured pivot spacing](CHASSIS_2026.md) with ChassisGeometryTest before 
 
 ## Default on the measured chassis branch
 
+**[Timing diagnostics](wheel-checks/2026-12-21/DIAGNOSTICS.md)** (`5dc03bc`)
+
+Preserve a disabled idle baseline without transfers. Inspect robot-loop
+phases, receiver backlog, gyro timing and CANivore readings together.
+Compare two disabled Wheel Zero runs on the same alignment and power cycle.
+Resolve stalls before powered testing. Prioritize measured camera calibration
+and localization over autonomous routes after basic drive validation.
+
 **[Disabled capture update](wheel-checks/2026-12-20/TIMING.md)** - Deployed December 21, disabled checks only.
 Run CalibrationDesktopValidation with `--wheels-only` and the default drive
 profile. Require two fresh REVIEWs with Test OFF. Compare worker read time

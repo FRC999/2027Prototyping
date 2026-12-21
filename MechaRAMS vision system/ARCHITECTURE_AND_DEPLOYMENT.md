@@ -2,6 +2,13 @@
 
 ## Default on the measured chassis branch
 
+**[Timing diagnostics](wheel-checks/2026-12-21/DIAGNOSTICS.md)** (`5dc03bc`)
+
+The CANivore worker samples bus status independently about ten times per
+second. Two receiver wrappers summarize 50 tables at a time. Only the main
+thread publishes diagnostics. No new SmartDashboard controls or writes to
+device configuration.
+
 **[Disabled capture update](wheel-checks/2026-12-20/TIMING.md)** - Deployed December 21, disabled checks only.
 WheelConfigReader serializes read-only CANcoder configuration requests on
 one daemon thread. The scheduler checks disable and the five-second deadline,

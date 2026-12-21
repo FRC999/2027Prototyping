@@ -7,6 +7,10 @@ tags: [testing, simulation, localization]
 
 # Driver practice at 422f6d3 | 2026-12-20
 
+**Current hardware**. [December 21 diagnostics](../MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md) cover
+the deployed `5dc03bc` build, 123 tests, two disabled simulation reviews
+and two disabled hardware reviews. Motion has not been qualified.
+
 **Later hardware evidence at `63a8056`** — [Four disabled wheel checks](../MechaRAMS%20vision%20system/wheel-checks/2026-12-20/README.md)
 show a peak 861.406 ms cycle on capture 3 and 20.369 ms on capture 4.
 The [Driver Station trace](../MechaRAMS%20vision%20system/wheel-checks/2026-12-20/TIMING.md)

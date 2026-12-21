@@ -1,0 +1,110 @@
+# Team 999 | December 21 timing checks after deployment
+
+**Next step for disabled calibration** Check the effect of one power cycle without
+moving the wheels. Compare the same four errors before redoing the mechanical
+alignment separately. Keep the Worlds offsets. No steering arm, enable,
+drive permission or camera configuration change was made.
+
+## What ran
+
+Source `5dc03bc` on the 2026 Worlds chassis. Compilation, 123 tests, JaCoCo,
+JAR and two disabled desktop REVIEWs passed. Installed and verified JAR
+SHA-256 `4bc494a92b20edae853d51ac6b916e8c8a98d95f3b496c6ddc163c1133345057`.
+The restart script's second stop attempt found the former process group
+already gone. Verified a new Java process, startup complete, dashboard
+reconnection and all new channels. The previous `23ede59` JAR was retained
+on the laptop and as `/home/lvuser/.wheel-23ede59.rollback`.
+Robot on blocks by mentor report. Driver Station attached and disabled,
+Test OFF, wheels stopped, manual drive unavailable, no brownout recorded.
+
+## Disabled wheel checks
+
+Both requests reached REVIEW. All eight configuration reads succeeded
+on attempt one. No -1003 in the accompanying DS event snapshot.
+
+| Wheel | First error (deg) | Repeat error (deg) | Change (deg) | First / repeat config read (ms) |
+|---|---:|---:|---:|---:|
+| FL 21 | -0.52734 | -0.52295 | +0.00439 | 12.312 / 8.544 |
+| FR 23 | +0.08789 | +0.07471 | -0.01318 | 8.617 / 7.488 |
+| BL 25 | -0.98877 | -1.00635 | -0.01758 | 10.343 / 7.726 |
+| BR 27 | +0.35156 | +0.35596 | +0.00439 | 9.544 / 9.508 |
+
+| Run | Start / finish in log (s) | Median loop (ms) | Peak (ms) | Over 20 ms |
+|---|---|---:|---:|---:|
+| First | 125.587213 / 126.313111 | 7.049 | 126.176 | 2 / 29 |
+| Repeat | 161.777669 / 162.353739 | 6.789 | 14.339 | 0 / 29 |
+
+First dispatch took a 126.176 ms cycle with 91.753 ms in the scheduler,
+4.266 ms in AdvantageKit and no GC. The first sample cycle after all four
+configuration reads took 52.737 ms. Both phases also ran late on the
+[prior build](../2026-12-20/TIMING.md). The capture began about two minutes
+after startup. Cold first use is plausible. Neither delay is explained by
+the measured CANcoder read times alone. The repeat checks sensor consistency.
+Mechanical forward still needs independent verification, particularly BL.
+
+## Timing and logging
+
+Separate the first 30 seconds from normal running. The first periodic
+timestamp is 6.010054 s. Its first loop was 575.866 ms. After the 30 s
+exclusion, 125 of 11,042 cycles exceeded 20 ms, ten exceeded 60 ms and
+eight exceeded 80 ms. Peak full cycle was 168.991 ms. Largest consecutive
+timestamp gap was 169.937 ms. No 800 ms loop recurred. A stall during
+motion could trip the existing 60 ms steering or 80 ms Teleop watchdog.
+Screen runs for timing faults before using them to judge drive or localization.
+
+- At 30 to 75 seconds of periodic operation, 28 of 2,225 cycles exceeded
+  20 ms. Median was 5.806 ms, peak 92.750 ms. At that peak, AdvantageKit
+  took 35.709 ms, drive telemetry took 21.324 ms, drive state retrieval
+  0.173 ms and gyro refresh 0.073 ms. Logger time exceeded half the full
+  cycle on 10 of 28 overruns. These are elapsed times including scheduling.
+- In the same relative window on the prior build, 34 of 2,226 cycles
+  exceeded 20 ms. WPILOG data record volume rose from 895 kB to 1,170 kB
+  with the extra probes. This is file data, not network throughput.
+  Two boots do not establish a causal effect. No logging was disabled.
+- A file receiver call reached 1,679.843 ms for the table at 174.897361 s.
+  The queue peaked at 81 tables and drained. Receiver work is asynchronous.
+  Its duration is not robot-loop duration. A nearby 156.580 ms loop included
+  53.072 ms of drive telemetry work and 61.498 ms after robotPeriodic.
+- At 185 to 225 seconds without live log transfers, median was 5.250 ms,
+  14 of 1,988 cycles exceeded 20 ms and peak was 100.245 ms. Of that peak,
+  92.185 ms followed robotPeriodic, including 32.388 ms reported by WPILib
+  for SmartDashboard. The remainder cannot be assigned to dashboard alone.
+- On the 168.991 ms cycle, 96.055 ms followed robotPeriodic. SmartDashboard
+  took 9.238 ms. Logging contributes to some overruns. The evidence does
+  not identify a single cause. If revisiting this, compare reduced nonessential
+  telemetry with the same scope, idle conditions and capture sequence.
+- CANivore load sampled at 40 to 46 percent after startup. Status, poll
+  failures, REC, TEC, TX-full and bus-off remained zero. No evidence of bus
+  saturation in these samples. Brief faults between polls remain possible.
+
+## Reading the evidence
+
+[Cycle data](diagnostic-cycles.csv) contains both complete capture windows
+and only over-20 ms idle rows after startup. Do not derive overall rates
+from this filtered file. Config metrics appear on the cycle consuming the
+worker result. Drive periodic is inside scheduler. State, gyro and drive
+telemetry are inside drive periodic. Station time is inside AfterScheduler.
+FrameworkAfter includes dashboard work and watchdog reporting. It is
+distinct from AfterScheduler. Bus samples come from an independent worker
+about every 100 ms. AgeMs reports sample age at publication.
+
+[Receiver windows](receiver-windows.csv) summarize 50 tables per receiver.
+Times cover putTable, not physical storage flush or actual network delivery.
+Peak table time identifies the source record and may precede processing.
+Only the latest completed summary is published if multiple windows elapse.
+Startup is included in this file. No dashboard widgets were added.
+
+Local copies in `C:\MechaRAMS\roboRIO-999-Backup-2026-12-21\timing-5dc03bc`
+include the predeployment baseline, rollback, DS events, raw WPILOG snapshots
+and `manifest.sha256`. Analysis uses `post-check-akit_26-12-21_18-43-24.wpilog`
+through the last complete cycle, SHA-256
+`d862278c496140af8892bfc7fbb8a84b2cb922ec5b07856d73c201821556bf30`.
+
+## Team priority
+
+Confirm wheel geometry and zeros, then review guarded steering on blocks
+and low-speed straight drive separately. Check travel scale, direction and
+stopping before driver practice. Bring up Pi B in isolation, verify camera
+identities, intrinsics at operating resolution with the ChArUco board, and
+all four mount transforms. Check localization at surveyed poses, headings
+and while driving on the measured six-tag field before autonomous routes.

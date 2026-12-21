@@ -2,9 +2,18 @@
 
 **Paste this into a new chat with the checkout open**
 
-> Read CONTINUE.md and follow the Team 999 restart checklist on codex/2026-worlds-measured-chassis. Read the December 21 timing investigation and four disabled wheel captures. Review deployed 23ede59, compare idle and capture timing where available, explain the remaining overruns and left-side alignment shift, then wait for me. Keep the existing offsets and all motion locks. Do not deploy, arm or enable.
+> Read CONTINUE.md and follow the Team 999 restart checklist on codex/2026-worlds-measured-chassis. Read the December 21 diagnostics for deployed 5dc03bc. Check for new captures. Summarize the next disabled power-only comparison, unresolved left alignment and logging delays, then wait for me. Keep the existing offsets and all motion locks. Do not deploy, arm or enable.
 
 ## Team 999 measured chassis | 2026-12-21
+
+**Current deployment**. Read the [disabled diagnostic results](MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md) first.
+`5dc03bc` is verified on Team 999. Both captures reached REVIEW. Maximum
+change was 0.018 degrees. Longest post-startup loop was 169 ms. Continue
+disabled calibration with a power cycle only, leaving all wheels untouched.
+Keep motion locked. Prioritize basic drive validation, then camera calibration
+and measured localization before autonomous driving.
+
+### Earlier December 21 evidence
 
 [Timing investigation and desktop fix](MechaRAMS%20vision%20system/wheel-checks/2026-12-20/TIMING.md) pairs
 the 861.406 ms cycle with a failed front-left CANcoder 21 configuration
