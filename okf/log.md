@@ -2,6 +2,9 @@
 
 ## 2026-12-21
 
+- Recorded [hands-off READY](../MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md)
+  through disable and the Phoenix recording gap. Steering remains untested.
+
 - Added the [power-only comparison](../MechaRAMS%20vision%20system/wheel-checks/2026-12-21/power-cycle.csv)
   and identified the disabled Xbox port check as next.
 

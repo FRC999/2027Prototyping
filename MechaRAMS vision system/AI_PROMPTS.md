@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## 2026-12-21 | Hands-off Test
+
+The operator saw READY with both bumpers released, observed no motion and
+disabled. Check the logs, explain the bumper interlock and guide the next step.
+
 ## 2026-12-21 | Power cycle
 
 The team reported REVIEW after cycling power without touching the wheels.

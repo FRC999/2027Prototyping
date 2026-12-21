@@ -1,9 +1,33 @@
 # Team 999 | December 21 timing checks after deployment
 
-**Next step**. Select Test while disabled for guarded steering preflight.
-Xbox port 0 and separate bumper transitions were verified. The power-only comparison is complete. Keep the Worlds offsets.
-No steering arm, enable, drive permission or camera configuration change
-was made.
+**Next step**. Follow [section 4](../../START_HERE_2026.md) on blocks
+for the first supervised steering-only request. Start again from disabled
+Test with a fresh capture and arm. Keep Worlds offsets and drive locked.
+
+## Hands-off Test after Xbox port 0 and separate bumper checks
+
+The operator reported no motion. Capture reached REVIEW with residuals
+FL -0.497, FR +0.083, BL -0.962 and BR +0.356 degrees. Robot log times
+in seconds were ARMED 492.364, READY 500.999 and disabled OFF 505.512.
+All 225 enabled ticks stayed READY with both bumpers released. No STEERING
+or guard fault. Peak full cycle was 20.257 ms and the longest interval
+between ticks was 26.787 ms. Minimum battery voltage was 12.404 V.
+
+Normal drive periodic telemetry holds its last values in enabled Test.
+Independent Phoenix samples showed NeutralOut, 0 V and zero velocity
+on all eight motors, green CANcoders and no sampled device faults.
+The largest sample gap was 271 ms without a matching robot loop pause.
+Owlet reported an incomplete tail on the active file snapshot. Complete
+records bracketed the test. Motor data cannot establish continuous
+coverage. Steering response, release under command and the steering
+watchdog remain untested.
+
+Local snapshots under timing-5dc03bc, SHA-256
+
+- ready-check-akit_26-12-21_18-55-25.wpilog
+  `6d7079acdbe255536bd4ce72d1f9935d7baead8c1ab6d8c004cb41a7e83c019d`
+- ready-canivore.hoot
+  `39b5cc038329f868d4e47b19bb8072d6b7689eafabcf37e204265806f0568cc6`
 
 ## What ran
 

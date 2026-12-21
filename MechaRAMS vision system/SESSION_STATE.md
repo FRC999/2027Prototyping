@@ -5,8 +5,10 @@
 [All three readings](wheel-checks/2026-12-21/power-cycle.csv) stayed
 within 0.058 degrees per wheel. Retain offsets. The mentor corrected port 0.
 Verified Xbox One, separate LB and RB presses and releases and no overlap.
-Next select Test while disabled. A new capture will be needed for the
-60-second review window. No arming or motion occurred.
+The subsequent [hands-off Test](wheel-checks/2026-12-21/DIAGNOSTICS.md)
+stayed READY through 225 cycles with both bumpers up and returned to OFF
+on disable. Next is supervised steering only on blocks after a fresh
+disabled capture and arm. Drive remains locked.
 
 ## 2026-12-21 | Diagnostic build deployed, two disabled REVIEWs
 

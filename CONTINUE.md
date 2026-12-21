@@ -2,16 +2,18 @@
 
 **Paste this into a new chat with the checkout open**
 
-> Read CONTINUE.md and follow the Team 999 restart checklist on codex/2026-worlds-measured-chassis. Read the December 21 diagnostics for deployed 5dc03bc. Check for new captures. Summarize the power-only results, Xbox port 0 check, remaining alignment and timing questions, then wait for me. Keep the existing offsets and all motion locks. Do not deploy, arm or enable.
+> Read CONTINUE.md and follow the Team 999 restart checklist on codex/2026-worlds-measured-chassis. Read the December 21 diagnostics for deployed 5dc03bc. Check for new captures. Summarize the power-only results, Xbox port 0 and hands-off READY checks, remaining alignment and timing questions, then wait for me. Keep the existing offsets and all motion locks. Do not deploy, arm or enable.
 
 ## Team 999 measured chassis | 2026-12-21
 
-**Current deployment**. Read the [disabled diagnostic results](MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md) first.
+**Current deployment**. Read the [diagnostic results](MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md) first.
 `5dc03bc` is verified on Team 999. Two captures and a power-only repeat
 reached REVIEW. The largest shift from either pre-cycle reading was 0.0572
 degrees or less. The roboRIO confirmed Xbox One on port 0 with independent
-bumper presses and releases. Next select Test while disabled. A fresh
-capture is needed before arming. Steering and drive remain untested.
+bumper presses and releases. Hands-off Test stayed READY for 4.513 s,
+then OFF on disable. Phoenix has a 271 ms sampling gap. No steering request
+or drive test yet. Next is a supervised steering-only check on blocks
+with a fresh capture and arm by the operator. See START_HERE_2026 section 4.
 Keep motion locked. Prioritize basic drive validation, then camera calibration
 and measured localization before autonomous driving.
 
