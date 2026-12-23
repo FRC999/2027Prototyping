@@ -37,6 +37,7 @@ public final class StaticCameraStation implements AutoCloseable {
   private double start, nextPanel;
   private long tick;
   private String previous = "", ack = "", done = "", error = "";
+  private boolean clearCapture, clearSnapshot;
   private int snapshotPart;
   private String snapshotId = "";
 
@@ -182,6 +183,7 @@ public final class StaticCameraStation implements AutoCloseable {
         if (!id.equals(snapshotId) || part != snapshotPart)
           throw new IllegalArgumentException("Restart snapshot transfer");
         log.accept(LOG + "Snapshot", message);
+        clearSnapshot = true;
         ack = id + ":" + snapshotPart++;
         return;
       }
@@ -215,7 +217,15 @@ public final class StaticCameraStation implements AutoCloseable {
     });
   }
 
+  // LogTable retains the last value. Do not carry large camera payloads into later logs or Teleop.
+  private void clearEvents() {
+    if (clearCapture) log.accept(LOG + "Capture", "");
+    if (clearSnapshot) log.accept(LOG + "Snapshot", "");
+    clearCapture = clearSnapshot = false;
+  }
+
   public void update(String logError, boolean logBusy) {
+    clearEvents();
     double now = Timer.getFPGATimestamp();
     try {
       request(table.getEntry("Request").getString(""), now);
@@ -230,6 +240,7 @@ public final class StaticCameraStation implements AutoCloseable {
         packing = null;
         String[] parts = ready.join();
         log.accept(LOG + "Capture", String.join(":", parts));
+        clearCapture = true;
         table.getEntry("Capture").setStringArray(parts);
         done = parts[0];
       }
@@ -249,6 +260,7 @@ public final class StaticCameraStation implements AutoCloseable {
 
   @Override public void close() {
     for (var f : feeds) f.raw.close();
+    clearEvents();
     table.getEntry("Panel").setString("");
     table.getEntry("Capture").setStringArray(new String[0]);
   }

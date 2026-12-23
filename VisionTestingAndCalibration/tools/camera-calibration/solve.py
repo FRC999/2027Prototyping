@@ -216,6 +216,21 @@ def intervals(views, groups, k, d, free, repetitions, noise):
             "sigma": np.sqrt(np.diag(cov)).tolist()}
 
 
+def initial_mount(rows, field, slot):
+    """Height seed from the approximate mount angles and observed rays, no manual height."""
+    angles = np.deg2rad([0., field["pitch"], field["yaw"][slot]])
+    xy = field["xy"][slot]
+    heights = []
+    for v in rows:
+        direction = rot(angles) @ v.ray
+        mid = v.points.mean(axis=0)
+        if np.linalg.norm(direction[:2]) > 1e-9:
+            heights.append(mid[2] - direction[2]*np.linalg.norm(mid[:2]-xy)/np.linalg.norm(direction[:2]))
+    if not heights:
+        raise ValueError("Need a nonvertical sight line")
+    return np.r_[xy, np.median(heights), angles]
+
+
 def solve_camera(doc, slot, repetitions):
     all_rows, field, name, k, d, issues = observations(doc, slot)
     reserved = {v.group for v in all_rows if v.validation}
@@ -224,19 +239,15 @@ def solve_camera(doc, slot, repetitions):
     groups = sorted({v.group for v in rows})
     if len(groups) < 2:
         raise ValueError("Only one placement. Capture another position.")
-    # Independent seed from the observed center elevation and approximate mount, no manual height.
-    angles = np.deg2rad([0., field["pitch"], field["yaw"][slot]])
-    xy = field["xy"][slot]
-    heights = []
-    for v in rows:
-        direction = rot(angles) @ v.ray
-        mid = v.points.mean(axis=0)
-        heights.append(mid[2] - direction[2]*np.linalg.norm(mid[:2]-xy)/np.linalg.norm(direction[:2]))
-    seed = np.r_[xy, np.median(heights), angles]
+    seed = initial_mount(rows, field, slot)
     free = fit(rows, k, d, seed)
     result = dict(name=name, free=(free*UNITS).tolist(), positions=len(groups),
                   ids=sorted({v.tag for v in rows}), issues=issues,
                   medianScatterPx=float(np.median([v.scatter for v in rows])))
+    if len({v.tag for v in rows}) == 1:
+        issues.append("One landmark only. Try another tag pair for a survey cross-check.")
+    if not any(v.tag in (21, 24) for v in rows):
+        issues.append("Try the high tags 21 and 24 for additional elevation spread.")
     measured = doc.get("heights", [])
     if slot < len(measured) and measured[slot] and measured[slot][0] is not None:
         z, sigma = measured[slot]
@@ -256,7 +267,7 @@ def solve_camera(doc, slot, repetitions):
         if len({v.group for v in train}) < 2:
             continue
         try:
-            mount = fit(train, k, d, seed)
+            mount = free if group in reserved else fit(train, k, d, initial_mount(train, field, slot))
         except ValueError:
             continue
         held = [v for v in all_rows if v.group == group]
@@ -284,7 +295,7 @@ def solve_camera(doc, slot, repetitions):
         if len(subset) == len(rows) or len({v.group for v in subset}) < 2:
             continue
         try:
-            shift = delta(fit(subset, k, d, free), free)
+            shift = delta(fit(subset, k, d, initial_mount(subset, field, slot)), free)
             result["omissions"].append(dict(ids=ids, change=shift.tolist()))
         except ValueError:
             continue

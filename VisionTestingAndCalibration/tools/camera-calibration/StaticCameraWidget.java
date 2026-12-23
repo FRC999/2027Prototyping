@@ -390,7 +390,10 @@ public final class StaticCameraWidget extends StaticWidget {
       if(!upload.isEmpty() && ack.equals(upload+":"+part)){
         if(++part==total){
           upload="";packed=null;
-          message("Robot acknowledged all parts. Close the log before downloading.");
+          if (!panel.path("logError").asText("").isEmpty() || panel.path("logBusy").asBoolean())
+            message("Log writer reports a problem. Check Session log and save again.");
+          else message(doc.has("results") ? "Robot acknowledged inputs and fits. Close log to download."
+              : "Robot acknowledged inputs only. Calculate poses to save fits.");
         } else sendPart();
       }
       liveRows();
@@ -457,7 +460,11 @@ public final class StaticCameraWidget extends StaticWidget {
     if(!feeds.getText().equals(line.toString())) feeds.setText(line.toString());
   }
 
-  private void toggleSelected(){ toggleCapture(Integer.parseInt(number.getText().trim())-1); }
+  private void toggleSelected(){
+    int position=Integer.parseInt(number.getText().trim());
+    if(position<1)throw new IllegalArgumentException("Choose a positive record number.");
+    toggleCapture(position-1);
+  }
 
   private void toggleCapture(int idx) {
     if(idx==-1){
@@ -495,7 +502,9 @@ public final class StaticCameraWidget extends StaticWidget {
     if(r.has("heightDifferenceMm"))
       out.append(fmt("\nFree Z minus measured height   %+.2f mm\n",r.get("heightDifferenceMm").asDouble()));
     if(!r.has("interval95"))out.append("Intervals unavailable. Vary position, distance and elevation.\n");
+    if(r.has("warning"))out.append(r.get("warning").asText()).append("\n");
     for(var issue:r.path("issues"))out.append(issue.asText()).append("\n");
+    out.append(fmt("Median within-capture scatter %.3f px%n",r.path("medianScatterPx").asDouble()));
     out.append("Positions ").append(r.path("positions")).append("   Tags ").append(r.path("ids")).append("\n");
     for(String key:List.of("validation","heldOut")){
       List<Double> errors=new ArrayList<>();
