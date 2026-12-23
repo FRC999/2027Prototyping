@@ -1,11 +1,10 @@
 # Continue the vision and driving research on another computer
 
-Updated October 12, 2026. This is the current entry point for the research and
-prototype commissioning work. It preserves conclusions and uncertainties without
-requiring this chat or the original PC. Robot source remains authoritative for
-implemented behavior; a recommendation is not a deployed change.
+For current four-camera work use the [2026 branch handoff](../CONTINUE.md).
+This October 12, 2026 archive preserves earlier research and commissioning notes.
+Robot source remains authoritative for implemented behavior.
 
-**Latest continuation:** [BLine laptop handoff](BLINE_LAPTOP_HANDOFF.md) includes
+**October continuation** — [BLine laptop handoff](BLINE_LAPTOP_HANDOFF.md) includes
 the implemented optional modes, verification state, checkout/build steps and
 next-assistant message. [BLine validation](BLINE_VALIDATION_TEST_PLAN.md) is the
 ordered desktop/physical comparison plan. Pull main; no manual code/doc copying.

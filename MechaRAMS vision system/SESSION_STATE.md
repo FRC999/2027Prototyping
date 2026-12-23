@@ -1,5 +1,12 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-23 | Laptop handoff
+
+Use the [restart prompt](../CONTINUE.md) and [OKF bundle](../okf/index.md)
+on `codex/vision-two-orange-pis-four-cameras`. The guide at `c83f056` and
+the desktop results below are the starting point. Physical calibration remains
+open. Reinstall both widgets on the new laptop. No robot code changed in this handoff.
+
 ## Static camera calibration | completed on codex/vision-two-orange-pis-four-cameras
 
 Read the [static camera calibration](STATIC_CAMERA_CALIBRATION.md) guide before hardware work. Robot capture b5c56a7,

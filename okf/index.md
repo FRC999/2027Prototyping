@@ -1,0 +1,17 @@
+---
+okf_version: "0.3"
+title: Team 999 four-camera vision testing
+description: Development state for the 2026 chassis with two Orange Pis on codex/vision-two-orange-pis-four-cameras.
+---
+
+# Team 999 vision testing
+
+This Open Knowledge Format bundle travels with the active Git branch.
+Check subsequent commits and the latest session entry when resuming.
+
+- [Resume development](resume.md)
+- [Robot, field and measurement conventions](robot.md)
+- [Verification and open hardware work](validation.md)
+- [Update log](log.md)
+
+The [continuation prompt](../CONTINUE.md) includes Windows setup and session transfer.

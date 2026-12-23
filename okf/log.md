@@ -1,0 +1,9 @@
+# Directory Update Log
+
+## 2026-12-23
+
+- Created the [branch handoff](../CONTINUE.md) and [bundle](index.md) for
+  `codex/vision-two-orange-pis-four-cameras` through guide commit `c83f056`.
+- Recorded the surveyed field (`da3acba`), camera slots (`a1074de`), capture
+  (`b5c56a7`), solver (`630464a`), widget (`f88b6b8`) and log and validation
+  refinements (`cd90784`). Physical calibration remains open.

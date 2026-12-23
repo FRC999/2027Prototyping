@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## 2026-12-23 | Cross-computer continuation
+
+Push the complete branch, including a [continuation prompt](../CONTINUE.md),
+so work can resume on a different laptop without this chat.
+
 ## Static camera workflow
 
 Implement the approved disabled Test capture and laptop calculations, including

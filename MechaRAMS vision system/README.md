@@ -3,6 +3,9 @@
 Research and design notes for the 2027 vision/localization effort, produced from a
 review of top FRC teams' public code (6328, 3467, 1768, 2910, 1678, 5687).
 
+Start with the [2026 branch handoff](../CONTINUE.md) and [current state](../okf/index.md)
+for four-camera calibration. Earlier research follows.
+
 ## Contents
 
 **BLine original-laptop continuation:** [October12 desktop screening](BLINE_DESKTOP_SCREENING_2026-10-12.md)

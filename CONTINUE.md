@@ -1,0 +1,71 @@
+# Continue Team 999 vision testing on another laptop
+
+Active branch **`codex/vision-two-orange-pis-four-cameras`**. Open the repository root
+in Codex so the robot project and research notes are both visible.
+
+## Paste this into the next chat
+
+> Resume Team 999's 2026 two-Orange-Pi, four-camera vision work. Check Git status,
+> branch and remote first. On a clean checkout of codex/vision-two-orange-pis-four-cameras
+> pull with --ff-only. If the branch differs or local edits conflict, report that
+> before changing anything. Read CONTINUE.md, VisionTestingAndCalibration/AGENTS.md,
+> okf/index.md and its linked notes, the newest entries in MechaRAMS vision system/SESSION_STATE.md,
+> STATIC_CAMERA_CALIBRATION.md and PHOTONVISION_FIELD_2026.md. Check for newer commits.
+> Tell me what was implemented, what was tested only in simulation and what remains
+> to measure. Start by proposing one next step for my review. Do not change code,
+> deploy or configure hardware until I approve that step. Preserve driving behavior.
+> Never infer approval for stops, interlocks, speed limits, extra checks or changes
+> to control behavior. Ask about unknown measurements. Keep hardcoded robot values
+> in Constants.java. Keep approved work in regular commits on this branch and update
+> the handoff when the state changes.
+
+## Get the correct branch
+
+From a parent directory on a new Windows laptop, run in PowerShell.
+
+```powershell
+git clone --single-branch --branch codex/vision-two-orange-pis-four-cameras https://github.com/FRC999/2027Prototyping.git
+Set-Location .\2027Prototyping
+git status -sb
+git log -1 --oneline
+```
+
+For an existing copy, check `git status -sb` first. On the correct, clean branch
+use `git pull --ff-only`. A default checkout of `main` has different history.
+The [October handoff](MechaRAMS%20vision%20system/RESEARCH_HANDOFF.md) and
+BLine notes are historical. The measured-chassis and trajectory branches are separate.
+This branch starts from `67d4dfbfd324eac7b93896b434facbb64842bac1`.
+
+## Restore the tools
+
+Install WPILib 2026 and 64-bit Python 3.13. Close SmartDashboard. From the repository
+root, run once per Windows account with internet available for Python dependencies.
+
+```powershell
+Set-Location .\VisionTestingAndCalibration
+.\tools\wheel-calibration\Install-WheelCalibration.ps1
+.\tools\camera-calibration\Install-StaticCamera.ps1
+```
+
+Open this project folder in WPILib VS Code. For offline review, run
+`.\tools\camera-calibration\Open-StaticCamera.ps1` from this same folder.
+For live setup, follow the [wheel widget guide](MechaRAMS%20vision%20system/WHEEL_CALIBRATION.md)
+and [static camera guide](MechaRAMS%20vision%20system/STATIC_CAMERA_CALIBRATION.md).
+Reinstall after widget or solver updates.
+
+Git carries the source, installers, survey, guides and tests. Windows extensions,
+Python environments and local captures stay on their respective machines.
+To continue a measurement session, copy its JSON from
+`%LOCALAPPDATA%\Team999\CameraCalibration\sessions` or transfer the closed WPILOG
+with the acknowledged snapshot. Choose **Session log → Open session or WPILOG…**.
+No physical four-camera calibration has been recorded for this handoff.
+
+## Where to pick up
+
+The [current evidence](okf/validation.md) covers desktop tests. The four production
+camera poses remain unset. When connected and authorized, identify the cameras,
+check the actual prints and [load the survey on both Pis](MechaRAMS%20vision%20system/PHOTONVISION_FIELD_2026.md).
+Verify each lens calibration before collecting disabled Test placements.
+Compare independent validation results before proposing any production changes.
+
+See the [portable knowledge bundle](okf/index.md) and [session history](MechaRAMS%20vision%20system/SESSION_STATE.md).
