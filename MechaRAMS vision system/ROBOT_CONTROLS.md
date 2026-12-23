@@ -1,5 +1,10 @@
 # VisionTestingAndCalibration Robot Controls
 
+**2026 vision setup.** Unmeasured cameras supply no poses. Normal manual
+Teleop has no dependency on the camera roster. Existing tests that seed from
+MultiTag still require a fresh pose. The legacy two-camera jitter control
+compares slots 0 and 1 only. [Field setup](PHOTONVISION_FIELD_2026.md).
+
 ## Wheel calibration on the 2026 chassis
 
 Select **Test** on Driver Station and leave it disabled. In SmartDashboard use

@@ -1,5 +1,10 @@
 # How the robot navigates a trajectory
 
+**2026 vision input.** Each measured mount supplies its own observation
+stream. Unmeasured slots stay empty. The four slots have equal initial trust.
+This leaves the existing vision-seeded path requirements in place.
+[Field and camera configuration](PHOTONVISION_FIELD_2026.md).
+
 ## Separate 2026 Test procedure
 
 In [wheel calibration](WHEEL_CALIBRATION.md), Test reserves the drivetrain

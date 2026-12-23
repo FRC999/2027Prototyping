@@ -1,5 +1,11 @@
 # AI Prompt Log
 
+## 2026-12-22 | Four new cameras on two Orange Pis
+
+Use the measured December 21 field. Start all four cameras with equal trust
+and keep each pose in Constants. Activate hardware and simulation only with
+measured mounts. No calibration redesign, drive changes or live uploads yet.
+
 ## 2026-12-22 | Test-only calibration
 
 Use a custom SmartDashboard widget during Driver Station Test. Capture 20

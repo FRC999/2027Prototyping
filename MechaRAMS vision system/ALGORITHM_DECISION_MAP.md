@@ -2,6 +2,10 @@
 
 # MechaRAMS • How the robot decides to drive
 
+**2026 vision setup** uses the [eight-tag survey](PHOTONVISION_FIELD_2026.md).
+The map width does not expand the legacy board test envelope. Missing
+mounts cannot supply a MultiTag seed and do not inhibit manual Teleop.
+
 **Test mode on the 2026 chassis** uses [wheel calibration](WHEEL_CALIBRATION.md).
 Drive and steering stay neutral. While disabled, 12 communicating devices and
 valid encoder readings allow capture. Motor fault warnings alone do not block it.

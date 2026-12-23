@@ -1,5 +1,12 @@
 # Architecture and Deployment
 
+## Current 2026 vision configuration
+
+The [December 21 field and Pi instructions](PHOTONVISION_FIELD_2026.md) supersede
+the original board setup. Four independent camera slots share the same initial
+trust. Each uses its measured mount in hardware and simulation once supplied.
+No positions, lens models, directions or Pi addresses have been inferred.
+
 ## 2026 Test mode
 
 [Wheel calibration](WHEEL_CALIBRATION.md) uses a laptop extension and a robot-side
@@ -192,10 +199,13 @@ important idea in the architecture — it is how we get most of 6328's benefit w
 ```mermaid
 flowchart LR
   subgraph PiA["Orange Pi A (PhotonVision)"]
-    CL["front-left cam"] --> PV["PhotonVision pipelines"]
-    CR["front-right cam"] --> PV
+    CL["Two cameras"] --> PV["PhotonVision pipelines"]
+  end
+  subgraph PiB["Orange Pi B (PhotonVision)"]
+    CB["Two cameras"] --> PVB["PhotonVision pipelines"]
   end
   PV -->|"NetworkTables results"| IOREAL["VisionIOPhotonVision"]
+  PVB -->|"NetworkTables results"| IOREAL
   subgraph RIO["roboRIO  (Java robot program, AdvantageKit)"]
     IOREAL --> VIS["Vision subsystem<br/>validate -> weight -> time-order"]
     VIS -->|"VisionConsumer<br/>fpgaToCurrentTime()"| EST["CTRE SwerveDrivetrain<br/>pose estimator"]
@@ -215,9 +225,9 @@ NetworkTables path. Everything downstream (fusion, control, logging) runs identi
 
 ## 1.4 Hardware baseline
 
-- **Coprocessor:** Orange Pi running PhotonVision (NOT a Mac mini). Start with **1 Pi**.
-- **Cameras:** **2** Arducam OV9782 (1280×800 global-shutter color USB2) to start. Code scales to **4
-  cameras / 2 Pis** (2 per Pi — the established-safe Orange Pi budget) by uncommenting two lines.
+- **Coprocessors** — Two Orange Pis running PhotonVision.
+- **Cameras** — Four new cameras. Confirm names, models, resolutions and mounting poses
+  on the actual chassis. Slots 0–3 are independent of location.
 - **roboRIO + CANivore:** runs the Java program, the 250 Hz odometry thread, fusion, and control.
 - **Important:** the 250 Hz figure is the roboRIO/CANivore odometry sampling rate (gyro + encoders over
   CAN FD). It is **not** a camera or Orange Pi rate — cameras run ~30–50 fps and are fused by timestamp
@@ -325,7 +335,7 @@ the first pass.)
   Drive, steer and coupling ratios are 6.03, 26.09090909 and 3.0. Steering uses kV 2.49
   with a 60 A stator limit. Drive slip current is 80 A. Steering offsets average the
   suggested rotations in the December 20 laser-aligned captures 3 and 4.
-- **Measured front-camera extrinsics (2026-08-12):** left translation `(0.152, +0.266, 0.420)` m
+- **Historical 2025 chassis extrinsics (2026-08-12):** left translation `(0.152, +0.266, 0.420)` m
   with rotation `(roll 0, pitch -18.88, yaw -14.80)` degrees; right translation
   `(0.152, -0.266, 0.435)` m with rotation `(roll 0, pitch -17.10, yaw +15.74)` degrees. Translation
   comes from physical measurements; pitch came from the squared-board solve. Right yaw was corrected
@@ -413,30 +423,22 @@ from hardware configuration.
 `PoseJitterAccumulator`. It freezes per-camera mean robot pose, population standard deviations in X/Y
 and unwrapped yaw, and peak-to-peak ranges. Camera0-minus-Camera1 signed X/Y, translation magnitude,
 and yaw separate systematic extrinsic disagreement from random scatter. Captures stop automatically
-when all connected cameras reach 100 samples or immediately when the robot leaves disabled mode.
+when slots 0 and 1 reach 100 samples or immediately when the robot leaves disabled mode.
+This legacy comparison has not been extended to the four-camera static calibration.
 
 Measurement validity has separate explicit controls: `CAMERA_STD_DEV_FACTORS` scales XY,
 `CAMERA_ANGULAR_STD_DEV_FACTORS` adds camera-specific theta weighting, and
 `CAMERA_ROTATION_TRUST_ENABLED` can make one camera's theta infinite-uncertainty without discarding its
 XY. These are configuration outputs in every log. They are not adapted automatically from moving data;
-changes require a stationary capture and one-variable validation. The front-right yaw is +15.74
-degrees after the measured 2026-08-24 two-camera correction; its measured XYZ and pitch are unchanged.
-
-The 2026-08-31 two-distance validation established the first non-neutral front-camera policy.
-Front-left XY and theta factors are `2.15` and `2.10` because its translation/yaw sigma ratios versus
-front-right repeated at `2.38/2.35` (far) and `1.93/1.87` (close). Front-right remains the lower-noise
-XY source, but its vision theta is disabled: its mean yaw shifted `0.47 degrees` across the roughly
-1 m X move versus only `0.05 degrees` for front-left. This preserves front-right XY, keeps front-left
-as the only MultiTag vision-heading source, and leaves gyro heading primary through estimator
-covariance. Camera transforms were not changed in the same step.
+all four 2026 slots use XY and angular factors of 1.0 and allow disabled MultiTag heading.
+The 2025 chassis had asymmetric weights and a front-right yaw correction. Those
+measurements apply only to the original cameras and hardware.
 
 After the first deployed 1 m validation (`657ac75a`), enabled fusion became explicitly XY-only for all
 cameras. The fused pose accumulated `2.71 degrees` more yaw change than integrated measured chassis
 omega, primarily during final deceleration, and this delayed the 1.8-degree completion gate until
 1.746 s. `FUSE_VISION_ROTATION_WHILE_ENABLED=false` makes gyro heading authoritative while enabled.
-Front-left remains rotation-eligible while disabled and still supplies the fresh accepted MultiTag
-pose used by the operator's manual seed; front-right remains ineligible. This separates manual absolute
-heading initialization from low-jitter heading propagation during motion.
+All four new cameras have the same disabled MultiTag seed eligibility.
 
 The `a0331c79` follow-up exposed a separate control-loop issue: two scheduler gaps reached roughly
 `0.20 s` when the next iteration handled 18 and 16 queued camera observations. A first attempt retained
@@ -609,18 +611,11 @@ active writer is forbidden because its open file would continue consuming space 
 
 ## 4.2 Orange Pi(s) (PhotonVision)
 
-Start with **1 Pi, 2 cameras**:
-
-1. Image/install PhotonVision; connect both Arducams.
-2. Name cameras exactly `front-left`, `front-right` (must match `VisionConstants`).
-3. Calibrate each camera at the test resolution (`CALIBRATION_AND_TEST_PROCESS.md` Stage 2).
-4. Set each camera's robot→camera transform from measured mounts (Stage 3).
-5. Load the custom layout `src/main/deploy/apriltags/mecharams-two-tag-layout.json`.
-6. Put the Pi on the robot network so the roboRIO receives NetworkTables.
-
-Scale to **4 cameras / 2 Pis** later: add `back-left`/`back-right` on a second Pi, uncomment the two IO
-lines in `RobotContainer`, and measure/confirm the `ROBOT_TO_BACK_*` transforms. Each Pi independently
-publishes — one Pi failing does not blind the robot.
+Use two Orange Pis and four globally unique camera names. Import the
+[surveyed practice field on each Pi](PHOTONVISION_FIELD_2026.md).
+Fill in each measured name and mount together in `VisionConstants.CAMERAS`.
+`RobotContainer` selects the hardware or simulation implementation for each
+configured slot. Empty slots keep their indices and produce no frames.
 
 ## 4.3 Driver/programming laptop
 
@@ -631,10 +626,10 @@ paths), and the PhotonVision web UI.
 
 | Item | Robot code | Physical / PhotonVision |
 | --- | --- | --- |
-| Camera names | `front-left`, `front-right` (+ `back-*` at 4 cams) | Must match exactly, globally unique |
-| Tag IDs / size | 1 and 2, 6.5 in (0.1651 m) | Printed tags |
-| Tag poses | `VisionConstants.CUSTOM_FIELD_LAYOUT` + deploy JSON | Board placement |
-| Camera transforms | `VisionConstants.ROBOT_TO_*` | Measured after mounting |
+| Camera names | `VisionConstants.CAMERAS` | Replace the placeholders with actual unique names |
+| Tag IDs | 19, 20, 21, 24, 29, 30, 31, 32 | December 21 practice field |
+| Tag poses | `VisionConstants.CUSTOM_FIELD_LAYOUT` | Import `practice-field.json` on both Pis |
+| Camera transforms | `VisionConstants.CAMERAS` | Measured after mounting |
 | CAN bus / Pigeon | `can` / ID 40 | 2026 Worlds chassis wiring |
 
 ---

@@ -1,5 +1,12 @@
 # Vision and Trajectory Test Plan
 
+## 2026 field
+
+Use the [eight-tag field import procedure](PHOTONVISION_FIELD_2026.md).
+The robot and both Pis must agree on the tag map. Camera positions await
+measurements. Historical board trajectory targets remain unchanged and have
+not been validated for this field. Static calibration is a separate design step.
+
 ## 2026 wheel zero check
 
 Use the [disabled Test procedure and desktop check](WHEEL_CALIBRATION.md).

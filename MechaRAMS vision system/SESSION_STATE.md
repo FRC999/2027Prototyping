@@ -1,5 +1,30 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-22 | Four-camera preparation complete
+
+On `codex/vision-two-orange-pis-four-cameras`, da3acba brought in the exact
+[survey](../VisionTestingAndCalibration/src/main/deploy/apriltags/practice-field.json)
+from 6c4110a, path `MechaRAMS vision system/field-surveys/2026-12-21/practice-field.json`.
+a1074de prepared four independent empty mounts in `VisionConstants.CAMERAS`.
+Equal initial XY and heading factors, disabled MultiTag heading eligible for all,
+gyro heading when enabled. The old front-left camera distance log was removed.
+Legacy board autonomous geometry is unchanged. Vision-seeded autos still need
+a fresh MultiTag start. No new drive stop or interlock.
+
+101 tests, JaCoCo and the wheel simulation passed. Separate desktop runs with
+zero active cameras, two synthetic mounts in slots 1 and 3 and four synthetic
+mounts checked startup and Teleop. Four cameras all reported pose solves.
+Disconnected cameras and injected nonfinite observations did not change
+the 5.21 m/s forward request or bumper scaling. Simulation logged startup
+joystick and loop overrun warnings. No synthetic mounts are in the robot configuration.
+No deploy, hardware verification or PhotonVision import occurred.
+
+**Continue here** — Review the [field import instructions](PHOTONVISION_FIELD_2026.md).
+Discuss the actual mount arrangement and the mentor's new SmartDashboard static
+calibration process before writing code for either. With the robot connected
+later, identify both Pis and all four actual names, models and operating
+resolutions. Do not infer any 2026 mounting pose from older hardware.
+
 ## 2026-12-22 | 2026 vision setup started
 
 Start at 5b83eb5. Bring over the December 21 eight-tag survey only. Prepare

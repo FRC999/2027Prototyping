@@ -1,5 +1,15 @@
 # MechaRAMS · Localization decisions
 
+## 2026 setup
+
+[Four camera slots and the eight-tag survey](PHOTONVISION_FIELD_2026.md)
+replace the prior camera geometry. Empty mounts produce no observations.
+Every measured camera starts with factors of 1.0, disabled MultiTag heading
+eligibility and XY-only fusion while enabled. Timestamp handling, quality
+checks and frame selection are unchanged.
+
+## Historical 2025 chassis measurements
+
 [Research handoff](RESEARCH_HANDOFF.md) preserves multi-distance test results and
 the flexible-board limitation. The actual PV Settings layout matches robot code;
 physical tag1 height/surface geometry does not match the nominal plane exactly.

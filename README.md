@@ -5,6 +5,8 @@ The earlier 2025 results remain available for reference.
 
 [2026 wheel calibration and SmartDashboard setup](MechaRAMS%20vision%20system/WHEEL_CALIBRATION.md)
 
+[2026 field import for both Orange Pis](MechaRAMS%20vision%20system/PHOTONVISION_FIELD_2026.md)
+
 **Continue research on another computer:**
 [Research handoff and current findings](MechaRAMS%20vision%20system/RESEARCH_HANDOFF.md).
 
