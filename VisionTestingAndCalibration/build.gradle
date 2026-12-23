@@ -121,6 +121,7 @@ jacocoTestCoverageVerification {
         rule {
             element = 'CLASS'
             includes = [
+                'frc.robot.subsystems.WheelCalibration',
                 'frc.robot.subsystems.vision.VisionPolicy',
                 'frc.robot.subsystems.vision.SingleTagTrigSolver',
                 'frc.robot.subsystems.vision.PoseJitterAccumulator',

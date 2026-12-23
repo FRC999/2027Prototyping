@@ -66,6 +66,17 @@ public final class Constants {
     public static final double SLOW_MODE_SCALE = 0.35;
   }
 
+  public static final class WheelCalibrationConstants {
+    private WheelCalibrationConstants() {}
+
+    public static final int SAMPLE_COUNT = 20;
+    public static final double MAX_ANGLE_AGE_SECONDS = 0.10;
+    public static final double MAX_STATUS_AGE_SECONDS = 1.0;
+    public static final double CONFIG_TIMEOUT_SECONDS = 0.10;
+    public static final double CONFIG_RETRY_SECONDS = 1.0;
+    public static final double DISPLAY_PERIOD_SECONDS = 0.10;
+  }
+
   public static final class SwerveConstants {
     private SwerveConstants() {}
 

@@ -1,5 +1,11 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-22 | Disabled Test wheel calibration started
+
+Starting from c12cca5. Add the approved read-only 20-sample capture and a
+Test-only SmartDashboard widget. Preserve all four offsets, normal driving
+and the existing right-bumper binding.
+
 ## 2026-12-22 | 2026 chassis settings on the original drive code
 
 Started from 67d4dfb on `codex/vision-two-orange-pis-four-cameras`. Scope is the
