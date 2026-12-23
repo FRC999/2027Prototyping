@@ -1,5 +1,23 @@
 # Architecture and Deployment
 
+## Static camera observations
+
+[Student procedure](STATIC_CAMERA_CALIBRATION.md). In disabled Test with a
+Driver Station attached, `Robot.disabledPeriodic` owns a temporary
+`StaticCameraStation`. Independent PhotonVision raw subscribers use the
+current packet schema. No configured mount is needed. This never drains
+the production IO queues. The station closes on leaving disabled Test.
+The laptop uses `Team999/StaticCamera` for mode-scoped requests,
+camera status and gzip/base64 transfers. WPILOG stores individual captures
+and chunked snapshots. These log events clear after one loop.
+
+The SmartDashboard extension saves session JSON on the laptop. The Python
+solver uses the surveyed tag corners transformed into robot coordinates,
+OpenCV projection and robust SciPy least squares. It compares free mounting
+geometry, diagonal-intersection bearings and a height-assisted fit.
+Intervals resample whole placements. Independent validation excludes repeat
+placements at the same center and heading. No result enters the estimator.
+
 ## Current 2026 vision configuration
 
 The [December 21 field and Pi instructions](PHOTONVISION_FIELD_2026.md) supersede

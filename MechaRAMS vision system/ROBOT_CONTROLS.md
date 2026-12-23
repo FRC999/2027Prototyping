@@ -1,5 +1,10 @@
 # VisionTestingAndCalibration Robot Controls
 
+For [static camera calibration](STATIC_CAMERA_CALIBRATION.md), select **Test** and stay **disabled**.
+Use **Team 999 Static Camera Calibration** in SmartDashboard. Enter bare corner
+X/Y in meters, one cardinal heading, and optional lens heights in mm. No
+controller binding, drive requirement or automatic pose application is involved.
+
 **2026 vision setup.** Unmeasured cameras supply no poses. Normal manual
 Teleop has no dependency on the camera roster. Existing tests that seed from
 MultiTag still require a fresh pose. The legacy two-camera jitter control

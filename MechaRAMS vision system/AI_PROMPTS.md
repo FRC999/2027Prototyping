@@ -1,5 +1,11 @@
 # AI Prompt Log
 
+## Static camera workflow
+
+Implement the approved disabled Test capture and laptop calculations, including
+multiple surveyed tags per frame, X/Y corner input in meters, measured heights,
+uncertainty, log snapshots and recovery. Preserve driving and fusion behavior.
+
 ## 2026-12-22 | Four new cameras on two Orange Pis
 
 Use the measured December 21 field. Start all four cameras with equal trust

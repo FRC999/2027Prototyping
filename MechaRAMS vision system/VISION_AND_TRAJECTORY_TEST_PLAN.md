@@ -1,5 +1,10 @@
 # Vision and Trajectory Test Plan
 
+[Static calibration](STATIC_CAMERA_CALIBRATION.md) uses separate raw feeds
+before configuring production mounts. Reserve unseen placements, compare
+height, fit uncertainty and known-heading XY error, then review tag omissions.
+The solver never changes drive commands, the field map or camera trust.
+
 ## 2026 field
 
 Use the [eight-tag field import procedure](PHOTONVISION_FIELD_2026.md).

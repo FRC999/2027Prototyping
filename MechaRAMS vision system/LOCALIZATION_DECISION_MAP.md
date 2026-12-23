@@ -1,5 +1,9 @@
 # MechaRAMS · Localization decisions
 
+[Static calibration](STATIC_CAMERA_CALIBRATION.md) can read unmounted slots
+in disabled Test without fusion. It fits all visible surveyed corners per
+stationary measurement. Its estimated covariance is diagnostic only.
+
 ## 2026 setup
 
 [Four camera slots and the eight-tag survey](PHOTONVISION_FIELD_2026.md)

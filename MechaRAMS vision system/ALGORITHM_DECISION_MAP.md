@@ -2,6 +2,10 @@
 
 # MechaRAMS • How the robot decides to drive
 
+[Static calibration](STATIC_CAMERA_CALIBRATION.md) has no drive decision.
+Raw optical observations feed the laptop solver only. No uncertainty estimate
+or camera check in that tool controls motion.
+
 **2026 vision setup** uses the [eight-tag survey](PHOTONVISION_FIELD_2026.md).
 The map width does not expand the legacy board test envelope. Missing
 mounts cannot supply a MultiTag seed and do not inhibit manual Teleop.

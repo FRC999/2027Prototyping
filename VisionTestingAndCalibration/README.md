@@ -3,6 +3,8 @@
 Java WPILib/CTRE/PhotonVision prototype now using the Team999 2026 chassis.
 Start with [wheel calibration and SmartDashboard setup](../MechaRAMS%20vision%20system/WHEEL_CALIBRATION.md).
 [2026 field import for both Orange Pis](../MechaRAMS%20vision%20system/PHOTONVISION_FIELD_2026.md).
+
+[Static camera calibration, ChArUco setup and log recovery](../MechaRAMS%20vision%20system/STATIC_CAMERA_CALIBRATION.md)
 Earlier reports cover the 2025 chassis.
 The sibling research area in this same repository is the durable source of
 calibration methodology, experiment results and algorithm rationale.

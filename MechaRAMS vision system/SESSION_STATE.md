@@ -1,5 +1,32 @@
 # Session State - VisionTestingAndCalibration
 
+## Static camera calibration | completed on codex/vision-two-orange-pis-four-cameras
+
+Read the [static camera calibration](STATIC_CAMERA_CALIBRATION.md) guide before hardware work. Robot capture b5c56a7,
+laptop solver 630464a, widget f88b6b8 and validation/log refinements cd90784.
+Use rear left, rear right, left rail and right rail as slots 0–3. The starting
+yaw guesses are +162°, −162°, +108° and −108°, all about 18° upward (−18°
+WPILib pitch). These are solver seeds only. Production poses remain empty.
+Measure one bare corner in meters, select a cardinal heading, capture up to
+30 frames per camera in disabled Test. Lens heights and optional 1σ values
+are in mm. Store the complete snapshot before closing and downloading the log.
+
+102 Java tests, JaCoCo, five laptop tests and the wheel/Teleop simulation passed.
+A local simulation with the actual SmartDashboard extension and robot JAR
+restored a saved session, captured a held-out position, calculated four fits
+and wrote a three-part snapshot. The WPILOG readback matched all 16 positions
+and results. The offline viewer read the same log. Teleop restored the full
+5.21 m/s forward request. Desktop startup logged a joystick warning and a
+20 ms overrun. No measured accuracy claims, robot deploy or Pi changes.
+
+**Continue on another laptop** — Check out this branch. Read STATIC_CAMERA_CALIBRATION.md,
+install the widget and transfer a session JSON or closed WPILOG separately.
+Identify the real camera names, verify per-camera intrinsics at operating
+resolution, confirm tag dimensions and import the December 21 survey on both
+Pis. Collect physical observations after authorized deployment. Inspect held-out
+errors and tag omissions before proposing changes to any mounts or trust.
+Keep driving behavior unchanged and obtain explicit approval for further changes.
+
 ## Static camera calibration started
 
 From d4c942e, implement one-corner laser reference in meters, cardinal

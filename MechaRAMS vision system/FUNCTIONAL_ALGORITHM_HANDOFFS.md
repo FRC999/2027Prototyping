@@ -1,5 +1,9 @@
 # How the robot navigates a trajectory
 
+The [static camera calibration](STATIC_CAMERA_CALIBRATION.md) solver is a separate disabled-Test measurement workflow.
+It outputs a report and copyable candidate constants. There is no control
+handoff to localization, path following or the drivetrain.
+
 **2026 vision input.** Each measured mount supplies its own observation
 stream. Unmeasured slots stay empty. The four slots have equal initial trust.
 This leaves the existing vision-seeded path requirements in place.

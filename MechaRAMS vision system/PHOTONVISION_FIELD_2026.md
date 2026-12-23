@@ -68,9 +68,10 @@ dimensions with the import file. The robot needs no file read at startup.
 The names are placeholders. Once a camera's name and pose are known, its
 entry becomes `measuredCamera(name, xM, yM, zM, rollDeg, pitchDeg, yawDeg)`.
 The reference is the chassis center projected onto the floor, with +X forward,
-+Y left and +Z up. Hardware and simulation use the same entries. Each empty
-slot produces no camera observations. Installing this field alone does not
-activate a camera or change how the drivetrain is commanded.
++Y left and +Z up. Empty slots make no contribution to normal localization.
+The [static camera calibration widget](STATIC_CAMERA_CALIBRATION.md) reads
+raw images' detected corner data separately in disabled Test before any pose
+is configured.
 
 All four cameras start with equal XY and rotation factors. The gyro supplies
 heading while enabled. Legacy vision-seeded autonomous tests still require a
