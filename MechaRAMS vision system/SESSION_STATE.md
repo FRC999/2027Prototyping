@@ -1,5 +1,11 @@
 # Session State - VisionTestingAndCalibration
 
+## Static camera calibration started
+
+From d4c942e, implement one-corner laser reference in meters, cardinal
+headings, independent 30-frame captures, persistent sessions, WPILOG snapshots
+and laptop-only fitting. Keep all four mounts unset and the drive unchanged.
+
 ## 2026-12-22 | Four-camera preparation complete
 
 On `codex/vision-two-orange-pis-four-cameras`, da3acba brought in the exact

@@ -252,6 +252,28 @@ public final class Constants {
             .withDriveRequestType(DriveRequestType.OpenLoopVoltage);
   }
 
+  public static final class StaticCalibrationConstants {
+    private StaticCalibrationConstants() {}
+    public static final String TABLE = "Team999/StaticCamera";
+    public static final String LOG = "Calibration/StaticCamera/";
+    public static final int FRAMES = 30;
+    public static final double CAPTURE_SECONDS = 3.0;
+    public static final double PANEL_SECONDS = 0.10;
+    public static final double LIVE_SECONDS = 0.5;
+    public static final int PART_LENGTH = 12000;
+    public static final int MAX_REQUEST_LENGTH = 24000;
+    public static final int MAX_NAME_LENGTH = 96;
+    // Initial survey guesses ONLY. Never connected to the drivetrain or vision estimator.
+    public static final String[] LABELS = {"Rear left", "Rear right", "Left rail", "Right rail"};
+    public static final double PITCH_DEG = -18.0;
+    public static final double[] YAW_DEG = {162.0, -162.0, 108.0, -108.0};
+    public static final double[][] APPROX_XY_METERS = {
+        {-SwerveConstants.WHEEL_BASE_METERS / 2, SwerveConstants.TRACK_WIDTH_METERS / 2},
+        {-SwerveConstants.WHEEL_BASE_METERS / 2, -SwerveConstants.TRACK_WIDTH_METERS / 2},
+        {0, SwerveConstants.FRAME_WIDTH_METERS / 2}, {0, -SwerveConstants.FRAME_WIDTH_METERS / 2}
+    };
+  }
+
   public static final class VisionConstants {
     private VisionConstants() {}
 

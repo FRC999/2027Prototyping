@@ -4,7 +4,9 @@ import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
 
+import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.wpilibj.DriverStation;
+import frc.robot.subsystems.vision.StaticCameraStation;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
@@ -27,6 +29,7 @@ public class Robot extends LoggedRobot {
   private Command autonomousCommand;
   private RobotContainer robotContainer;
   private final RotatingWPILOGWriter logWriter;
+  private StaticCameraStation cameraStation;
 
   public Robot() {
     Logger.recordMetadata("ProjectName", "VisionTestingAndCalibration");
@@ -68,6 +71,31 @@ public class Robot extends LoggedRobot {
         logWriter.getLastPurgeTimestampMicros() / 1_000_000.0);
     Logger.recordOutput("Logging/LastRotationError", logWriter.getLastError());
     Logger.recordOutput("Logging/ActiveLogPath", logWriter.getActiveLogPath());
+  }
+
+  @Override
+  public void disabledPeriodic() {
+    if (!DriverStation.isTest() || !DriverStation.isDSAttached()) {
+      closeCameraStation();
+      return;
+    }
+    try {
+      if (cameraStation == null)
+        cameraStation = new StaticCameraStation(NetworkTableInstance.getDefault(), Logger::recordOutput);
+      cameraStation.update(logWriter.getLastError(),
+          logWriter.isRotationPending() || logWriter.isPurgePending());
+    } catch (RuntimeException e) {
+      Logger.recordOutput(Constants.StaticCalibrationConstants.LOG + "Error", e.toString());
+    }
+  }
+
+  @Override public void disabledExit() { closeCameraStation(); }
+
+  private void closeCameraStation() {
+    if (cameraStation == null) return;
+    try { cameraStation.close(); }
+    catch (RuntimeException e) { DriverStation.reportWarning(e.toString(), false); }
+    cameraStation = null;
   }
 
   private void requestLogRotation() {
