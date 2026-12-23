@@ -82,6 +82,19 @@ class SolverTest(unittest.TestCase):
         self.assertLess(abs(r["free"][-1]-163),.3)
         self.assertLess(np.median([v["xyErrorMm"] for v in r["validation"]]),25)
 
+    def test_separate_validation_excludes_repeats(self):
+        import copy
+        doc = synthetic()
+        reserved = next(c for c in doc["captures"] if c["cameras"][0]["frames"])
+        doc["captures"].append(copy.deepcopy(reserved))
+        reserved["request"]["validation"] = True
+        for tag in reserved["cameras"][0]["frames"][0]["tags"]:
+            tag["uv"] = [v+4 for v in tag["uv"]]
+        r = solve.solve_camera(doc, 0, 0)
+        np.testing.assert_allclose(r["free"], TRUTH[0]*[1000,1000,1000,1,1,1], atol=.001)
+        self.assertEqual(len(r["heldOut"]), 1)
+        self.assertGreater(r["heldOut"][0]["errorPx"], 1)
+
     def test_incomplete_camera_independent(self):
         doc=synthetic()
         for cap in doc["captures"]:

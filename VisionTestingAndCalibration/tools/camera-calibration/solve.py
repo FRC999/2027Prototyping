@@ -5,7 +5,6 @@ from collections import defaultdict
 from dataclasses import dataclass, replace
 import gzip
 import json
-import math
 from pathlib import Path
 
 import cv2
@@ -62,7 +61,9 @@ def recover(path):
             req = cap["request"]
             sid = req["session"]
             doc = sessions.setdefault(sid, {"schema": 1, "session": sid, "captures": [],
-                                            "excluded": [], "heights": req.get("heights", [])})
+                                            "excluded": [], "heights": req.get("heights", []),
+                                            "names": req.get("names", [c["name"] for c in cap["cameras"]]),
+                                            "noise": req.get("noise", {})})
             if not any(c["request"]["id"] == uid for c in doc["captures"]):
                 doc["captures"].append(cap)
                 doc.pop("results", None)
@@ -95,6 +96,7 @@ class View:
     ray: np.ndarray
     range_m: float | None
     scatter: float
+    validation: bool
 
 
 def observations(doc, slot):
@@ -139,7 +141,8 @@ def observations(doc, slot):
             ranges = [s["range"] for s in samples if s.get("range", 0) > 0]
             views.append(View(group, tid, points, pix, ray/np.linalg.norm(ray),
                               float(np.median(ranges)) if ranges else None,
-                              float(np.median(np.linalg.norm(raw-pix, axis=2)))))
+                              float(np.median(np.linalg.norm(raw-pix, axis=2))),
+                              req.get("validation", False)))
     if not views:
         raise ValueError("; ".join(issues) or "No usable surveyed tag corners")
     field, name, k, d = reference
@@ -214,7 +217,10 @@ def intervals(views, groups, k, d, free, repetitions, noise):
 
 
 def solve_camera(doc, slot, repetitions):
-    rows, field, name, k, d, issues = observations(doc, slot)
+    all_rows, field, name, k, d, issues = observations(doc, slot)
+    reserved = {v.group for v in all_rows if v.validation}
+    # Repeats at the same reserved placement must stay out of the training set.
+    rows = [v for v in all_rows if v.group not in reserved]
     groups = sorted({v.group for v in rows})
     if len(groups) < 2:
         raise ValueError("Only one placement. Capture another position.")
@@ -244,8 +250,8 @@ def solve_camera(doc, slot, repetitions):
         issues.append("Bearings alone are underdetermined")
     result.update(intervals(rows, groups, k, d, free, repetitions, doc.get("noise", {})))
     # Omit entire placements, then estimate the unseen robot center from known heading and tag rays.
-    checks = []
-    for group in groups:
+    checks, independent = [], []
+    for group in groups + sorted(reserved):
         train = [v for v in rows if v.group != group]
         if len({v.group for v in train}) < 2:
             continue
@@ -253,7 +259,7 @@ def solve_camera(doc, slot, repetitions):
             mount = fit(train, k, d, seed)
         except ValueError:
             continue
-        held = [v for v in rows if v.group == group]
+        held = [v for v in all_rows if v.group == group]
         world = np.concatenate([v.points for v in held]) @ rot([0,0,group[2]]).T + [*group[:2],0.]
         uv = np.concatenate([v.pixels for v in held])
         def projection(robot_xy):
@@ -267,8 +273,10 @@ def solve_camera(doc, slot, repetitions):
         init = np.linalg.lstsq(A[:,:,:2].reshape(-1,2), np.einsum("ijk,ik->ij",A,rhs).ravel(),rcond=None)[0]
         estimated = least_squares(projection, init, loss="soft_l1")
         if estimated.success:
-            checks.append({"position":group, "xyErrorMm":float(1000*np.linalg.norm(estimated.x-group[:2])),
+            target = independent if group in reserved else checks
+            target.append({"position":group, "xyErrorMm":float(1000*np.linalg.norm(estimated.x-group[:2])),
                            "errorPx":float(np.sqrt(np.mean(projection(group[:2])**2)))})
+    result["heldOut"] = independent
     result["validation"] = checks
     result["omissions"] = []
     for ids in [(x,) for x in result["ids"]] + PAIRS:
