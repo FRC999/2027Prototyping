@@ -277,7 +277,7 @@ public final class Constants {
   public static final class VisionConstants {
     private VisionConstants() {}
 
-    // December 21 survey. The tag planes define the localization map, not the drivable area.
+    // Survey corrected December 23. The tag planes define the localization map.
     public static final String APRILTAG_LAYOUT_RESOURCE = "apriltags/practice-field.json";
     public static final double FIELD_LENGTH_METERS = 7.5;
     public static final double FIELD_WIDTH_METERS = 5.0;
@@ -421,11 +421,11 @@ public final class Constants {
     // VisionFieldTest compares every pose against the exact PhotonVision import file.
     public static final AprilTagFieldLayout CUSTOM_FIELD_LAYOUT = new AprilTagFieldLayout(
         List.of(
-            tag(19, 7.5, 1.022, 0.686, 180),
-            tag(20, 7.5, 0.667, 0.687, 180),
+            tag(19, 7.5, 0.989, 0.686, 180),
+            tag(20, 7.5, 0.633, 0.687, 180),
             tag(21, 4.638, 5.0, 1.222, -90),
             tag(24, 5.0, 5.0, 1.222, -90),
-            tag(29, 0.0, 3.021, 0.551, 0),
+            tag(29, 0.0, 3.021, 0.556, 0),
             tag(30, 0.0, 3.453, 0.556, 0),
             tag(31, 4.0, 0.0, 0.54, 90),
             tag(32, 3.5682, 0.0, 0.54, 90)),

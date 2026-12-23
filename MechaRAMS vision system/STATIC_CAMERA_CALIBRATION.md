@@ -1,7 +1,7 @@
 # 2026 static camera calibration
 
 Use the **bare 2026 chassis**, two Orange Pis, four PhotonVision cameras and the
-[December 21 eight-tag field](PHOTONVISION_FIELD_2026.md). Keep Driver Station
+[eight-tag field corrected December 23](PHOTONVISION_FIELD_2026.md). Keep Driver Station
 in **Test → Disabled** throughout each capture. No controller button or enable
 is required. The widget reads image observations independently of normal robot
 localization. It cannot command motion, write camera mounts or change fusion weights.

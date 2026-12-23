@@ -1,5 +1,23 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-23 | Practice field corrections
+
+After the first upload the team corrected tag 19 Y to 0.989 m, tag 20 Y to
+0.633 m and tag 29 Z to 0.556 m. Only those three coordinates changed.
+The compiled map and JSON agree. All 102 Java tests, the coverage gate,
+the build and five synthetic solver tests passed.
+
+Deployed in Test Disabled. The roboRIO JAR and JSON matched local SHA-256
+hashes. The running calibration panel and both PhotonVision v2026.3.4 hosts
+reported the same eight poses and 7.5 × 5 m dimensions after restart.
+All four cameras reconnected with unchanged lens calibration records at
+their streaming resolutions. See the [camera assignments](../okf/robot.md).
+Drive behavior and production poses are unchanged.
+
+The roboRIO had about 81 MiB free at verification. Back up closed logs
+before any approved cleanup. Start a fresh static placement session with
+the corrected survey. No physical camera poses were fitted during this update.
+
 ## 2026-12-23 | Laptop handoff
 
 Use the [restart prompt](../CONTINUE.md) and [OKF bundle](../okf/index.md)

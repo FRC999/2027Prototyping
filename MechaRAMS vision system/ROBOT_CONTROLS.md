@@ -4,6 +4,7 @@ For [static camera calibration](STATIC_CAMERA_CALIBRATION.md), select **Test** a
 Use **Team 999 Static Camera Calibration** in SmartDashboard. Enter bare corner
 X/Y in meters, one cardinal heading, and optional lens heights in mm. No
 controller binding, drive requirement or automatic pose application is involved.
+Start a new session for the corrected survey. Keep earlier captures with their original map.
 
 **2026 vision setup.** Unmeasured cameras supply no poses. Normal manual
 Teleop has no dependency on the camera roster. Existing tests that seed from

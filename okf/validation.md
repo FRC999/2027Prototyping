@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Verification and pending hardware work
-description: Desktop evidence through c83f056 and the first physical calibration steps.
+description: Desktop results, hardware survey verification and remaining calibration steps.
 tags: [simulation, calibration, validation]
 ---
 
@@ -15,10 +15,10 @@ reported a joystick warning and a 20 ms overrun. Physical accuracy remains unkno
 
 ## At the robot, after approval
 
-1. Identify both Pis and four unique camera names, slots, models, lenses, focus
-   and resolutions. Check each printed black square against the assumed 165.1 mm edge.
-2. Follow the [field import](../MechaRAMS%20vision%20system/PHOTONVISION_FIELD_2026.md)
-   and [calibration guide](../MechaRAMS%20vision%20system/STATIC_CAMERA_CALIBRATION.md).
+1. On December 23 the running roboRIO and both Pis matched all eight poses in
+   the corrected survey. Recheck the [camera assignments](robot.md) if hardware
+   changes. Check each printed black square against the assumed 165.1 mm edge.
+2. Follow the [calibration guide](../MechaRAMS%20vision%20system/STATIC_CAMERA_CALIBRATION.md).
    Reuse intrinsics only for the same camera, lens, focus and resolution.
    Otherwise calibrate each affected camera with ChArUco first.
 3. Collect laser-squared placements in disabled Test. Include independent

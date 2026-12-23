@@ -1,7 +1,7 @@
 # Load the 2026 practice field on both Orange Pis
 
-Use this procedure **later, when connected to the robot**. The December 21
-survey is already in the robot project. Deploying robot code does not configure
+Use this procedure when connected to the robot. The December 23 corrections
+are in the robot project. Deploying robot code does not configure
 PhotonVision. Import the field once per Orange Pi. Each Pi shares its field
 layout across its cameras.
 
@@ -23,6 +23,16 @@ localization coordinates. They do not describe clearance for driving.
 | Y = 5 m | 21, 24 | −Y |
 | X = 0 m | 29, 30 | +X |
 | Y = 0 m | 31, 32 | +Y |
+
+The December 23 corrections keep the same eight IDs and orientations. Check
+these center coordinates in meters to distinguish the updated survey from the
+first upload. Counting the tags alone cannot distinguish the two versions.
+
+| ID | X | Y | Z |
+|---|---:|---:|---:|
+| 19 | 7.500 | 0.989 | 0.686 |
+| 20 | 7.500 | 0.633 | 0.687 |
+| 29 | 0.000 | 3.021 | 0.556 |
 
 ## Import on the first Orange Pi
 

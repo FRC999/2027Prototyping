@@ -13,16 +13,21 @@ Joystick deadband is 5%. The original right bumper scales driving to 35%.
 The [wheel widget](../MechaRAMS%20vision%20system/WHEEL_CALIBRATION.md) checks
 12 devices and freezes 20-sample means in disabled Test.
 
-The [December 21 survey](../VisionTestingAndCalibration/src/main/deploy/apriltags/practice-field.json)
+The [survey corrected December 23](../VisionTestingAndCalibration/src/main/deploy/apriltags/practice-field.json)
 covers 7.5 m × 5 m between tag planes. IDs are 19, 20, 21, 24, 29, 30, 31 and 32.
 Use the [same field on both Pis](../MechaRAMS%20vision%20system/PHOTONVISION_FIELD_2026.md).
 
-| Camera slot | Mount | Initial yaw |
-| --- | --- | ---: |
-| 0 | Rear left | +162° |
-| 1 | Rear right | −162° |
-| 2 | Middle of left rail | +108° |
-| 3 | Middle of right rail | −108° |
+| Camera slot | Mount | Initial yaw | PhotonVision nickname | Operating resolution |
+| --- | --- | ---: | --- | --- |
+| 0 | Rear left | +162° | `Arducam_OV9281-999-03` | 1280 × 800 |
+| 1 | Rear right | −162° | `Arducam_OV9281-999-02` | 800 × 600 |
+| 2 | Middle of left rail | +108° | `Arducam_OV9782_USB_10` | 800 × 600 |
+| 3 | Middle of right rail | −108° | `Arducam_OV9281-999-01` | 800 × 600 |
+
+The team identified the slots by nickname suffix. The left cameras use
+`photonvision-left.local` and the right cameras use `photonvision-right.local`.
+The team estimates 185 mm for the rear lens centers and 175 mm for the sides.
+Confirm heights on the floor before using them as constraints.
 
 All look about 18° upward (WPILib pitch −18°). These are starting estimates.
 Production transforms are unset for hardware and simulation. Initial trust is equal.

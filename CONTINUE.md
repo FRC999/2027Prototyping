@@ -62,10 +62,11 @@ No physical four-camera calibration has been recorded for this handoff.
 
 ## Where to pick up
 
-The [current evidence](okf/validation.md) covers desktop tests. The four production
-camera poses remain unset. When connected and authorized, identify the cameras,
-check the actual prints and [load the survey on both Pis](MechaRAMS%20vision%20system/PHOTONVISION_FIELD_2026.md).
-Verify each lens calibration before collecting disabled Test placements.
+On December 23 the corrected survey matched the live roboRIO and both Pis.
+All four [camera slots](okf/robot.md) had lens calibrations at their operating
+resolutions. The four production poses remain unset. Before a new static session,
+check available log storage, confirm the printed tag sizes and verify the live
+feeds in disabled Test. See the [current evidence](okf/validation.md).
 Compare independent validation results before proposing any production changes.
 
 See the [portable knowledge bundle](okf/index.md) and [session history](MechaRAMS%20vision%20system/SESSION_STATE.md).

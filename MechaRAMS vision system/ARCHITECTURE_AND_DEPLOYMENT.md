@@ -20,7 +20,7 @@ placements at the same center and heading. No result enters the estimator.
 
 ## Current 2026 vision configuration
 
-The [December 21 field and Pi instructions](PHOTONVISION_FIELD_2026.md) supersede
+The [corrected field and Pi instructions](PHOTONVISION_FIELD_2026.md) supersede
 the original board setup. Four independent camera slots share the same initial
 trust. Each uses its measured mount in hardware and simulation once supplied.
 No positions, lens models, directions or Pi addresses have been inferred.
@@ -645,7 +645,7 @@ paths), and the PhotonVision web UI.
 | Item | Robot code | Physical / PhotonVision |
 | --- | --- | --- |
 | Camera names | `VisionConstants.CAMERAS` | Replace the placeholders with actual unique names |
-| Tag IDs | 19, 20, 21, 24, 29, 30, 31, 32 | December 21 practice field |
+| Tag IDs | 19, 20, 21, 24, 29, 30, 31, 32 | Practice field corrected December 23 |
 | Tag poses | `VisionConstants.CUSTOM_FIELD_LAYOUT` | Import `practice-field.json` on both Pis |
 | Camera transforms | `VisionConstants.CAMERAS` | Measured after mounting |
 | CAN bus / Pigeon | `can` / ID 40 | 2026 Worlds chassis wiring |

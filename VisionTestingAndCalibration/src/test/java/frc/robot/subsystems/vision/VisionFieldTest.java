@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 class VisionFieldTest {
   @Test
-  void robotAndPhotonVisionUseTheSameDecember21Survey() throws IOException {
+  void robotAndPhotonVisionUseTheSamePracticeSurvey() throws IOException {
     var survey = new AprilTagFieldLayout(
         Path.of("src/main/deploy", VisionConstants.APRILTAG_LAYOUT_RESOURCE));
     var robot = VisionConstants.CUSTOM_FIELD_LAYOUT;
@@ -24,6 +24,10 @@ class VisionFieldTest {
     assertEquals(Set.of(19, 20, 21, 24, 29, 30, 31, 32),
         survey.getTags().stream().map(t -> t.ID).collect(Collectors.toSet()));
     assertEquals(survey.getTags().size(), robot.getTags().size());
+    // Pin the three remeasurements even if both copies regress together.
+    assertEquals(0.989, survey.getTagPose(19).orElseThrow().getY(), 1e-12);
+    assertEquals(0.633, survey.getTagPose(20).orElseThrow().getY(), 1e-12);
+    assertEquals(0.556, survey.getTagPose(29).orElseThrow().getZ(), 1e-12);
     for (var tag : survey.getTags()) {
       var actual = robot.getTagPose(tag.ID).orElseThrow();
       assertEquals(tag.pose.getTranslation(), actual.getTranslation(), "Tag " + tag.ID);

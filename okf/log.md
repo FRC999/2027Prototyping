@@ -2,6 +2,9 @@
 
 ## 2026-12-23
 
+- Corrected tags 19, 20 and 29. Verified the [field and camera assignments](robot.md)
+  against the live systems and recorded the [remaining work](validation.md).
+
 - Created the [branch handoff](../CONTINUE.md) and [bundle](index.md) for
   `codex/vision-two-orange-pis-four-cameras` through guide commit `c83f056`.
 - Recorded the surveyed field (`da3acba`), camera slots (`a1074de`), capture

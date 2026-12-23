@@ -8,7 +8,8 @@ The solver never changes drive commands, the field map or camera trust.
 ## 2026 field
 
 Use the [eight-tag field import procedure](PHOTONVISION_FIELD_2026.md).
-The robot and both Pis must agree on the tag map. Camera positions await
+Compare all eight tag poses on the running robot and both Pis. Verify the
+updated Y values for 19 and 20 and Z for 29 even if the IDs match. Camera positions await
 measurements. Historical board trajectory targets remain unchanged and have
 not been validated for this field. Static calibration is a separate design step.
 

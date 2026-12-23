@@ -1,5 +1,11 @@
 # AI Prompt Log
 
+## 2026-12-23 | Practice field corrections
+
+Set tag 19 Y to 0.989 m, tag 20 Y to 0.633 m and tag 29 Z to 0.556 m.
+Deploy to the roboRIO, import the corrected survey on both Orange Pis,
+verify all three devices and push the branch to GitHub.
+
 ## 2026-12-23 | Cross-computer continuation
 
 Push the complete branch, including a [continuation prompt](../CONTINUE.md),
