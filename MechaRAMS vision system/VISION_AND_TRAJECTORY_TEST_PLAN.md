@@ -1,5 +1,10 @@
 # Vision and Trajectory Test Plan
 
+**2026 frame geometry.** RelativeLocalizationCheck now uses the centered bare
+frame width of 0.6985 m and center-to-rear distance of 0.34925 m. The measured
+pivot spans are 0.567 m left to right and 0.565 m front to back. Earlier run
+records below retain the dimensions used for those runs.
+
 ## Optional BLine comparison - October 12
 
 [BLine validation plan](BLINE_VALIDATION_TEST_PLAN.md) is the new implementation's

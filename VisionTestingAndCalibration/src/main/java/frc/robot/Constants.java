@@ -44,9 +44,8 @@ import edu.wpi.first.units.measure.Voltage;
  *
  * <p>Idea traceability:
  *
- * <p>- Team 999 2025 robot code: The CAN bus name, Pigeon ID, motor IDs, CANCoder IDs, module
- * offsets, and drive inversion flags come from the 2025 chassis because this prototype is intended
- * to run on that robot.
+ * <p>- Team 999 2026 Worlds drivetrain with measured pivot spacing and laser-aligned
+ * CANcoder offsets from December 20, 2026.
  *
  * <p>- CTRE Phoenix 6 examples: The swerve constants are expressed through CTRE's
  * {@link SwerveModuleConstantsFactory} and {@link SwerveDrivetrainConstants}, matching the Phoenix
@@ -63,7 +62,7 @@ public final class Constants {
     private OperatorConstants() {}
 
     public static final int DRIVER_CONTROLLER_PORT = 0;
-    public static final double STICK_DEADBAND = 0.08;
+    public static final double STICK_DEADBAND = 0.05;
     public static final double SLOW_MODE_SCALE = 0.35;
   }
 
@@ -95,30 +94,28 @@ public final class Constants {
     public static final double PIGEON_YAW_RATE_UPDATE_FREQUENCY_HZ = 100.0;
     public static final double POSE_HISTORY_SECONDS = 0.6;
 
-    /**
-     * 2025 chassis geometry. These values are intentionally conservative placeholders until the
-     * actual center-to-center module spacing is remeasured on the robot.
-     */
-    public static final double TRACK_WIDTH_METERS = 0.4572;
-    public static final double WHEEL_BASE_METERS = 0.4572;
+    // Steering pivot spans and centered bare frame, measured on the 2026 Worlds chassis.
+    public static final double TRACK_WIDTH_METERS = 0.567;
+    public static final double WHEEL_BASE_METERS = 0.565;
+    public static final double FRAME_WIDTH_METERS = 0.6985;
+    public static final double FRAME_LENGTH_METERS = 0.6985;
     public static final double MAX_SPEED_METERS_PER_SECOND = 5.21;
     public static final double MAX_ANGULAR_RATE_RADIANS_PER_SECOND = 2.0 * Math.PI;
     public static final double DRIVE_DEADBAND_RATIO = 0.04;
     public static final double ROTATION_DEADBAND_RATIO = 0.05;
 
     /**
-     * 2025 CANivore bus. The hoot log path enables CTRE low-level signal capture during bring-up.
+     * 2026 CANivore bus. The hoot log path enables CTRE low-level signal capture during bring-up.
      *
      * <p>Idea traceability: CTRE Phoenix 6 examples use CANBus objects and hoot logging as the
      * vendor-supported path for debugging device traffic and sim replay.
      */
-    public static final CANBus CAN_BUS = new CANBus("canivore1", "./logs/vision-test.hoot");
+    public static final CANBus CAN_BUS = new CANBus("can", "./logs/vision-test.hoot");
     public static final int PIGEON_ID = 40;
     public static final Pigeon2Configuration PIGEON_CONFIGS = null;
 
     /**
-     * Initial closed-loop gains for SDS MK4 L3 steering. These are startup values, not final
-     * characterization output.
+     * Initial closed-loop steering gains for the 2026 Worlds chassis.
      *
      * <p>Idea traceability: CTRE generated swerve projects keep gains in the module factory so each
      * module is created consistently.
@@ -128,7 +125,7 @@ public final class Constants {
         .withKI(0.0)
         .withKD(0.5)
         .withKS(0.1)
-        .withKV(1.59)
+        .withKV(2.49)
         .withKA(0.0)
         .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseClosedLoopSign);
 
@@ -157,21 +154,13 @@ public final class Constants {
                 .withStatorCurrentLimitEnable(true));
     public static final CANcoderConfiguration CANCODER_INITIAL_CONFIGS = new CANcoderConfiguration();
 
-    /** SDS MK4 L3 drive ratio. Confirm against final installed gearing before competition use. */
-    public static final double DRIVE_GEAR_RATIO = 6.12;
-    public static final double STEER_GEAR_RATIO = 12.8;
-    public static final double COUPLE_RATIO = 3.5714285714285716;
-    /**
-     * Effective loaded wheel radius measured from straight-line robot travel on 2026-08-10.
-     *
-     * <p>With the previous 2.000 in value, odometry reported 1.00/2.00 m while the robot physically
-     * traveled 1.05/2.10 m. The repeatable 1.05 actual/reported ratio gives 2.000 * 1.05 = 2.100 in.
-     * Revalidate over several distances after deployment; this is an empirical rolling radius, not a
-     * nominal wheel-diameter claim.
-     */
-    public static final Distance WHEEL_RADIUS = Inches.of(2.1);
+    public static final double DRIVE_GEAR_RATIO = 6.03;
+    public static final double STEER_GEAR_RATIO = 26.09090909090909;
+    public static final double COUPLE_RATIO = 3.0;
+    // Worlds rolling radius, pending a new travel measurement on the current wheels.
+    public static final Distance WHEEL_RADIUS = Inches.of(2.0 * 0.97883494);
     public static final Current SLIP_CURRENT = Amps.of(80.0);
-    public static final LinearVelocity SPEED_AT_12_VOLTS = MetersPerSecond.of(MAX_SPEED_METERS_PER_SECOND);
+    public static final LinearVelocity SPEED_AT_12_VOLTS = MetersPerSecond.of(5.12064);
     public static final MomentOfInertia STEER_INERTIA = KilogramSquareMeters.of(0.01);
     public static final MomentOfInertia DRIVE_INERTIA = KilogramSquareMeters.of(0.01);
     public static final Voltage STEER_FRICTION_VOLTAGE = Volts.of(0.2);
@@ -208,7 +197,7 @@ public final class Constants {
             .withPigeon2Configs(PIGEON_CONFIGS);
 
     /**
-     * One physical swerve module from the 2025 chassis.
+     * One physical swerve module from the 2026 chassis.
      *
      * <p>The record keeps electrical identity, measured steering offset, motor inversions, and
      * module location together so the CTRE factory cannot accidentally mix constants from different
@@ -225,22 +214,23 @@ public final class Constants {
         double xMeters,
         double yMeters) {}
 
+    // Mean of suggested_rot in laser-aligned captures 3 and 4 (2026-12-20, 69fbaac).
     public static final ModuleConfig FRONT_LEFT = new ModuleConfig(
-        3, 4, 31, 0.022582890625, false, false, false,
+        11, 12, 21, -0.471130371094, false, false, false,
         WHEEL_BASE_METERS / 2.0, TRACK_WIDTH_METERS / 2.0);
     public static final ModuleConfig FRONT_RIGHT = new ModuleConfig(
-        1, 2, 30, -0.3797604921875, true, false, false,
+        13, 14, 23, -0.497979736328, true, false, false,
         WHEEL_BASE_METERS / 2.0, -TRACK_WIDTH_METERS / 2.0);
     public static final ModuleConfig BACK_LEFT = new ModuleConfig(
-        7, 8, 33, 0.421386796875, false, false, false,
+        15, 16, 25, 0.005737304688, false, false, false,
         -WHEEL_BASE_METERS / 2.0, TRACK_WIDTH_METERS / 2.0);
     public static final ModuleConfig BACK_RIGHT = new ModuleConfig(
-        5, 6, 32, 0.088256890625, true, false, false,
+        17, 18, 27, 0.000488281250, true, false, false,
         -WHEEL_BASE_METERS / 2.0, -TRACK_WIDTH_METERS / 2.0);
 
     /**
      * Default teleop drive request. It is open-loop voltage for a forgiving first bring-up on the
-     * 2025 chassis; precise trajectory control uses separate robot-speed requests in
+     * 2026 chassis. Precise trajectory control uses separate robot-speed requests in
      * {@code DriveSubsystem}.
      */
     public static final SwerveRequest.FieldCentric FIELD_CENTRIC_REQUEST =

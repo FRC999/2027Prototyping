@@ -1,5 +1,17 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-22 | 2026 chassis settings on the original drive code
+
+Started from 67d4dfb on `codex/vision-two-orange-pis-four-cameras`. Scope is the
+approved 2026 drivetrain and PathPlanner values, laser-pair offsets, centered
+frame geometry and 5% joystick deadband. Preserved the original right-bumper scaling.
+
+Verified against captures 3 and 4 from 69fbaac. Build, 95 tests and JaCoCo passed.
+Desktop simulation confirmed the frame defaults, joystick deadband, half and full
+forward requests, and 35% translation and rotation while holding RB. Releasing RB
+restored full commands. Simulated CAN freshness warnings and loop overruns appeared.
+No hardware deployment or physical verification of steering or straight travel.
+
 ## 2026-10-12 original-laptop BLine continuation completed
 
 Mentor: pull the repository and perform BLINE_LAPTOP_HANDOFF.md instructions.

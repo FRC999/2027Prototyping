@@ -310,9 +310,11 @@ the first pass.)
   under CTRE's default `OpenLoopVoltage` mode.
 - **PathPlanner:** `AutoBuilder.configure(...)` wires pose/reset/speeds/output once, with CTRE force
   feedforwards passed through.
-- **Measured distance scale (2026-08-10):** effective wheel radius is 2.100 in / 0.05334 m in both
-  CTRE and PathPlanner. This replaces the nominal 2.000 in value after 1 m and 2 m tests both measured
-  +5% physical travel. Revalidate after wheel/tread changes.
+- **2026 chassis:** measured track 0.567 m and wheelbase 0.565 m. CTRE and PathPlanner
+  use a provisional Worlds rolling radius of 0.049724814952 m and 5.12064 m/s at 12 V.
+  Drive, steer and coupling ratios are 6.03, 26.09090909 and 3.0. Steering uses kV 2.49
+  with a 60 A stator limit. Drive slip current is 80 A. Steering offsets average the
+  suggested rotations in the December 20 laser-aligned captures 3 and 4.
 - **Measured front-camera extrinsics (2026-08-12):** left translation `(0.152, +0.266, 0.420)` m
   with rotation `(roll 0, pitch -18.88, yaw -14.80)` degrees; right translation
   `(0.152, -0.266, 0.435)` m with rotation `(roll 0, pitch -17.10, yaw +15.74)` degrees. Translation
@@ -623,7 +625,7 @@ paths), and the PhotonVision web UI.
 | Tag IDs / size | 1 and 2, 6.5 in (0.1651 m) | Printed tags |
 | Tag poses | `VisionConstants.CUSTOM_FIELD_LAYOUT` + deploy JSON | Board placement |
 | Camera transforms | `VisionConstants.ROBOT_TO_*` | Measured after mounting |
-| CAN bus / Pigeon | `canivore1` / ID 40 | 2025 chassis wiring |
+| CAN bus / Pigeon | `can` / ID 40 | 2026 Worlds chassis wiring |
 
 ---
 

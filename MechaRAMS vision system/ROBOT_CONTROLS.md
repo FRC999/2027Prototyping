@@ -183,6 +183,11 @@ signals remain available. All are automatically captured in WPILOG; layout selec
 
 ## Driving
 
+The 2026 chassis uses the original linear field-relative controls with a 5%
+joystick deadband. Full stick requests 5.21 m/s or 360°/s. Holding the right
+bumper scales driver inputs to 35%. Releasing it restores the full range.
+During drive-and-aim the bumper scales translation only.
+
 | Control | Action |
 | --- | --- |
 | Left stick Y | Field-relative forward/back drive |

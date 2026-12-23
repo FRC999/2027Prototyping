@@ -55,10 +55,9 @@ public final class RelativeLocalizationCheck extends SubsystemBase {
     this.lastResetTime = lastResetTime;
     this.stationary = stationary;
     included = new boolean[vision.getCameraCount()];
-    // Measured prototype edge-to-wheel-center = 0.075m on both sides (mentor).
-    // Editable diagnostic geometry; never changes drivetrain/module geometry.
-    SmartDashboard.putNumber(UI + "RearFrameWidthMeters", SwerveConstants.TRACK_WIDTH_METERS + 0.150);
-    SmartDashboard.putNumber(UI + "CenterToRearFrameMeters", SwerveConstants.WHEEL_BASE_METERS / 2 + 0.075);
+    // Rear-corner measurements use the centered bare frame.
+    SmartDashboard.putNumber(UI + "RearFrameWidthMeters", SwerveConstants.FRAME_WIDTH_METERS);
+    SmartDashboard.putNumber(UI + "CenterToRearFrameMeters", SwerveConstants.FRAME_LENGTH_METERS / 2.0);
     for (int i = 0; i < included.length; i++) {
       SmartDashboard.putBoolean(UI + "IncludeCamera" + i, true);
     }

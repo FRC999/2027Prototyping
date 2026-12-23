@@ -1,5 +1,12 @@
 # AI Prompt Log
 
+## 2026-12-22 | Measured chassis on the original vision branch
+
+Use the two laser-aligned captures for steering offsets, measured 2026 chassis
+geometry and IDs, the approved motor and PathPlanner values, 60 A steering
+and 5% joystick deadband. Keep the original right bumper at 35% while held.
+Use the centered frame for rear-corner localization. No new control logic.
+
 ## 2026-10-12 original laptop resumes BLine handoff
 
 Mentor: "Ok, I did work on the other computer. Now you can pull the repo back.
