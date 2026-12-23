@@ -22,9 +22,8 @@ import org.junit.jupiter.api.Test;
 class SingleTagTrigSolverTest {
   private static final double EPS = 1e-9;
 
-  /** The tag from the real layout, so tests exercise the actual board geometry. */
-  private static final Pose3d TAG =
-      VisionConstants.CUSTOM_FIELD_LAYOUT.getTagPose(VisionConstants.LEFT_BOARD_TAG_ID).orElseThrow();
+  /** West-facing tag on the surveyed field. */
+  private static final Pose3d TAG = VisionConstants.CUSTOM_FIELD_LAYOUT.getTagPose(19).orElseThrow();
 
   /** Exact camera-to-tag transform for a ground-truth robot pose and camera mount. */
   private static Transform3d groundTruthCameraToTag(Pose2d robotPose, Transform3d robotToCamera) {

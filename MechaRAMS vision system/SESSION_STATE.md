@@ -1,5 +1,12 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-22 | 2026 vision setup started
+
+Start at 5b83eb5. Bring over the December 21 eight-tag survey only. Prepare
+four equal-trust camera slots in Constants, pending measured poses for both
+hardware and simulation. Defer static calibration and the actual Pi uploads.
+Keep the current driving commands and old autonomous test geometry unchanged.
+
 ## 2026-12-22 | Wheel calibration implemented on codex/vision-two-orange-pis-four-cameras
 
 The [student guide](WHEEL_CALIBRATION.md) covers installation, disabled Test,

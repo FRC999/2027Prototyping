@@ -254,21 +254,14 @@ public final class Constants {
   public static final class VisionConstants {
     private VisionConstants() {}
 
-    /**
-     * Custom two-tag layout for the offseason tag board.
-     *
-     * <p>Idea traceability: instead of relying on a season field layout, this prototype uses a
-     * deployable layout file and an identical in-code layout. That follows the calibration-board
-     * style used by many teams when they want a repeatable indoor localization target before the
-     * real field exists.
-     */
-    public static final String APRILTAG_LAYOUT_RESOURCE = "apriltags/mecharams-two-tag-layout.json";
-    public static final double FIELD_LENGTH_METERS = 8.0;
-    public static final double FIELD_WIDTH_METERS = 4.0;
-    public static final double TAG_BOARD_X_METERS = 6.0;
+    // December 21 survey. The tag planes define the localization map, not the drivable area.
+    public static final String APRILTAG_LAYOUT_RESOURCE = "apriltags/practice-field.json";
+    public static final double FIELD_LENGTH_METERS = 7.5;
+    public static final double FIELD_WIDTH_METERS = 5.0;
     public static final double TAG_SIZE_METERS = 0.1651;
-    public static final int LEFT_BOARD_TAG_ID = 1;
-    public static final int RIGHT_BOARD_TAG_ID = 2;
+
+    // Legacy board-based auto tests retain their original geometry, independent of the new survey.
+    public static final double TAG_BOARD_X_METERS = 6.0;
 
     /*
      * Camera roster. RECOMMENDED START: 2 cameras (front-left, front-right) on 1 Orange Pi -- simplest
@@ -472,28 +465,24 @@ public final class Constants {
     public static final double SIM_CAMERA_AVG_LATENCY_MS = 30.0;
     public static final double SIM_CAMERA_LATENCY_STD_DEV_MS = 8.0;
 
-    /**
-     * In-code copy of the deploy layout. Keeping this here makes unit/sim use straightforward even
-     * when the deploy directory is not mounted the same way as on the roboRIO.
-     */
+    // Compile the survey into robot and sim. A missing laptop/deploy JSON cannot prevent startup.
+    // VisionFieldTest compares every pose against the exact PhotonVision import file.
     public static final AprilTagFieldLayout CUSTOM_FIELD_LAYOUT = new AprilTagFieldLayout(
         List.of(
-            new AprilTag(
-                LEFT_BOARD_TAG_ID,
-                new Pose3d(
-                    TAG_BOARD_X_METERS,
-                    2.25,
-                    1.50,
-                    new Rotation3d(0.0, 0.0, Math.PI))),
-            new AprilTag(
-                RIGHT_BOARD_TAG_ID,
-                new Pose3d(
-                    TAG_BOARD_X_METERS,
-                    1.75,
-                    1.50,
-                    new Rotation3d(0.0, 0.0, Math.PI)))),
+            tag(19, 7.5, 1.022, 0.686, 180),
+            tag(20, 7.5, 0.667, 0.687, 180),
+            tag(21, 4.638, 5.0, 1.222, -90),
+            tag(24, 5.0, 5.0, 1.222, -90),
+            tag(29, 0.0, 3.021, 0.551, 0),
+            tag(30, 0.0, 3.453, 0.556, 0),
+            tag(31, 4.0, 0.0, 0.54, 90),
+            tag(32, 3.5682, 0.0, 0.54, 90)),
         FIELD_LENGTH_METERS,
         FIELD_WIDTH_METERS);
+
+    private static AprilTag tag(int id, double x, double y, double z, double yawDegrees) {
+      return new AprilTag(id, new Pose3d(x, y, z, new Rotation3d(0, 0, Math.toRadians(yawDegrees))));
+    }
   }
 
   public static final class AutoConstants {
@@ -575,8 +564,8 @@ public final class Constants {
     // to omit the human obstacle/clearance check before enabling.
     public static final double HOLONOMIC_MIN_TARGET_X_METERS = 0.40;
     public static final double HOLONOMIC_MIN_TARGET_Y_METERS = 0.40;
-    public static final double HOLONOMIC_MAX_TARGET_Y_METERS =
-        VisionConstants.FIELD_WIDTH_METERS - 0.40;
+    // Preserve the original 4 m board-test width when changing the localization map.
+    public static final double HOLONOMIC_MAX_TARGET_Y_METERS = 4.0 - 0.40;
     public static final double HOLONOMIC_MIN_BOARD_CLEARANCE_FROM_ROBOT_CENTER_METERS = 1.10;
     // Straight PathPlanner test geometry. The path is generated at autonomous initialization from a
     // fresh MultiTag translation instead of resetting to the old fixed x=1.5 start. The broad start

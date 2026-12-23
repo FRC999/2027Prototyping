@@ -22,7 +22,7 @@ class VisionPolicyTest {
   private static PoseObservation obs(double x, double y, double z, double ambiguity, int tagCount, double dist) {
     return new PoseObservation(
         0.0, new Pose3d(x, y, z, new Rotation3d()), ambiguity, tagCount, dist,
-        VisionConstants.LEFT_BOARD_TAG_ID);
+        19);
   }
 
   @Test
