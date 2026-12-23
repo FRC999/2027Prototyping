@@ -1,6 +1,8 @@
 # VisionTestingAndCalibration prototype
 
-Java WPILib/CTRE/PhotonVision prototype exercised on the Team999 2025 chassis.
+Java WPILib/CTRE/PhotonVision prototype now using the Team999 2026 chassis.
+Start with [wheel calibration and SmartDashboard setup](../MechaRAMS%20vision%20system/WHEEL_CALIBRATION.md).
+Earlier reports cover the 2025 chassis.
 The sibling research area in this same repository is the durable source of
 calibration methodology, experiment results and algorithm rationale.
 

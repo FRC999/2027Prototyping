@@ -1,5 +1,15 @@
 # Architecture and Deployment
 
+## 2026 Test mode
+
+[Wheel calibration](WHEEL_CALIBRATION.md) uses a laptop extension and a robot-side
+`WheelCalibrationStation`. In Test a non-interruptible neutral command reserves
+the drivetrain before scheduling. Outside Test the reservation is released.
+The station reads the four configured offsets asynchronously while disabled.
+It publishes one string array under `Team999/WheelCalibration/Panel` at 10 Hz
+and on state changes. A state token ties each `Request` to the displayed capture
+or reset opportunity. No calibration action writes hardware configuration.
+
 ## Optional BLine branch - October 12
 
 Stable BLine-Lib v0.9.2 is a pinned vendordep; JSON Simple is an explicit runtime

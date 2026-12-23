@@ -2,6 +2,11 @@
 
 # MechaRAMS • How the robot decides to drive
 
+**Test mode on the 2026 chassis** uses [wheel calibration](WHEEL_CALIBRATION.md).
+Drive and steering stay neutral. While disabled, 12 communicating devices and
+valid encoder readings allow capture. Motor fault warnings alone do not block it.
+The driving decisions below apply outside Test.
+
 ## Optional BLine Branch - October 12
 
 The large ownership tree below retains the PathPlanner baseline. Selecting one of

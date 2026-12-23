@@ -1,5 +1,26 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-22 | Wheel calibration implemented on codex/vision-two-orange-pis-four-cameras
+
+The [student guide](WHEEL_CALIBRATION.md) covers installation, disabled Test,
+manual alignment, capture and copy. Commits e665502, fb13397 and 6533b35 add
+the calculation, Test integration and widget. The original four offsets from
+c12cca5 are unchanged. The widget is installed for this Windows user. Existing
+dashboard layouts were left intact. Add the widget once and save the layout.
+
+97 tests and JaCoCo passed. Phoenix desktop simulation exercised the MOD 2
+magnet failure, recovery, neutral enabled Test and return to Teleop. The WPILib
+2026 SmartDashboard extension loader and both Swing buttons worked against
+the simulated robot over localhost. The standalone desktop check logged an
+initial missing joystick warning and two 20 ms loop overruns. No roboRIO
+deployment or physical check yet.
+
+Continue by reviewing the guide, deploying this branch when authorized and
+checking disabled Test visibility and copyable values on the 2026 robot.
+Keep changes incremental. Obtain explicit approval before changing driving
+behavior, adding drive constraints or applying new offsets. Camera changes
+are outside this calibration step.
+
 ## 2026-12-22 | Disabled Test wheel calibration started
 
 Starting from c12cca5. Add the approved read-only 20-sample capture and a

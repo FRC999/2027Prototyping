@@ -1,5 +1,12 @@
 # VisionTestingAndCalibration Robot Controls
 
+## Wheel calibration on the 2026 chassis
+
+Select **Test** on Driver Station and leave it disabled. In SmartDashboard use
+**Calibrate Angles** to freeze the four offsets and **Recalibrate** to clear them.
+In enabled Test the drive stays neutral and both buttons are inactive. See the
+[wheel calibration guide](WHEEL_CALIBRATION.md) for widget installation and the MOD 0–3 mapping.
+
 ## Optional BLine travel plus precision - October 12
 
 Four new chooser entries: `BLine 1 - Forward Entry + Precision`,

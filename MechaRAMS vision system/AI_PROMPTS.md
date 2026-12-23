@@ -1,5 +1,12 @@
 # AI Prompt Log
 
+## 2026-12-22 | Test-only calibration
+
+Use a custom SmartDashboard widget during Driver Station Test. Capture 20
+fresh readings per wheel while disabled. Show copyable replacement offsets
+until Recalibrate or robot restart. Keep the drive neutral in Test and preserve
+normal operation in other modes. See the [wheel calibration guide](WHEEL_CALIBRATION.md).
+
 ## 2026-12-22 | Measured chassis on the original vision branch
 
 Use the two laser-aligned captures for steering offsets, measured 2026 chassis

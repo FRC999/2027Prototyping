@@ -1,5 +1,12 @@
 # Vision and Trajectory Test Plan
 
+## 2026 wheel zero check
+
+Use the [disabled Test procedure and desktop check](WHEEL_CALIBRATION.md).
+Expect 12 device statuses, four frozen offsets after 20 readings per encoder,
+and no drive command from the joystick in Test. Leaving Test hides the panel.
+These checks are independent of vision, path following and Teleop readiness.
+
 **2026 frame geometry.** RelativeLocalizationCheck now uses the centered bare
 frame width of 0.6985 m and center-to-rear distance of 0.34925 m. The measured
 pivot spans are 0.567 m left to right and 0.565 m front to back. Earlier run

@@ -1,5 +1,12 @@
 # How the robot navigates a trajectory
 
+## Separate 2026 Test procedure
+
+In [wheel calibration](WHEEL_CALIBRATION.md), Test reserves the drivetrain
+in neutral. A disabled capture freezes four replacement offsets after 20 fresh
+samples per CANcoder. The operator copies the values into the source. There
+is no automatic handoff to a driving command or change to a running offset.
+
 ### Optional position-driven main route - October 12
 
 IF a BLine1-H4 option is selected, require the same fresh trusted/safe start,
