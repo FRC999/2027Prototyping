@@ -517,6 +517,19 @@ public class DriveSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder>
         "Drive/WheelsStopped", moduleSpeedMax <= MODULE_STOPPED_SPEED_METERS_PER_SECOND);
   }
 
+  /** Own the drive in Test. Neutralize both motors, including any prior steering hold. */
+  public Command wheelCalibrationNeutral() {
+    var neutral = new com.ctre.phoenix6.controls.NeutralOut();
+    SwerveRequest request = (params, modules) -> {
+      for (var module : modules) module.apply(neutral, neutral);
+      return com.ctre.phoenix6.StatusCode.OK;
+    };
+    return startEnd(() -> setControl(request), () -> {})
+        .ignoringDisable(true)
+        .withInterruptBehavior(Command.InterruptionBehavior.kCancelIncoming)
+        .withName("Wheel calibration neutral");
+  }
+
   public ModuleConfig[] getModuleConfigsForDocs() {
     return new ModuleConfig[] {
         SwerveConstants.FRONT_LEFT,

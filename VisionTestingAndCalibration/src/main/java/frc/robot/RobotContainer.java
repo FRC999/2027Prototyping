@@ -41,6 +41,7 @@ import frc.robot.commands.GuardedBLineTravelCommand;
 import frc.robot.lib.BLine.FollowPath;
 import frc.robot.util.BLineRouteFactory;
 import frc.robot.subsystems.DriveSubsystem;
+import frc.robot.subsystems.WheelCalibrationStation;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.RelativeLocalizationCheck;
 import frc.robot.subsystems.vision.VisionPolicy.CovarianceModel;
@@ -101,6 +102,8 @@ public class RobotContainer {
   private final CommandXboxController driverController =
       new CommandXboxController(OperatorConstants.DRIVER_CONTROLLER_PORT);
   private final DriveSubsystem drive = DriveSubsystem.create();
+  private final WheelCalibrationStation wheels = new WheelCalibrationStation(drive);
+
   // Registered automatically with the CommandScheduler via SubsystemBase. Referenced by the A/B autos
   // (single-tag strategy + covariance-model toggles) and by future boresight hooks (vision.getTargetX).
   private final Vision vision = createVision();
@@ -120,6 +123,10 @@ public class RobotContainer {
   private final LoggedDashboardChooser<Command> autoChooser =
       new LoggedDashboardChooser<>("Autonomous Mode");
   private boolean pathPlannerWarmupComplete = false;
+
+  void updateWheelCalibration() {
+    wheels.periodic();
+  }
 
   public RobotContainer() {
     /*

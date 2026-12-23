@@ -53,6 +53,7 @@ public class Robot extends LoggedRobot {
 
   @Override
   public void robotPeriodic() {
+    robotContainer.updateWheelCalibration();
     CommandScheduler.getInstance().run();
     robotContainer.logVisionTestStartPreflight();
     Logger.recordOutput("Logging/RotationPending", logWriter.isRotationPending());
@@ -104,6 +105,8 @@ public class Robot extends LoggedRobot {
 
   @Override
   public void autonomousInit() {
+    // Release the disabled Test reservation before scheduling an auto on a direct mode switch.
+    robotContainer.updateWheelCalibration();
     autonomousCommand = robotContainer.getAutonomousCommand();
     if (autonomousCommand != null) {
       CommandScheduler.getInstance().schedule(autonomousCommand);
