@@ -21,6 +21,9 @@ import org.littletonrobotics.junction.AutoLog;
  * the simulation camera ({@link VisionIOPhotonVisionSim}) a drop-in swap.
  */
 public interface VisionIO {
+  /** Slot reserved for a camera whose mounting pose has not been measured yet. */
+  VisionIO UNCONFIGURED = new VisionIO() {};
+
   @AutoLog
   public static class VisionIOInputs {
     /** True when the coprocessor camera is reachable. Drives the pit "disconnected" alert. */

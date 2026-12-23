@@ -7,6 +7,7 @@ import static edu.wpi.first.units.Units.MetersPerSecond;
 import static edu.wpi.first.units.Units.Volts;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
@@ -263,66 +264,30 @@ public final class Constants {
     // Legacy board-based auto tests retain their original geometry, independent of the new survey.
     public static final double TAG_BOARD_X_METERS = 6.0;
 
-    /*
-     * Camera roster. RECOMMENDED START: 2 cameras (front-left, front-right) on 1 Orange Pi -- simplest
-     * thing that proves the pipeline, and the established-safe OPi5 budget. The back-left/back-right
-     * entries exist so scaling to 4 cameras / 2 Orange Pis is a one-line uncomment in RobotContainer.
-     *
-     * PhotonVision camera names must be globally unique across all Pis; the robot connects to each by
-     * name over NetworkTables and does not care which Pi hosts it, so adding/moving a camera is just a
-     * name + transform change here.
-     *
-     * Hardware traceability: Team 999 runs Orange Pis (not a 6328-style Mac mini). The
-     * Chief-Delphi-established safe budget for an Orange Pi 5 is ~2 AprilTag streams at 1280x800; nobody
-     * documents 4 tag cameras on one Pi (research-log.md pt 4). So if/when 4 cameras are wanted (for
-     * competition field coverage + failure isolation), use 2 Pis at 2 cams each:
-     *   Orange Pi A -> front-left, front-right     Orange Pi B -> back-left, back-right
+    /**
+     * Stable log slots for two Orange Pis. The names are placeholders until read from PhotonVision.
+     * Replace each row with measuredCamera(name, xM, yM, zM, rollDeg, pitchDeg, yawDeg).
+     * The origin is the chassis center at floor level. +X forward, +Y left, +Z up.
+     * An empty mount creates no PhotonCamera in either hardware or simulation.
      */
-    public static final String FRONT_LEFT_CAMERA_NAME = "front-left";
-    public static final String FRONT_RIGHT_CAMERA_NAME = "front-right";
-    public static final String BACK_LEFT_CAMERA_NAME = "back-left";
-    public static final String BACK_RIGHT_CAMERA_NAME = "back-right";
-    public static final String[] CAMERA_NAMES = {
-      FRONT_LEFT_CAMERA_NAME, FRONT_RIGHT_CAMERA_NAME, BACK_LEFT_CAMERA_NAME, BACK_RIGHT_CAMERA_NAME
-    };
+    public record CameraConfig(String name, Optional<Transform3d> mount) {}
 
-    /**
-     * Measured physical front-left camera transform (2026-08-12).
-     *
-     * <p>Translation was measured from the robot center; roll is constrained to zero. Pitch and yaw
-     * were derived from a stationary two-tag PhotonVision solve with the chassis squared to the known
-     * tag-board plane. Negative yaw toes this +Y (left-side) camera inward toward the centerline.
-     */
-    public static final Transform3d ROBOT_TO_FRONT_LEFT_CAMERA =
-        new Transform3d(
-            new Translation3d(0.152, 0.266, 0.420),
-            new Rotation3d(0.0, Math.toRadians(-18.88), Math.toRadians(-14.80)));
-    /**
-     * Measured physical front-right camera transform (translation/pitch 2026-08-12, yaw corrected from
-     * paired robot logs 2026-08-31). Translation was measured from the robot center; roll is
-     * constrained to zero. Positive yaw toes this -Y (right-side) camera inward.
-     */
-    public static final Transform3d ROBOT_TO_FRONT_RIGHT_CAMERA =
-        new Transform3d(
-            new Translation3d(0.152, -0.266, 0.435),
-            // 2026-08-24 stationary dual-camera comparison: the right camera reported robot yaw
-            // +2.054 deg relative to the left camera over 78 paired samples. Increasing this
-            // robot-to-camera yaw subtracts that measured bias from the resulting robot pose.
-            new Rotation3d(0.0, Math.toRadians(-17.10), Math.toRadians(15.74)));
+    public static final List<CameraConfig> CAMERAS = List.of(
+        new CameraConfig("camera-0", Optional.empty()),
+        new CameraConfig("camera-1", Optional.empty()),
+        new CameraConfig("camera-2", Optional.empty()),
+        new CameraConfig("camera-3", Optional.empty()));
 
-    /**
-     * Provisional rear cameras, mirrored to look backward and slightly inward. Rear coverage keeps tags
-     * in view while the robot rotates or approaches a target backward, which is the main reason to go
-     * from 2 to 4 cameras. MEASURE these after mounting -- they are starting guesses, not surveyed.
-     */
-    public static final Transform3d ROBOT_TO_BACK_LEFT_CAMERA =
-        new Transform3d(
-            new Translation3d(-0.23, 0.24, 0.43),
-            new Rotation3d(0.0, Math.toRadians(-18.0), Math.toRadians(180.0 - 18.0)));
-    public static final Transform3d ROBOT_TO_BACK_RIGHT_CAMERA =
-        new Transform3d(
-            new Translation3d(-0.23, -0.24, 0.43),
-            new Rotation3d(0.0, Math.toRadians(-18.0), Math.toRadians(180.0 + 18.0)));
+    public static CameraConfig measuredCamera(String name, double xM, double yM, double zM,
+        double rollDeg, double pitchDeg, double yawDeg) {
+      return new CameraConfig(name, Optional.of(new Transform3d(
+          new Translation3d(xM, yM, zM),
+          new Rotation3d(Math.toRadians(rollDeg), Math.toRadians(pitchDeg), Math.toRadians(yawDeg)))));
+    }
+
+    public static Optional<Transform3d> cameraMount(int index) {
+      return index >= 0 && index < CAMERAS.size() ? CAMERAS.get(index).mount() : Optional.empty();
+    }
 
     /**
      * Vision rejection gates. These should be tuned from AdvantageKit logs after the cameras are
@@ -355,32 +320,10 @@ public final class Constants {
     public static final double LINEAR_STD_DEV_BASELINE = 0.06;
     public static final double ANGULAR_STD_DEV_BASELINE = 0.08;
 
-    /**
-     * Per-camera XY trust multipliers (index matches camera order in {@code RobotContainer}). The
-     * front-left factor is a conservative rounded setting from the 2.38x and 1.93x stationary
-     * translation-sigma ratios measured against front-right at 3.9 m and 2.9 m tag distance on
-     * 2026-08-31.
-     */
-    public static final double[] CAMERA_STD_DEV_FACTORS = new double[] {2.15, 1.0, 1.0, 1.0};
-
-    /**
-     * Additional per-camera angular trust multipliers. A value larger than 1 makes that camera's
-     * MultiTag heading count less without discarding its XY measurement. Keep at unity until the
-     * disabled 100-sample jitter capture supplies measured evidence. Front-left measured 2.35x and
-     * 1.87x the front-right yaw sigma at the two stationary distances; 2.10 is the conservative
-     * rounded setting.
-     */
-    public static final double[] CAMERA_ANGULAR_STD_DEV_FACTORS =
-        new double[] {2.10, 1.0, 1.0, 1.0};
-
-    /**
-     * Per-camera MultiTag rotation eligibility for disabled fusion and explicit manual seeding. False
-     * makes theta std-dev infinite while retaining XY. Front-right theta is disabled after the
-     * two-distance stationary validation: its mean yaw moved by 0.47 degrees across the approximately
-     * 1 m X move versus 0.05 degrees for front-left. Its lower-noise XY remains fused.
-     */
-    public static final boolean[] CAMERA_ROTATION_TRUST_ENABLED =
-        new boolean[] {true, false, true, true};
+    // Same slot order as CAMERAS. Start all four new cameras at equal trust.
+    public static final double[] CAMERA_STD_DEV_FACTORS = {1.0, 1.0, 1.0, 1.0};
+    public static final double[] CAMERA_ANGULAR_STD_DEV_FACTORS = {1.0, 1.0, 1.0, 1.0};
+    public static final boolean[] CAMERA_ROTATION_TRUST_ENABLED = {true, true, true, true};
 
     /**
      * Camera theta is retained for disabled/manual pose seeding but withheld from the running
@@ -392,19 +335,6 @@ public final class Constants {
 
     /** Number of accepted MultiTag poses frozen by the disabled camera-jitter capture. */
     public static final int CAMERA_JITTER_CAPTURE_SAMPLES = 100;
-
-    /**
-     * Robot-to-camera transforms indexed by camera order in {@code RobotContainer} (same indexing rule
-     * as {@code CAMERA_STD_DEV_FACTORS}). Added 2026-07-16: the trig-solve single-tag strategy runs in
-     * {@code Vision} (not the IO layer) so it can use the odometry-buffer heading, and it needs each
-     * camera's mount transform to reconstruct the camera-to-tag transform from a logged observation.
-     */
-    public static final Transform3d[] ROBOT_TO_CAMERA_TRANSFORMS = new Transform3d[] {
-      ROBOT_TO_FRONT_LEFT_CAMERA,
-      ROBOT_TO_FRONT_RIGHT_CAMERA,
-      ROBOT_TO_BACK_LEFT_CAMERA,
-      ROBOT_TO_BACK_RIGHT_CAMERA
-    };
 
     /*
      * Anisotropic covariance model (5940-style, 2026-07-16 survey): sigma = COEFF * distance^EXP,

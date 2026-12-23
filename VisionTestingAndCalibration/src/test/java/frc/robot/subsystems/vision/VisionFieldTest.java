@@ -32,6 +32,21 @@ class VisionFieldTest {
   }
 
   @Test
+  void measuredMountUsesMetersAndConvertsAllThreeAnglesFromDegrees() {
+    var camera = VisionConstants.measuredCamera("test", -0.17, 0.23, 0.32, -4, 11, 122);
+    var mount = camera.mount().orElseThrow();
+    assertEquals("test", camera.name());
+    assertEquals(-0.17, mount.getX());
+    assertEquals(0.23, mount.getY());
+    assertEquals(0.32, mount.getZ());
+    assertEquals(Math.toRadians(-4), mount.getRotation().getX(), 1e-12);
+    assertEquals(Math.toRadians(11), mount.getRotation().getY(), 1e-12);
+    assertEquals(Math.toRadians(122), mount.getRotation().getZ(), 1e-12);
+    assertTrue(VisionConstants.cameraMount(-1).isEmpty());
+    assertTrue(VisionConstants.cameraMount(VisionConstants.CAMERAS.size()).isEmpty());
+  }
+
+  @Test
   void mapDoesNotExpandTheLegacyAutonomousTest() {
     assertEquals(3.6, AutoConstants.HOLONOMIC_MAX_TARGET_Y_METERS);
     assertEquals(6.0, VisionConstants.TAG_BOARD_X_METERS);

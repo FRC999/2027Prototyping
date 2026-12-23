@@ -262,7 +262,7 @@ public class Vision extends SubsystemBase {
     double now = Timer.getTimestamp();
 
     for (int cam = 0; cam < io.length; cam++) {
-      disconnectedAlerts[cam].set(!inputs[cam].connected);
+      disconnectedAlerts[cam].set(io[cam] != VisionIO.UNCONFIGURED && !inputs[cam].connected);
 
       for (int tagId : inputs[cam].tagIds) {
         VisionConstants.CUSTOM_FIELD_LAYOUT.getTagPose(tagId).ifPresent(allTagPoses::add);
@@ -363,8 +363,7 @@ public class Vision extends SubsystemBase {
         jitterAccumulators.length >= 2
             && jitterAccumulators[0].isReady()
             && jitterAccumulators[1].isReady();
-    // This calibration is specifically the measured front-left/front-right comparison. Do not end
-    // early merely because one camera disconnects, and do not wait for provisional rear cameras.
+    // The legacy jitter comparison still uses slots 0 and 1 only.
     if (jitterCaptureActive && comparisonReady) {
       jitterCaptureActive = false;
     }
@@ -453,7 +452,8 @@ public class Vision extends SubsystemBase {
    * buffer cannot answer.
    */
   private Optional<Pose2d> trigSolve(int cameraIndex, VisionIO.PoseObservation obs) {
-    if (cameraIndex >= VisionConstants.ROBOT_TO_CAMERA_TRANSFORMS.length) {
+    var mount = VisionConstants.cameraMount(cameraIndex);
+    if (mount.isEmpty()) {
       return Optional.empty();
     }
     Optional<Pose3d> tagPose = VisionConstants.CUSTOM_FIELD_LAYOUT.getTagPose(obs.primaryTagId());
@@ -464,7 +464,7 @@ public class Vision extends SubsystemBase {
     if (heading.isEmpty()) {
       return Optional.empty();
     }
-    Transform3d robotToCamera = VisionConstants.ROBOT_TO_CAMERA_TRANSFORMS[cameraIndex];
+    Transform3d robotToCamera = mount.get();
     Transform3d cameraToTag =
         SingleTagTrigSolver.reconstructCameraToTag(obs.pose(), robotToCamera, tagPose.get());
     return Optional.of(

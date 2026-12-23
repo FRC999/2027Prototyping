@@ -109,8 +109,7 @@ public final class RelativeLocalizationCheck extends SubsystemBase {
       boolean any = false;
       for (int i = 0; i < requested.length; i++) {
         requested[i] = SmartDashboard.getBoolean(UI + "IncludeCamera" + i, true);
-        if (requested[i] && (i >= VisionConstants.ROBOT_TO_CAMERA_TRANSFORMS.length
-            || i >= VisionConstants.CAMERA_NAMES.length)) {
+        if (requested[i] && VisionConstants.cameraMount(i).isEmpty()) {
           publishState("REQUEST_REJECTED: camera has no configured transform");
           return;
         }
@@ -189,7 +188,8 @@ public final class RelativeLocalizationCheck extends SubsystemBase {
         if (Double.isFinite(obs.timestamp()) && obs.timestamp() >= started + 0.5
             && obs.timestamp() <= now && now - obs.timestamp() <= 0.25
             && obs.timestamp() > lastFrameTime[i] && StationaryPose3dAccumulator.isFinite(obs.pose())) {
-          Pose3d rawCamera = obs.pose().transformBy(VisionConstants.ROBOT_TO_CAMERA_TRANSFORMS[i]);
+          // start() checked that every included slot has an immutable measured mount.
+          Pose3d rawCamera = obs.pose().transformBy(VisionConstants.cameraMount(i).get());
           if (StationaryPose3dAccumulator.isFinite(rawCamera)) {
             cameraSamples[i].add(obs.pose());
             rawCameraSamples[i].add(rawCamera);
@@ -242,8 +242,8 @@ public final class RelativeLocalizationCheck extends SubsystemBase {
       Logger.recordOutput(key + "FieldToCameraMean3d", rawCameraSamples[i].mean());
       Logger.recordOutput(key + "FieldToCameraSamples", rawCameraSamples[i].samples());
       Logger.recordOutput(key + "RobotPoseSamples", cameraSamples[i].samples());
-      Logger.recordOutput(key + "ConfiguredRobotToCamera", VisionConstants.ROBOT_TO_CAMERA_TRANSFORMS[i]);
-      Logger.recordOutput(key + "Name", VisionConstants.CAMERA_NAMES[i]);
+      Logger.recordOutput(key + "ConfiguredRobotToCamera", VisionConstants.cameraMount(i).get());
+      Logger.recordOutput(key + "Name", VisionConstants.CAMERAS.get(i).name());
       Logger.recordOutput(key + "FirstFrameTimeSeconds", firstFrameTime[i]);
       Logger.recordOutput(key + "LastFrameTimeSeconds", lastFrameTime[i]);
       Logger.recordOutput(key + "NormalGateRejectedSamples", rejectedByNormalGate[i]);

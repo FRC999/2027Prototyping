@@ -808,11 +808,7 @@ public class RobotContainer {
             Logger.recordOutput(
                 "PathPlanner/VisionTest/ExpectedTotalTravelMeters",
                 TAG_BOARD_TEST_POSE.getX() - normalizedStart.getX());
-            Logger.recordOutput(
-                "PathPlanner/VisionTest/ExpectedFinalCameraXDistanceToBoardMeters",
-                VisionConstants.TAG_BOARD_X_METERS
-                    - TAG_BOARD_TEST_POSE.getX()
-                    - VisionConstants.ROBOT_TO_FRONT_LEFT_CAMERA.getX());
+            // Historical front-left camera distance has no defined equivalent on this chassis.
             Logger.recordOutput(
                 "PathPlanner/VisionTest/GeneratedPath",
                 path.getPathPoses().toArray(Pose2d[]::new));
@@ -1338,51 +1334,16 @@ public class RobotContainer {
         (pose, timestampSeconds, stdDevs) ->
             drive.addVisionMeasurement(pose, Utils.fpgaToCurrentTime(timestampSeconds), stdDevs);
 
-    /*
-     * ACTIVE CONFIG: 2 cameras on 1 Orange Pi -- the recommended starting point for the pilot. It is the
-     * established-safe OPi5 budget and the simplest thing that proves the localization + precision + sim
-     * pipeline. The fusion code is camera-count-agnostic (varargs), so scaling to 4 cameras / 2 Orange
-     * Pis is just uncommenting the two BACK cameras below (their transforms + std-dev factors already
-     * exist in VisionConstants). Camera index here must match VisionConstants.CAMERA_STD_DEV_FACTORS.
-     */
-    if (RobotBase.isSimulation()) {
-      return new Vision(
-          consumer,
-          drive::getPose,
-          drive::getLastResetTimeSeconds,
-          drive::sampleHeadingAt,
-          new VisionIOPhotonVisionSim(
-              VisionConstants.FRONT_LEFT_CAMERA_NAME,
-              VisionConstants.ROBOT_TO_FRONT_LEFT_CAMERA,
-              drive::getPose),
-          new VisionIOPhotonVisionSim(
-              VisionConstants.FRONT_RIGHT_CAMERA_NAME,
-              VisionConstants.ROBOT_TO_FRONT_RIGHT_CAMERA,
-              drive::getPose)
-          // Scale to 4 cameras / 2 Orange Pis -- uncomment:
-          // , new VisionIOPhotonVisionSim(
-          //     VisionConstants.BACK_LEFT_CAMERA_NAME,
-          //     VisionConstants.ROBOT_TO_BACK_LEFT_CAMERA, drive::getPose)
-          // , new VisionIOPhotonVisionSim(
-          //     VisionConstants.BACK_RIGHT_CAMERA_NAME,
-          //     VisionConstants.ROBOT_TO_BACK_RIGHT_CAMERA, drive::getPose)
-          );
+    // Preserve the slot numbers even when only part of the roster has measured mounts.
+    VisionIO[] cameras = new VisionIO[VisionConstants.CAMERAS.size()];
+    for (int i = 0; i < cameras.length; i++) {
+      var camera = VisionConstants.CAMERAS.get(i);
+      cameras[i] = camera.mount().<VisionIO>map(mount -> RobotBase.isSimulation()
+          ? new VisionIOPhotonVisionSim(camera.name(), mount, drive::getPose)
+          : new VisionIOPhotonVision(camera.name(), mount))
+          .orElse(VisionIO.UNCONFIGURED);
     }
-
-    return new Vision(
-        consumer,
-        drive::getPose,
-        drive::getLastResetTimeSeconds,
-        drive::sampleHeadingAt,
-        new VisionIOPhotonVision(
-            VisionConstants.FRONT_LEFT_CAMERA_NAME, VisionConstants.ROBOT_TO_FRONT_LEFT_CAMERA),
-        new VisionIOPhotonVision(
-            VisionConstants.FRONT_RIGHT_CAMERA_NAME, VisionConstants.ROBOT_TO_FRONT_RIGHT_CAMERA)
-        // Scale to 4 cameras / 2 Orange Pis -- uncomment:
-        // , new VisionIOPhotonVision(
-        //     VisionConstants.BACK_LEFT_CAMERA_NAME, VisionConstants.ROBOT_TO_BACK_LEFT_CAMERA)
-        // , new VisionIOPhotonVision(
-        //     VisionConstants.BACK_RIGHT_CAMERA_NAME, VisionConstants.ROBOT_TO_BACK_RIGHT_CAMERA)
-        );
+    return new Vision(consumer, drive::getPose, drive::getLastResetTimeSeconds,
+        drive::sampleHeadingAt, cameras);
   }
 }

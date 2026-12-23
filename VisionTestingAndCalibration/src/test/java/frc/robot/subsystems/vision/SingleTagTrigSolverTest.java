@@ -22,6 +22,12 @@ import org.junit.jupiter.api.Test;
 class SingleTagTrigSolverTest {
   private static final double EPS = 1e-9;
 
+  // Test-only geometry, independent of the 2026 camera survey.
+  private static final Transform3d MOUNT_A =
+      VisionConstants.measuredCamera("A", .18, .21, .39, 2, -15, -22).mount().orElseThrow();
+  private static final Transform3d MOUNT_B =
+      VisionConstants.measuredCamera("B", -.22, -.15, .31, -3, -25, 146).mount().orElseThrow();
+
   /** West-facing tag on the surveyed field. */
   private static final Pose3d TAG = VisionConstants.CUSTOM_FIELD_LAYOUT.getTagPose(19).orElseThrow();
 
@@ -45,10 +51,9 @@ class SingleTagTrigSolverTest {
   }
 
   @Test
-  void recoversPoseWithRealCameraMountAndRotatedRobot() {
-    // Real front-left mount (offset, pitched, yawed) and a robot heading of 25 degrees.
+  void recoversPoseWithOffsetCameraMountAndRotatedRobot() {
     Pose2d truth = new Pose2d(3.2, 2.4, Rotation2d.fromDegrees(25.0));
-    Transform3d mount = VisionConstants.ROBOT_TO_FRONT_LEFT_CAMERA;
+    Transform3d mount = MOUNT_A;
     Transform3d cameraToTag = groundTruthCameraToTag(truth, mount);
 
     Pose2d solved = SingleTagTrigSolver.solve(TAG, mount, cameraToTag, truth.getRotation());
@@ -62,7 +67,7 @@ class SingleTagTrigSolverTest {
     // THE value proposition: flip/corrupt the PnP rotation (what single-tag ambiguity does) and the
     // trig-solved position must not change, because only the camera-to-tag TRANSLATION is used.
     Pose2d truth = new Pose2d(3.2, 2.4, Rotation2d.fromDegrees(25.0));
-    Transform3d mount = VisionConstants.ROBOT_TO_FRONT_LEFT_CAMERA;
+    Transform3d mount = MOUNT_A;
     Transform3d clean = groundTruthCameraToTag(truth, mount);
     Transform3d corrupted =
         new Transform3d(clean.getTranslation(), new Rotation3d(0.4, -0.9, 2.2)); // garbage rotation
@@ -95,7 +100,7 @@ class SingleTagTrigSolverTest {
   void reconstructCameraToTagInvertsTheIoComposition() {
     // The IO layer builds fieldToRobot = fieldToTag * cameraToTag^-1 * robotToCamera^-1. Feed a known
     // cameraToTag through that composition and verify reconstruction returns it exactly.
-    Transform3d mount = VisionConstants.ROBOT_TO_FRONT_RIGHT_CAMERA;
+    Transform3d mount = MOUNT_B;
     Pose2d truth = new Pose2d(2.8, 1.5, Rotation2d.fromDegrees(-15.0));
     Transform3d original = groundTruthCameraToTag(truth, mount);
 
@@ -116,7 +121,7 @@ class SingleTagTrigSolverTest {
   @Test
   void endToEndReconstructionPlusSolveRecoversTruth() {
     // Full pipeline as Vision.trigSolve runs it: observation pose -> reconstruct -> solve.
-    Transform3d mount = VisionConstants.ROBOT_TO_FRONT_LEFT_CAMERA;
+    Transform3d mount = MOUNT_A;
     Pose2d truth = new Pose2d(4.4, 2.1, Rotation2d.fromDegrees(10.0));
     Pose3d observedPose = new Pose3d(truth); // perfect PnP would report the truth
 

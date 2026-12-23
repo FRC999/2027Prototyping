@@ -144,13 +144,26 @@ class VisionPolicyTest {
   }
 
   @Test
+  void fourNewCamerasHaveEqualStartingTrustAndGyroHeadingWhileEnabled() {
+    assertEquals(4, VisionConstants.CAMERAS.size());
+    assertEquals(4, VisionConstants.CAMERAS.stream().map(c -> c.name()).distinct().count());
+    for (int i = 0; i < VisionConstants.CAMERAS.size(); i++) {
+      assertEquals(1.0, VisionPolicy.cameraFactor(i));
+      assertEquals(1.0, VisionPolicy.angularCameraFactor(i));
+      assertTrue(VisionPolicy.shouldFuseRotation(i, 2, false));
+      assertFalse(VisionPolicy.shouldFuseRotation(i, 2, true));
+      assertFalse(VisionPolicy.shouldFuseRotation(i, 1, false));
+    }
+  }
+
+  @Test
   void enabledRotationFusionIsIndependentFromDisabledManualSeedEligibility() {
     assertFalse(VisionPolicy.shouldFuseRotation(0, 1, false));
     assertTrue(VisionPolicy.shouldFuseRotation(0, 2, false));
     assertEquals(
         VisionConstants.FUSE_VISION_ROTATION_WHILE_ENABLED,
         VisionPolicy.shouldFuseRotation(0, 2, true));
-    assertFalse(VisionPolicy.shouldFuseRotation(1, 2, false));
+    assertTrue(VisionPolicy.shouldFuseRotation(1, 2, false));
     assertFalse(VisionPolicy.shouldFuseRotation(99, 2, false));
   }
 

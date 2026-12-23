@@ -16,7 +16,7 @@ import frc.robot.Constants.VisionConstants;
  * Real-hardware PhotonVision camera IO.
  *
  * <p>Idea traceability: this is the official AdvantageKit PhotonVision template implementation (shipped
- * by 1768 Nashoba as {@code VisionIOPhotonVision}), adapted to Team 999's custom two-tag layout.
+ * by 1768 Nashoba as {@code VisionIOPhotonVision}), adapted to Team 999's custom field layout.
  *
  * <p>Key points the template gets right and Codex's first pass also did:
  *
@@ -87,8 +87,7 @@ public class VisionIOPhotonVision implements VisionIO {
                 multitagResult.estimatedPose.ambiguity,
                 multitagResult.fiducialIDsUsed.size(),
                 totalTagDistance / result.targets.size(),
-                // Primary tag = first tag of the combined solve (anchors the anisotropic-covariance
-                // ray angle; on the 0.5 m two-tag board the per-tag ray angles are nearly identical).
+                // The optional anisotropic model uses the first tag's ray as an approximation.
                 multitagResult.fiducialIDsUsed.isEmpty()
                     ? -1
                     : multitagResult.fiducialIDsUsed.get(0)));
