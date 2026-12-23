@@ -1,5 +1,11 @@
 # AI Prompt Log
 
+## 2026-12-21 | Final handoff
+
+The mentor reports that manual Teleop edits work as intended. Preserve
+the edits unchanged, push them and save a restart prompt for a different
+computer. See [CONTINUE.md](../CONTINUE.md) for the current prompt.
+
 The mentor confirmed keeping 80 A drive and 40 A steering and prioritized
 normal drive over additional setup. Log isolated stator limiting without
 cutting output on normal Teleop.

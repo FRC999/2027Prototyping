@@ -2,6 +2,10 @@
 
 ## 2026-12-21
 
+- Preserved source snapshot `3fe0ee5`, updated the [restart prompt](../CONTINUE.md)
+  and saved [Teleop events](../MechaRAMS%20vision%20system/wheel-checks/2026-12-21/teleop-events.csv).
+  Final operator report and earlier hardware evidence are recorded separately.
+
 - [Normal Teleop](../MechaRAMS%20vision%20system/DRIVER_PRACTICE.md) supersedes
   REPOSITION. Back-left CAN 16 RotorFault1 stopped the prior run.
 

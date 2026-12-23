@@ -5,9 +5,15 @@ description: Lists reproducible checks for the reviewed plan implementation and 
 tags: [testing, simulation, localization]
 ---
 
-# Driver practice at 422f6d3 | 2026-12-20
+# December 21 handoff
 
-**Current hardware**. [December 21 diagnostics](../MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md) cover
+[Latest diagnostics](../MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md)
+include the Teleop timeline and evidence limits. The mentor reported success
+with `3fe0ee5`. No independent validation of that manual revision was performed.
+
+## Driver practice at 422f6d3 | 2026-12-20
+
+**Earlier hardware**. [December 21 diagnostics](../MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md) cover
 the deployed `5dc03bc` build, 123 tests, two disabled simulation reviews
 and two disabled hardware reviews. Motion has not been qualified.
 

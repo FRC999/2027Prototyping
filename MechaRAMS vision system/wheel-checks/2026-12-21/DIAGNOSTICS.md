@@ -1,5 +1,27 @@
 # Team 999 | December 21 timing checks after deployment
 
+## Final handoff | source snapshot 3fe0ee5
+
+The [event CSV](teleop-events.csv) contains 96 data rows from eight local
+WPILOG snapshots. Rows record status, enable, running or sensor fault changes,
+plus adjacent samples around the last observed loss of movement. Each clock
+starts with its own log. Values carry forward until changed. Requested speeds
+describe joystick intent. Measured speeds come from drivetrain sensors.
+The raw copies live only on the original laptop under
+`C:\MechaRAMS\roboRIO-999-Backup-2026-12-21\reposition`.
+
+| Log start | Observation |
+| --- | --- |
+| 21-22-06 | CAN 14 reported the same RotorFault1 bit as CAN 12 and 16, at 31.952 s and 397.466 s. |
+| 21-37-20 | Three enables showed STOPPED / DISABLE_FIRST. No motion request. |
+| 21-40-09 | OUTPUT_WATCHDOG and CAN 16 RotorFault1 appeared together at 18.004 s. |
+| 21-44-30 | At 14.523 s the program indicated RUNNING / STICKS and requested 2 m/s strafe while measured speed was near zero. No active sensor fault was logged. |
+
+The last log contains an approximately 81 ms sample gap. The status alone
+cannot establish whether motor outputs remained active. The mentor then
+made further changes and reported the robot worked. No later log was
+checked against `3fe0ee5`. The tests below predate those changes.
+
 ## Current limiting in manual drive
 
 Installed while disabled. JAR SHA-256

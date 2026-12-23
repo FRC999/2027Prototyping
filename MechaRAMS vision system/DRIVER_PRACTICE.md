@@ -1,16 +1,20 @@
 # Team 999 | Driver practice and straight checks
 
+> **Manual revision 3fe0ee5.** The mentor changed the software fault and
+> watchdog behavior after the checks below. Do not rely on the earlier
+> protection claims for this revision. Keep disabled during the handoff.
+> See [current evidence](wheel-checks/2026-12-21/DIAGNOSTICS.md).
+
 ## Normal Teleop
 
-The current hardware program boots directly into joystick control.
+The preceding hardware build booted directly into joystick control.
 Select Teleoperated on Driver Station. Center Xbox 0 and check
 **Drive Selected = TELEOP 2.00 m/s**. No dashboard selection, arm,
 bumper hold, field boundary, distance cap or programmed run duration.
 Driver Station remains the only enable control.
 
-The latest [stop](wheel-checks/2026-12-21/DIAGNOSTICS.md) was a rotor
-fault on back-left steering motor 16. Front-left motor 12 reported the
-same fault earlier. Keep disabled until the steering feedback issue is
+[Earlier logs](wheel-checks/2026-12-21/DIAGNOSTICS.md) show rotor
+faults on steering motors 12, 14 and 16. Keep disabled until the steering feedback issue is
 resolved. Isolate power before inspection. Keep people and tether clear.
 
 1. Left stick moves the robot forward, backward, left or right relative

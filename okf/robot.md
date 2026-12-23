@@ -7,7 +7,10 @@ tags: [swerve, photonvision, localization]
 
 # Robot and calibration state
 
-The [manual profile](../MechaRAMS%20vision%20system/DRIVER_PRACTICE.md) defaults to driver practice on this branch. Both real drive options are locked. The vision profile below runs separately.
+Manual source revision `3fe0ee5` uses direct cubic joystick Teleop with a
+2 m/s cap. The mentor changed fault and watchdog behavior. Earlier lockout
+descriptions do not apply to the manual snapshot. See [CONTINUE.md](../CONTINUE.md)
+and keep hardware disabled during the handoff.
 
 Use only Team 999's 2026 Worlds chassis. The mentor reports no relevant changes
 to CAN IDs, modules or marks since Worlds. Verify them physically. Quest was

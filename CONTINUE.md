@@ -2,19 +2,36 @@
 
 **Paste this into a new chat with the checkout open**
 
-> Read CONTINUE.md on codex/2026-worlds-measured-chassis and follow the Team 999 checklist. Review the latest Teleop log, steering CAN 12 and 16 status, and the eight-tag survey. Summarize what is verified and what needs checking. Prioritize one-camera stationary localization. Keep disabled, preserve offsets, do not arm or deploy.
+> Read CONTINUE.md at the root of FRC999/2027Prototyping on codex/2026-worlds-measured-chassis. Follow the Team 999 restart checklist. Preserve the mentor's manual Teleop changes in 3fe0ee5 and the existing wheel offsets. Review the December 21 diagnostics and eight-tag survey. Summarize the actual HEAD, evidence, open drive issues and next step for one-camera static localization, then wait for me. Keep hardware disabled. Do not edit, deploy, arm or enable.
 
-## Team 999 measured chassis | 2026-12-21
+## Team 999 measured chassis | 2026-12-21 | Final handoff
 
-**Current deployment**. [Normal Teleop](MechaRAMS%20vision%20system/DRIVER_PRACTICE.md)
-is direct cubic Xbox drive capped at 2 m/s. No chooser or bumper hold.
-A is a disabled-only survey shortcut. Isolated stator limiting is logged
-without interrupting Teleop. Drive remains 80 A and steering 40 A. See the [diagnostics](MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md).
-Steering RotorFault1 occurred on CAN 16 during strafing and previously on
-CAN 12. The cause remains unresolved. Keep disabled pending inspection.
-The FLOOR card and REPOSITION mode are historical. Keep fusion locked.
-Use the [eight-tag map](MechaRAMS%20vision%20system/field-surveys/2026-12-21/field.png)
-and original Pi first. Keep the clone offline pending unique identity.
+**Start here on another computer.** [Clone or update the branch](#get-the-right-branch-on-a-different-laptop)
+and follow the [restart checklist](#restart-checklist-for-the-assistant).
+The last robot source commit is [3fe0ee5](https://github.com/FRC999/2027Prototyping/commit/3fe0ee5e1b1e855de606e52dbcfe40cd9c4687ca).
+Later handoff commits document this snapshot.
+
+**Preserve the manual edits.** The mentor reported the robot driving as intended.
+The snapshot bypasses software fault and watchdog stops in PracticeStation.java
+and TeleopOutput.java. Earlier safety descriptions and passing tests apply to
+earlier revisions. Final deployment identity and stopping behavior were not
+independently verified. Keep the robot disabled during handoff.
+
+- The saved controls use robot-relative cubic Xbox 0 input. Left stick drives,
+  right X turns. Limits are 2 m/s and 45 degrees/s with a 5% deadband.
+  The code retains 80 A drive and 40 A steering. No chooser or bumper hold.
+- Read [diagnostics](MechaRAMS%20vision%20system/wheel-checks/2026-12-21/DIAGNOSTICS.md)
+  and [Teleop event samples](MechaRAMS%20vision%20system/wheel-checks/2026-12-21/teleop-events.csv).
+  Steering RotorFault1 recurred across CAN 12, 14 and 16. Its cause and the
+  timing stalls remain open. The last captured log predates the final edits.
+- Next priority is **stationary localization**. Start with the original Pi
+  and one camera, leaving the clone offline until network identities differ.
+  Use the [eight-tag map](MechaRAMS%20vision%20system/field-surveys/2026-12-21/field.png)
+  and [survey JSON](MechaRAMS%20vision%20system/field-surveys/2026-12-21/practice-field.json).
+  Verify intrinsics at operating resolution, then estimate mounts from known
+  frame corners and headings. Reserve another pose to verify accuracy.
+  See [session state](MechaRAMS%20vision%20system/SESSION_STATE.md).
+  Real mounts and localization remain unverified. Keep fusion off.
 
 ### Earlier December 21 evidence
 
@@ -41,7 +58,7 @@ Use this site branch for the [remeasured chassis](MechaRAMS%20vision%20system/CH
 It extends the locked trial profile at `9a837c8`. Geometry commit `f5db4c9` replaces
 the old square spacing. The original calibration-only and trial branches, and
 the printed workbook, predate the measurement. Keep their historical values
-separate. The immediate priority is camera-independent drive validation.
+separate. The next priority is stationary camera localization.
 See [session state](MechaRAMS%20vision%20system/SESSION_STATE.md) for the sequence.
 
 ### Current startup profile
@@ -90,7 +107,7 @@ file is absent. Open the repository root in your assistant and the
    a previous chat. Keep drive, camera and survey parameters unchanged unless
    supplied or measured. No real deployment, enabling or field motion in this restart.
 
-## Current state at the December 20, 2026 handoff
+## Historical state at the December 20, 2026 handoff
 
 | Revision | What it established |
 |---|---|
@@ -138,12 +155,10 @@ $env:JAVA_HOME = 'C:\Users\Public\wpilib\2026\jdk'
 
 ## Questions for the next session
 
-What causes the idle stalls outside capture, and does scheduler timing
-remain stable during retries on hardware? How can the team isolate power cycling from realignment
-when checking the left modules? Separately, can the
-[full-stick simulated sensor stop](okf/validation.md) be isolated? After
-drive validation, boot the cloned Pi B in isolation, review ChArUco calibration at the
-operating resolution and remeasure all four mount positions and angles.
+Which camera and Pi identity are available first? Is the calibration valid
+at the operating resolution? Do poses from the eight-tag field agree across
+independently measured locations? Keep the steering and timing questions
+separate from vision calibration. Defer autonomous trials.
 
 1. Check for newer evidence since the [session notes](MechaRAMS%20vision%20system/SESSION_STATE.md).
    The [eight-tag survey](MechaRAMS%20vision%20system/field-surveys/2026-12-21/practice-field.json)

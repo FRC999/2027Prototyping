@@ -1,5 +1,34 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-21 | Final cross-computer checkpoint
+
+Source snapshot `3fe0ee5` preserves the mentor's manual changes. The mentor
+reports success. The team has not supplied a matching final log or JAR hash.
+The changes bypass software safety checks described in earlier sections.
+No source edits or hardware operations were part of the handoff. Keep
+disabled. See [restart prompt](../CONTINUE.md) and [logs and interpretation](wheel-checks/2026-12-21/DIAGNOSTICS.md).
+
+### Next work on static localization
+
+1. Retain the four existing CANcoder offsets and [measured Worlds chassis](CHASSIS_2026.md).
+   Track is 567 mm, wheelbase 565 mm. Bare frame is 698.5 mm square.
+   Verify that the frame and pivot centers coincide before relying on corner measurements.
+2. Pi B was cloned and validated. Use the original Pi alone first. Confirm unique
+   hostnames, addresses and actual camera names before both Pis share a network.
+   Verify focus, exposure and saved intrinsics at operating resolution. A ChArUco
+   board is available if lens calibration is needed.
+3. Use [the eight-tag survey](field-surveys/2026-12-21/practice-field.json)
+   with both Pis. The demo trial layout is separate. Tag faces extend to X = 7.5 m.
+   Usable space is about 7 by 5 m before robot clearance. No camera mounts have
+   been accepted. A is assigned to disabled capture with Teleoperated selected.
+4. For each stationary sample record log name, capture number, camera name,
+   frame corner X/Y in meters, aligned rail and direction of the robot's front.
+   Convert each to a center pose and compare MultiTag field-to-camera solves
+   across several poses. Validate on a separate pose before enabling fusion.
+   Localization takes priority over autonomous driving.
+
+### Earlier session history
+
 ## 2026-12-21 | Normal Teleop current limiting
 
 Keep 80 A drive and 40 A steering as confirmed by the mentor. No change to
