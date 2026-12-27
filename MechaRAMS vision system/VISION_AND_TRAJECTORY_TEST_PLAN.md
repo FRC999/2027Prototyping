@@ -1,5 +1,15 @@
 # Vision and Trajectory Test Plan
 
+## Teleop dashboard move
+
+Use the desktop TeleopGoalScreen with the built JAR and release natives.
+Verify panel visibility, stale requests, zero speed, translation and rotation
+limits, cancellation and settling. For a physical trial, first compare the
+displayed center and heading with a measured pose. Use a short clear move
+at low percentage. Record estimated and measured final center, yaw and settle
+time. Compare the actual displacement to the requested displacement separately
+from the controller's estimated residual.
+
 ## Static checks during the localization trial
 
 Measure a bare frame corner and heading, compute the center, then compare

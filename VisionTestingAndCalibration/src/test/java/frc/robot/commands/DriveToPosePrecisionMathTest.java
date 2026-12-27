@@ -13,6 +13,17 @@ import org.junit.jupiter.api.Test;
  */
 class DriveToPosePrecisionMathTest {
   @Test
+  void straightLineUsesOneTimeScaleForBothAxes() {
+    var x = DriveToPosePrecisionCommand.axisConstraints(3.0, 5.0, 0.8);
+    var y = DriveToPosePrecisionCommand.axisConstraints(-4.0, 5.0, 0.8);
+    assertEquals(0.8, Math.hypot(x.maxVelocity, y.maxVelocity), 1e-12);
+    assertEquals(0.75, x.maxVelocity / y.maxVelocity, 1e-12);
+    assertEquals(0.75, x.maxAcceleration / y.maxAcceleration, 1e-12);
+    var stationary = DriveToPosePrecisionCommand.axisConstraints(0, 0, 0.8);
+    assertTrue(stationary.maxVelocity > 0 && stationary.maxAcceleration > 0);
+  }
+
+  @Test
   void rotatingFinishSelectionUsesHandoffStateNotRouteName() {
     assertFalse(DriveToPosePrecisionCommand.requiresRotatingFinish(0.18, 0.70));
     assertFalse(DriveToPosePrecisionCommand.requiresRotatingFinish(0.64, 3.04));

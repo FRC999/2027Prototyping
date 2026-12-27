@@ -61,6 +61,10 @@ public class DriveToPosePrecisionCommand extends Command {
   private final YawPrecision yawPrecision;
   private final double rotationToleranceDegrees;
   private final double translationToleranceMeters;
+  private final double maxSpeed;
+  private final double maxOmega;
+  private final boolean straightLine;
+  private double timeoutSeconds;
 
   private final ProfiledPIDController xController =
       new ProfiledPIDController(
@@ -122,6 +126,30 @@ public class DriveToPosePrecisionCommand extends Command {
   public DriveToPosePrecisionCommand(
       DriveSubsystem drive, Pose2d targetPose, YawPrecision yawPrecision,
       double translationToleranceMeters) {
+    this(drive, targetPose, yawPrecision, translationToleranceMeters,
+        AutoConstants.PRECISION_MAX_SPEED_METERS_PER_SECOND,
+        AutoConstants.PRECISION_MAX_OMEGA_RADIANS_PER_SECOND, false);
+  }
+
+  /** A dashboard move starts from the live pose when the scheduler initializes it. */
+  public static DriveToPosePrecisionCommand straightLine(
+      DriveSubsystem drive, TeleopGoal goal) {
+    return new DriveToPosePrecisionCommand(drive, goal.pose(), YawPrecision.PRECISE,
+        AutoConstants.PRECISION_TRANSLATION_TOLERANCE_METERS, goal.speedMetersPerSecond(),
+        goal.omegaRadiansPerSecond(), true);
+  }
+
+  private DriveToPosePrecisionCommand(DriveSubsystem drive, Pose2d targetPose,
+      YawPrecision yawPrecision, double translationToleranceMeters, double maxSpeed,
+      double maxOmega, boolean straightLine) {
+    if (!Double.isFinite(maxSpeed) || maxSpeed <= 0.0
+        || maxSpeed > AutoConstants.TELEOP_GOAL_MAX_SPEED_METERS_PER_SECOND) {
+      throw new IllegalArgumentException("Invalid precision speed");
+    }
+    this.maxSpeed = maxSpeed;
+    this.maxOmega = maxOmega;
+    this.straightLine = straightLine;
+    timeoutSeconds = AutoConstants.PRECISION_SAFETY_TIMEOUT_SECONDS;
     this.drive = drive;
     this.targetPose = targetPose;
     this.yawPrecision = java.util.Objects.requireNonNull(yawPrecision);
@@ -290,11 +318,28 @@ public class DriveToPosePrecisionCommand extends Command {
   public void initialize() {
     Pose2d pose = drive.getPose();
     ChassisSpeeds speeds = drive.getFieldRelativeSpeeds();
+    if (straightLine) {
+      var delta = targetPose.getTranslation().minus(pose.getTranslation());
+      double distance = delta.getNorm();
+      // Scale both trapezoids by the same direction vector so they finish together.
+      xController.setConstraints(axisConstraints(delta.getX(), distance, maxSpeed));
+      yController.setConstraints(axisConstraints(delta.getY(), distance, maxSpeed));
+      thetaController.setConstraints(new TrapezoidProfile.Constraints(
+          maxOmega, AutoConstants.PRECISION_MAX_ANGULAR_ACCEL_RAD_PER_SECOND_SQUARED));
+      double angle = Math.abs(targetPose.getRotation().minus(pose.getRotation()).getRadians());
+      double translationTime = distance / maxSpeed
+          + maxSpeed / AutoConstants.PRECISION_MAX_ACCEL_METERS_PER_SECOND_SQUARED;
+      double rotationTime = angle / maxOmega
+          + maxOmega / AutoConstants.PRECISION_MAX_ANGULAR_ACCEL_RAD_PER_SECOND_SQUARED;
+      timeoutSeconds = AutoConstants.PRECISION_SAFETY_TIMEOUT_SECONDS
+          + Math.max(translationTime, rotationTime);
+    }
     // Seed each profile with the current state so the first command is continuous (no jump). Idea:
     // 6328 DriveToPose resets controllers with current pose + current field velocity in initialize().
-    xController.reset(pose.getX(), speeds.vxMetersPerSecond);
-    yController.reset(pose.getY(), speeds.vyMetersPerSecond);
-    thetaController.reset(pose.getRotation().getRadians(), drive.getGyroYawRateRadiansPerSecond());
+    xController.reset(pose.getX(), straightLine ? 0.0 : speeds.vxMetersPerSecond);
+    yController.reset(pose.getY(), straightLine ? 0.0 : speeds.vyMetersPerSecond);
+    thetaController.reset(pose.getRotation().getRadians(),
+        straightLine ? 0.0 : drive.getGyroYawRateRadiansPerSecond());
     settleTimer.stop();
     settleTimer.reset();
     safetyTimer.restart();
@@ -345,7 +390,7 @@ public class DriveToPosePrecisionCommand extends Command {
     Logger.recordOutput("DriveToPose/Controller/DriveRequestType", "Velocity");
     Logger.recordOutput(
         "DriveToPose/Controller/ConfiguredMaxSpeedMetersPerSecond",
-        AutoConstants.PRECISION_MAX_SPEED_METERS_PER_SECOND);
+        maxSpeed);
     Logger.recordOutput(
         "DriveToPose/Controller/ConfiguredMaxAccelerationMetersPerSecondSquared",
         AutoConstants.PRECISION_MAX_ACCEL_METERS_PER_SECOND_SQUARED);
@@ -512,13 +557,12 @@ public class DriveToPosePrecisionCommand extends Command {
         clampTranslationToMax(
             xSpeedUnclamped,
             ySpeedUnclamped,
-            AutoConstants.PRECISION_MAX_SPEED_METERS_PER_SECOND);
+            maxSpeed);
     double xSpeed = clamped[0];
     double ySpeed = clamped[1];
     double omega = MathUtil.clamp(
         omegaUnclamped,
-        -AutoConstants.PRECISION_MAX_OMEGA_RADIANS_PER_SECOND,
-        AutoConstants.PRECISION_MAX_OMEGA_RADIANS_PER_SECOND);
+        -maxOmega, maxOmega);
 
     ChassisSpeeds rawProfileVelocityField =
         new ChassisSpeeds(xSetpoint.velocity, ySetpoint.velocity, thetaSetpoint.velocity);
@@ -792,10 +836,10 @@ public class DriveToPosePrecisionCommand extends Command {
     Logger.recordOutput(
         "DriveToPose/Controller/TranslationCommandClamped",
         Math.hypot(xSpeedUnclamped, ySpeedUnclamped)
-            > AutoConstants.PRECISION_MAX_SPEED_METERS_PER_SECOND);
+            > maxSpeed);
     Logger.recordOutput(
         "DriveToPose/Controller/RotationCommandClamped",
-        Math.abs(omegaUnclamped) > AutoConstants.PRECISION_MAX_OMEGA_RADIANS_PER_SECOND);
+        Math.abs(omegaUnclamped) > maxOmega);
     Logger.recordOutput(
         "DriveToPose/Controller/LoopDtMilliseconds", controllerLoopDtSeconds * 1000.0);
     Logger.recordOutput(
@@ -812,10 +856,17 @@ public class DriveToPosePrecisionCommand extends Command {
         (safetyTimer.get() - profileElapsedSeconds) * 1000.0);
   }
 
+  static TrapezoidProfile.Constraints axisConstraints(double delta, double distance, double speed) {
+    // A stationary axis still needs positive constraints to correct lateral drift.
+    double fraction = delta == 0.0 ? 1.0 : Math.abs(delta) / distance;
+    return new TrapezoidProfile.Constraints(
+        speed * fraction, AutoConstants.PRECISION_MAX_ACCEL_METERS_PER_SECOND_SQUARED * fraction);
+  }
+
   @Override
   public boolean isFinished() {
     return finishQualified
-        || safetyTimer.hasElapsed(AutoConstants.PRECISION_SAFETY_TIMEOUT_SECONDS);
+        || safetyTimer.hasElapsed(timeoutSeconds);
   }
 
   /** Allows composed autos to distinguish a qualified stop from a safety timeout. */
@@ -829,7 +880,7 @@ public class DriveToPosePrecisionCommand extends Command {
     Logger.recordOutput("DriveToPose/Controller/Active", false);
     Logger.recordOutput("DriveToPose/Finished", true);
     Logger.recordOutput("DriveToPose/TimedOut",
-        safetyTimer.hasElapsed(AutoConstants.PRECISION_SAFETY_TIMEOUT_SECONDS)
+        safetyTimer.hasElapsed(timeoutSeconds)
             && !finishQualified);
   }
 

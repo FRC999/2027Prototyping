@@ -43,6 +43,7 @@ root, run once per Windows account with internet available for Python dependenci
 
 ```powershell
 Set-Location .\VisionTestingAndCalibration
+.\tools\teleop-goal\Install-TeleopGoal.ps1
 .\tools\wheel-calibration\Install-WheelCalibration.ps1
 .\tools\camera-calibration\Install-StaticCamera.ps1
 ```
@@ -61,6 +62,9 @@ with the acknowledged snapshot. Choose **Session log â†’ Open session or WPILOGâ
 The December 27 trial uses nine physical records. See the latest session notes.
 
 ## Where to pick up
+
+For the Teleop move panel, see the [controls](MechaRAMS%20vision%20system/ROBOT_CONTROLS.md).
+Verify the field pose and clear travel space before requesting any physical move.
 
 On December 23 the corrected survey matched the live roboRIO and both Pis.
 All four [camera slots](okf/robot.md) had lens calibrations at their operating

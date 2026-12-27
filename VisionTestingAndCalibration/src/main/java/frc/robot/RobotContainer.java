@@ -42,6 +42,7 @@ import frc.robot.lib.BLine.FollowPath;
 import frc.robot.util.BLineRouteFactory;
 import frc.robot.subsystems.DriveSubsystem;
 import frc.robot.subsystems.WheelCalibrationStation;
+import frc.robot.subsystems.TeleopGoalStation;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.RelativeLocalizationCheck;
 import frc.robot.subsystems.vision.VisionPolicy.CovarianceModel;
@@ -102,6 +103,11 @@ public class RobotContainer {
   private final CommandXboxController driverController =
       new CommandXboxController(OperatorConstants.DRIVER_CONTROLLER_PORT);
   private final DriveSubsystem drive = DriveSubsystem.create();
+  private final TeleopGoalStation teleopGoal = new TeleopGoalStation(drive,
+      () -> Math.abs(driverController.getLeftX()) > OperatorConstants.STICK_DEADBAND
+          || Math.abs(driverController.getLeftY()) > OperatorConstants.STICK_DEADBAND
+          || Math.abs(driverController.getRightX()) > OperatorConstants.STICK_DEADBAND
+          || driverController.y().getAsBoolean());
   private final WheelCalibrationStation wheels = VisionConstants.LOCALIZATION_TRIAL
       ? null : new WheelCalibrationStation(drive);
 
@@ -128,6 +134,10 @@ public class RobotContainer {
 
   void updateWheelCalibration() {
     if (wheels != null) wheels.periodic();
+  }
+
+  void updateTeleopGoal() {
+    teleopGoal.update();
   }
 
   /** Field coordinates in disabled and enabled modes. The camera views are independent of the drive pose. */
@@ -162,7 +172,6 @@ public class RobotContainer {
     configureBLineLogging();
     configureAutos();
     initializeVisionTestStatus();
-    DriveToPosePrecisionCommand.primeTelemetrySchema();
     schedulePathPlannerWarmup();
   }
 

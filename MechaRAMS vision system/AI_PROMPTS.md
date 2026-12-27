@@ -1,5 +1,13 @@
 # AI Prompt Log
 
+## 2026-12-27 | Teleop move
+
+Add a Teleop-only SmartDashboard panel. Use one button to drive from the
+current center to the entered field X, Y and yaw on a straight approach.
+Use the precision command with a speed percentage for translation and rotation.
+Use the full chassis limits at 100%. Deploy after simulation while stationary
+and disabled.
+
 ## 2026-12-27 | Localization trial
 
 Deploy provisional camera mounts and display the consolidated robot center

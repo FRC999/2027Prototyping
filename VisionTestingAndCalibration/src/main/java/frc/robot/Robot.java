@@ -57,6 +57,7 @@ public class Robot extends LoggedRobot {
   @Override
   public void robotPeriodic() {
     robotContainer.updateWheelCalibration();
+    robotContainer.updateTeleopGoal();
     CommandScheduler.getInstance().run();
     robotContainer.updatePositionDisplay();
     robotContainer.logVisionTestStartPreflight();

@@ -1,5 +1,25 @@
 # VisionTestingAndCalibration Robot Controls
 
+## Team 999 Teleop Move
+
+Install the [widget](../VisionTestingAndCalibration/tools/teleop-goal/Install-TeleopGoal.ps1),
+restart SmartDashboard and add **View → Add… → Team 999 Teleop Move** once.
+The panel is visible with Teleop selected and the start button is available
+only when enabled. Confirm the displayed center, heading and clear travel
+space. Enter field X and Y in meters for the chassis center, yaw in degrees
+with positive counterclockwise from +X, and a whole percentage from 0 to 100.
+At 25% the limits are 1.3025 m/s and 90°/s. At 100% they are 5.21 m/s and
+360°/s. Zero requests no motion. The panel locks edits during the move.
+
+Click **Move to position** once. Use **Stop**, joystick input, Y or Driver
+Station Disable to interrupt. The command ends on a qualified settle or
+timeout. The display shows estimated remaining distance and signed yaw error.
+The straight route assumes clear space. A successful stop is relative to the
+fused pose and can differ from the physical measurement.
+
+The widget hides until it receives the new robot program's live Teleop data.
+Repeated Add clicks create duplicate panels. Keep a single copy in the layout.
+
 ## Localization trial
 
 In disabled mode and Teleop, **Robot center** shows the field X and Y in meters

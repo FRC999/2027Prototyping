@@ -564,6 +564,12 @@ public final class Constants {
     // improving its final result. At 50 Hz, 0.05 s still spans multiple scheduler observations.
     public static final double PRECISION_SETTLE_SECONDS = 0.05;
     public static final double PRECISION_MAX_SPEED_METERS_PER_SECOND = 1.6;
+    public static final double TELEOP_GOAL_MAX_SPEED_METERS_PER_SECOND =
+        SwerveConstants.MAX_SPEED_METERS_PER_SECOND;
+    public static final double TELEOP_GOAL_MAX_OMEGA_RADIANS_PER_SECOND =
+        SwerveConstants.MAX_ANGULAR_RATE_RADIANS_PER_SECOND;
+    public static final int TELEOP_GOAL_DEFAULT_PERCENT = 25;
+    public static final String TELEOP_GOAL_TABLE = "Team999/TeleopGoal";
     public static final double PRECISION_MAX_OMEGA_RADIANS_PER_SECOND = Math.toRadians(180.0);
 
     /**

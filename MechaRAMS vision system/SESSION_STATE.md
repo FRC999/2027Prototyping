@@ -1,5 +1,18 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-27 | Teleop Move
+
+Deployed the [Teleop Move panel](ROBOT_CONTROLS.md) with Gradle while
+stationary and disabled. The roboRIO JAR matched the local build. The panel
+reported Disabled / Ready with a 25% default and the correct full limits
+of 5.21 m/s and 360°/s. SmartDashboard showed multiple copies after repeated
+Add clicks before deployment. Keep one panel in the saved layout.
+
+All 105 Java tests and JaCoCo passed. Desktop simulation checked mode visibility,
+zero speed, cancellation, stale requests, joystick takeover and both speed caps.
+The simulated diagonal move settled within 17 mm and 1.4°. The simulator
+reported loop overruns. No physical dashboard move has been tested yet.
+
 ## 2026-12-27 | Localization trial
 
 Use the corrected nine-record session. Records 1–6 were entered as front

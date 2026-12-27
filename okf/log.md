@@ -2,6 +2,9 @@
 
 ## 2026-12-27
 
+- Added a [Teleop move panel](../MechaRAMS%20vision%20system/ROBOT_CONTROLS.md)
+  with a single speed percentage for translation and yaw.
+
 - Recorded provisional mounts, current resolutions and the live Teleop
   localization trial in the [session history](../MechaRAMS%20vision%20system/SESSION_STATE.md).
 

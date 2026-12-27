@@ -2,6 +2,12 @@
 
 # MechaRAMS • How the robot decides to drive
 
+**Teleop move.** A fresh enabled button request with a valid center, yaw and
+positive speed starts the precision command. The same percentage limits
+translation and rotation. Stop, manual input or leaving enabled Teleop ends
+the move. The normal settle criteria distinguish completion from timeout.
+See [controls](ROBOT_CONTROLS.md).
+
 [Static calibration](STATIC_CAMERA_CALIBRATION.md) has no drive decision.
 Raw optical observations feed the laptop solver only. No uncertainty estimate
 or camera check in that tool controls motion.

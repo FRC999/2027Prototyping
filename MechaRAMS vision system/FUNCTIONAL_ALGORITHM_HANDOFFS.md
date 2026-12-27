@@ -1,5 +1,11 @@
 # How the robot navigates a trajectory
 
+For a [Teleop dashboard move](ROBOT_CONTROLS.md), the current fused pose is the
+start of a straight segment. The precision command scales both axis profiles
+by their share of the travel vector. The yaw profile uses the shortest turn.
+Manual intervention cancels the command. A timeout ends the move without a
+successful settle.
+
 The [static camera calibration](STATIC_CAMERA_CALIBRATION.md) solver is a separate disabled-Test measurement workflow.
 It outputs a report and copyable candidate constants. There is no control
 handoff to localization, path following or the drivetrain.

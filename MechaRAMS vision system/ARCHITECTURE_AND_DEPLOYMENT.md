@@ -1,5 +1,16 @@
 # Architecture and Deployment
 
+## Teleop dashboard moves
+
+The laptop extension uses Team999/TeleopGoal. The robot publishes Panel only
+with Teleop selected and the Driver Station attached. Each enable and processed
+request gets a new ticket. A single Request carries the ticket and all goal
+fields. The robot schedules one DriveToPosePrecisionCommand using current
+field coordinates and synchronized X/Y trapezoids, with separate yaw profiling.
+The selected percentage bounds the translation vector and yaw rate. The
+precision telemetry schema is primed at startup. Existing autonomous profiles
+retain their original limits.
+
 ## December 27 localization trial
 
 The provisional transforms in VisionConstants use records 7 and 8 at 0° for
