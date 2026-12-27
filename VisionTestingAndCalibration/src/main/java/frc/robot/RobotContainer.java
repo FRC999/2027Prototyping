@@ -102,7 +102,8 @@ public class RobotContainer {
   private final CommandXboxController driverController =
       new CommandXboxController(OperatorConstants.DRIVER_CONTROLLER_PORT);
   private final DriveSubsystem drive = DriveSubsystem.create();
-  private final WheelCalibrationStation wheels = new WheelCalibrationStation(drive);
+  private final WheelCalibrationStation wheels = VisionConstants.LOCALIZATION_TRIAL
+      ? null : new WheelCalibrationStation(drive);
 
   // Registered automatically with the CommandScheduler via SubsystemBase. Referenced by the A/B autos
   // (single-tag strategy + covariance-model toggles) and by future boresight hooks (vision.getTargetX).
@@ -120,12 +121,27 @@ public class RobotContainer {
       });
   // LoggedDashboardChooser (not SendableChooser) so the SELECTED auto name is written to the log every
   // loop -- the 2026-07-01 sim log could not tell which chooser option produced each auto period.
-  private final LoggedDashboardChooser<Command> autoChooser =
-      new LoggedDashboardChooser<>("Autonomous Mode");
+  private final LoggedDashboardChooser<Command> autoChooser = VisionConstants.LOCALIZATION_TRIAL
+      ? null : new LoggedDashboardChooser<>("Autonomous Mode");
   private boolean pathPlannerWarmupComplete = false;
+  private double nextPositionDisplay;
 
   void updateWheelCalibration() {
-    wheels.periodic();
+    if (wheels != null) wheels.periodic();
+  }
+
+  /** Field coordinates in disabled and enabled modes. The camera views are independent of the drive pose. */
+  void updatePositionDisplay() {
+    double now = Timer.getTimestamp();
+    if (now < nextPositionDisplay) return;
+    nextPositionDisplay = now + VisionConstants.POSITION_DISPLAY_PERIOD_SECONDS;
+    SmartDashboard.putString("Robot center", Vision.describePose(drive.getPose()));
+    SmartDashboard.putString("Vision center", vision.describeVisionCenter(now));
+    for (int i = 0; i < vision.getCameraCount(); i++) {
+      String name = VisionConstants.CAMERAS.get(i).name();
+      String label = "Camera " + name.substring(name.length() - 2);
+      SmartDashboard.putString(label, vision.describeCameraPosition(i, now));
+    }
   }
 
   public RobotContainer() {
@@ -141,6 +157,7 @@ public class RobotContainer {
         () -> driverController.rightBumper().getAsBoolean()));
 
     configureBindings();
+    if (VisionConstants.LOCALIZATION_TRIAL) return;
     configureDashboard();
     configureBLineLogging();
     configureAutos();
@@ -207,6 +224,7 @@ public class RobotContainer {
 
   /** Publishes a no-motion start check so the operator can verify VisionTest before enabling. */
   public void logVisionTestStartPreflight() {
+    if (VisionConstants.LOCALIZATION_TRIAL) return;
     var trustedStart = vision.getFreshTrustedSeedPose();
     boolean freshMultiTagAvailable = trustedStart.isPresent();
     boolean safeStart = freshMultiTagAvailable && isSafeVisionTestStart(trustedStart.get());
@@ -286,8 +304,9 @@ public class RobotContainer {
         .onTrue(Commands.runOnce(drive::seedFieldRelativeBlueForward, drive));
     driverController.leftStick().and(() -> !DriverStation.isAutonomousEnabled())
         .onTrue(Commands.runOnce(this::seedPoseFromVision, drive).ignoringDisable(true));
-    driverController.x().onTrue(new DriveToPosePrecisionCommand(drive, TAG_BOARD_TEST_POSE));
     driverController.y().whileTrue(Commands.run(drive::stop, drive));
+    if (VisionConstants.LOCALIZATION_TRIAL) return;
+    driverController.x().onTrue(new DriveToPosePrecisionCommand(drive, TAG_BOARD_TEST_POSE));
 
     /*
      * Aiming (no turret/mechanism -- whole-chassis aim at the configurable virtual goal):
@@ -1311,7 +1330,7 @@ public class RobotContainer {
   }
 
   public Command getAutonomousCommand() {
-    return autoChooser.get();
+    return autoChooser == null ? null : autoChooser.get();
   }
 
   /**

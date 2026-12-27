@@ -7,6 +7,10 @@ tags: [simulation, calibration, validation]
 
 # Verification and open work
 
+The December 27 trial is deployed. See the [session log](../MechaRAMS%20vision%20system/SESSION_STATE.md)
+for the measured position and live readings. The next check needs a different
+heading and a measured corner. The 20 mm target remains open.
+
 The [session log](../MechaRAMS%20vision%20system/SESSION_STATE.md) records 102 Java
 tests, JaCoCo, five solver tests and wheel/Teleop simulation. A local SmartDashboard
 and robot JAR run recovered 16 synthetic placements and four fits from a three-part

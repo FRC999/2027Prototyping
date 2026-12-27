@@ -1,5 +1,10 @@
 # Directory Update Log
 
+## 2026-12-27
+
+- Recorded provisional mounts, current resolutions and the live Teleop
+  localization trial in the [session history](../MechaRAMS%20vision%20system/SESSION_STATE.md).
+
 ## 2026-12-23
 
 - Corrected tags 19, 20 and 29. Verified the [field and camera assignments](robot.md)

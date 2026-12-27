@@ -1,5 +1,17 @@
 # VisionTestingAndCalibration Robot Controls
 
+## Localization trial
+
+In disabled mode and Teleop, **Robot center** shows the field X and Y in meters
+and the chassis yaw in degrees from the drivetrain estimator. **Vision center**
+shows the weighted camera-only XY and the number of contributing cameras.
+Use this comparison while stationary. Camera 03, 02, 10 and 01 show individual
+poses and whether each observation passed the vision checks.
+
+The trial uses manual driving, right bumper scaling, the existing A and B
+controls, Y stop and the left-stick vision seed. Wheel calibration, trajectory
+experiments, aiming, SysId and autonomous selections are inactive in this build.
+
 For [static camera calibration](STATIC_CAMERA_CALIBRATION.md), select **Test** and stay **disabled**.
 Use **Team 999 Static Camera Calibration** in SmartDashboard. Enter bare corner
 X/Y in meters, one cardinal heading, and optional lens heights in mm. No

@@ -95,6 +95,8 @@ public class VisionIOPhotonVision implements VisionIO {
       } else if (!result.targets.isEmpty()) {
         // Single-tag: reconstruct robot pose from the known tag pose in our custom layout.
         var target = result.targets.get(0);
+        // A 2D-only pipeline sends an identity transform, which cannot locate the robot.
+        if (target.bestCameraToTarget.getTranslation().getNorm() == 0.0) continue;
         var tagPose = VisionConstants.CUSTOM_FIELD_LAYOUT.getTagPose(target.fiducialId);
         if (tagPose.isPresent()) {
           Transform3d fieldToTarget =

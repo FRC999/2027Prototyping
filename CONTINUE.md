@@ -58,13 +58,14 @@ Python environments and local captures stay on their respective machines.
 To continue a measurement session, copy its JSON from
 `%LOCALAPPDATA%\Team999\CameraCalibration\sessions` or transfer the closed WPILOG
 with the acknowledged snapshot. Choose **Session log → Open session or WPILOG…**.
-No physical four-camera calibration has been recorded for this handoff.
+The December 27 trial uses nine physical records. See the latest session notes.
 
 ## Where to pick up
 
 On December 23 the corrected survey matched the live roboRIO and both Pis.
 All four [camera slots](okf/robot.md) had lens calibrations at their operating
-resolutions. The four production poses remain unset. Before a new static session,
+resolutions. The December 27 build uses provisional mounts for the localization
+trial. Before a new static session,
 check available log storage, confirm the printed tag sizes and verify the live
 feeds in disabled Test. See the [current evidence](okf/validation.md).
 Compare independent validation results before proposing any production changes.

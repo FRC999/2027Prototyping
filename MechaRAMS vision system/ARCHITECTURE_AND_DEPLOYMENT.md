@@ -1,5 +1,16 @@
 # Architecture and Deployment
 
+## December 27 localization trial
+
+The provisional transforms in VisionConstants use records 7 and 8 at 0° for
+03, 02 and 01. Camera 10 uses the 180° records under the rear-left corner
+hypothesis. The normal CTRE estimator combines odometry with the individual
+vision measurements. SmartDashboard shows its pose plus a display-only XY
+average weighted by inverse translation variance from recent valid frames.
+Both Pis use the corrected survey, 3D and MultiTag. Camera 02 uses the
+PhotonVision image rotation. The localization trial bypasses the wheel and
+trajectory experiments.
+
 ## Static camera observations
 
 [Student procedure](STATIC_CAMERA_CALIBRATION.md). In disabled Test with a

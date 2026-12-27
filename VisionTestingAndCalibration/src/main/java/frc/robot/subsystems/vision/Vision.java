@@ -77,6 +77,7 @@ public class Vision extends SubsystemBase {
   private final HeadingSampler headingSampler;
   private final VisionIO[] io;
   private final VisionIOInputsAutoLogged[] inputs;
+  private final VisionIO.PoseObservation[] displayPoses;
   private final Alert[] disconnectedAlerts;
   private final PoseJitterAccumulator[] jitterAccumulators;
   private boolean jitterCaptureActive;
@@ -107,6 +108,7 @@ public class Vision extends SubsystemBase {
       HeadingSampler headingSampler,
       VisionIO... io) {
     this.consumer = consumer;
+    displayPoses = new VisionIO.PoseObservation[io.length];
     this.robotPoseSupplier = robotPoseSupplier;
     this.lastResetTimeSupplier = lastResetTimeSupplier;
     this.headingSampler = headingSampler;
@@ -150,6 +152,53 @@ public class Vision extends SubsystemBase {
   /** Diagnostic access only. Does not drain PhotonVision again or change fusion decisions. */
   public int getCameraCount() {
     return inputs.length;
+  }
+
+  public static String describePose(Pose2d pose) {
+    return String.format(java.util.Locale.ROOT, "X %.3f m   Y %.3f m   Yaw %.1f deg",
+        pose.getX(), pose.getY(), pose.getRotation().getDegrees());
+  }
+
+  private Optional<VisionIO.PoseObservation> recentPose(int index, double now) {
+    var obs = displayPoses[index];
+    if (!inputs[index].connected || obs == null || !Double.isFinite(obs.timestamp())
+        || Math.abs(now - obs.timestamp()) > VisionConstants.VISION_SEED_MAX_STALENESS_SECONDS) {
+      return Optional.empty();
+    }
+    return Optional.of(obs);
+  }
+
+  /** Camera-only comparison for stationary checks. The drivetrain already fuses the individual frames. */
+  public String describeVisionCenter(double now) {
+    double sumX = 0, sumY = 0, sumWeight = 0;
+    int count = 0;
+    for (int i = 0; i < inputs.length; i++) {
+      var obs = recentPose(i, now).orElse(null);
+      if (obs == null || VisionPolicy.rejectionReason(obs) != RejectionReason.ACCEPTED) continue;
+      double sigma = VisionPolicy.standardDeviations(
+          i, obs.averageTagDistance(), obs.tagCount(), false).get(0, 0);
+      if (!Double.isFinite(sigma) || sigma <= 0) continue;
+      double weight = 1.0 / (sigma * sigma);
+      sumX += weight * obs.pose().getX();
+      sumY += weight * obs.pose().getY();
+      sumWeight += weight;
+      count++;
+    }
+    if (count == 0) return "No recent accepted poses";
+    return String.format(java.util.Locale.ROOT, "X %.3f m   Y %.3f m   Cameras %d",
+        sumX / sumWeight, sumY / sumWeight, count);
+  }
+
+  /** Show the latest camera-only pose and its quality, including rejected observations for diagnosis. */
+  public String describeCameraPosition(int index, double now) {
+    if (!inputs[index].connected) return "Offline";
+    var obs = recentPose(index, now).orElse(null);
+    if (obs == null) return "No recent pose";
+    var reason = VisionPolicy.rejectionReason(obs);
+    if (reason == RejectionReason.NON_FINITE) return reason.toString();
+    String status = reason == RejectionReason.ACCEPTED ? "" : "  Rejected: " + reason;
+    return describePose(obs.pose().toPose2d())
+        + (obs.tagCount() > 1 ? "  MultiTag" : "  Single tag") + status;
   }
 
   /** Newest MultiTag candidate in this loop, BEFORE fusion gates; caller must check age/finite data. */
@@ -241,6 +290,12 @@ public class Vision extends SubsystemBase {
           "Vision/Timing/Camera" + i + "IoUpdateMs",
           (Timer.getFPGATimestamp() - ioStartSeconds) * 1000.0);
       Logger.processInputs("Vision/Camera" + i, inputs[i]);
+      if (!inputs[i].connected || (inputs[i].unreadResultCount > 0 && inputs[i].poseObservations.length == 0)) {
+        displayPoses[i] = null;
+      }
+      for (var obs : inputs[i].poseObservations) {
+        displayPoses[i] = obs;
+      }
     }
 
     // Idea: 6328 -- restart the timer whenever not in enabled auto; suppress vision for the first

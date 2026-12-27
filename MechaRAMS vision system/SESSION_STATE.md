@@ -1,5 +1,28 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-27 | Localization trial
+
+Use the corrected nine-record session. Records 1–6 were entered as front
+left at 180° but have a possible front/rear discrepancy of 698.5 mm. Records
+7 and 8 use rear right at 0°. Record 9 was held out manually despite its Fit
+label. The team requested a Teleop trial with a consolidated center and
+individual camera readings. Use the provisional fits described in the
+[deployment notes](ARCHITECTURE_AND_DEPLOYMENT.md).
+
+Deployed the localization trial with Driver Station in Teleop Disabled.
+Both Pis matched all eight surveyed poses and reported 3D and MultiTag
+enabled for all four cameras. The JAR hash matched. 102 Java tests, JaCoCo
+and a desktop manual drive and position display simulation passed. The
+simulation and Driver Station reported loop overruns. The roboRIO had
+about 68 MiB free after deployment.
+
+At the last measured center (3.78025, 2.67125) m and 0°, the median of
+40 dashboard samples gave Robot center (3.7525, 2.7240) m, yaw 2.0° and
+Vision center (3.7155, 2.6880) m. The corresponding distances were 60 and
+67 mm. Cameras 03, 02 and 01 contributed. Camera 10 saw no tags. Check
+additional headings with independently measured corners before using these
+trial transforms for precision driving.
+
 ## 2026-12-23 | Practice field corrections
 
 After the first upload the team corrected tag 19 Y to 0.989 m, tag 20 Y to

@@ -1,5 +1,14 @@
 # Vision and Trajectory Test Plan
 
+## Static checks during the localization trial
+
+Measure a bare frame corner and heading, compute the center, then compare
+Robot center and Vision center after stopping. Record the individual camera
+readings and IDs at each heading. Check the 20 mm target against the measured
+center. Record 9 tested the 0° fits at known heading with the offline solver.
+The rear cameras missed by 54 and 57 mm. Repeat with independent positions
+before quoting a tolerance for the live estimator.
+
 [Static calibration](STATIC_CAMERA_CALIBRATION.md) uses separate raw feeds
 before configuring production mounts. Reserve unseen placements, compare
 height, fit uncertainty and known-heading XY error, then review tag omissions.

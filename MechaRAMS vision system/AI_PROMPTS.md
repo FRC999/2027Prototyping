@@ -1,5 +1,11 @@
 # AI Prompt Log
 
+## 2026-12-27 | Localization trial
+
+Deploy provisional camera mounts and display the consolidated robot center
+and individual camera readings during Teleop and stationary checks. Use the
+corrected field on both Pis. Leave wheel and trajectory experiments inactive.
+
 ## 2026-12-23 | Practice field corrections
 
 Set tag 19 Y to 0.989 m, tag 20 Y to 0.633 m and tag 29 Z to 0.556 m.

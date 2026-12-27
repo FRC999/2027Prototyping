@@ -58,6 +58,7 @@ public class Robot extends LoggedRobot {
   public void robotPeriodic() {
     robotContainer.updateWheelCalibration();
     CommandScheduler.getInstance().run();
+    robotContainer.updatePositionDisplay();
     robotContainer.logVisionTestStartPreflight();
     Logger.recordOutput("Logging/RotationPending", logWriter.isRotationPending());
     Logger.recordOutput("Logging/PurgePending", logWriter.isPurgePending());

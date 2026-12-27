@@ -286,19 +286,30 @@ public final class Constants {
     // Legacy board-based auto tests retain their original geometry, independent of the new survey.
     public static final double TAG_BOARD_X_METERS = 6.0;
 
+    /** Run manual driving and camera position checks without the wheel and trajectory experiments. */
+    public static final boolean LOCALIZATION_TRIAL = true;
+    public static final double POSITION_DISPLAY_PERIOD_SECONDS = 0.2;
+
     /**
-     * Stable log slots for two Orange Pis. The names are placeholders until read from PhotonVision.
+     * Stable log slots for two Orange Pis.
      * Replace each row with measuredCamera(name, xM, yM, zM, rollDeg, pitchDeg, yawDeg).
      * The origin is the chassis center at floor level. +X forward, +Y left, +Z up.
      * An empty mount creates no PhotonCamera in either hardware or simulation.
      */
     public record CameraConfig(String name, Optional<Transform3d> mount) {}
 
+    // Provisional trial mounts. Slots 0, 1 and 3 use the two 0° placements (7 and 8).
+    // Slot 2 only saw tags at 180°. Its X assumes the measured corner was rear left.
+    // Placement 9 was held out for validation. Camera 02 uses PhotonVision's rotated image.
     public static final List<CameraConfig> CAMERAS = List.of(
-        new CameraConfig("camera-0", Optional.empty()),
-        new CameraConfig("camera-1", Optional.empty()),
-        new CameraConfig("camera-2", Optional.empty()),
-        new CameraConfig("camera-3", Optional.empty()));
+        measuredCamera("Arducam_OV9281-999-03", -0.295845, 0.231323, 0.119183,
+            0.7223, -18.8215, 160.4751),
+        measuredCamera("Arducam_OV9281-999-02", -0.325061, -0.380533, 0.124133,
+            0.2198, -18.5792, -163.6367),
+        measuredCamera("Arducam_OV9782_USB_10", 0.03789, 0.32925, 0.16019,
+            0.7888, -25.15, 106.86),
+        measuredCamera("Arducam_OV9281-999-01", 0.101837, -0.297431, 0.102599,
+            0.5841, -25.7471, -108.5294));
 
     public static CameraConfig measuredCamera(String name, double xM, double yM, double zM,
         double rollDeg, double pitchDeg, double yawDeg) {
