@@ -78,6 +78,8 @@ public class Vision extends SubsystemBase {
   private final VisionIO[] io;
   private final VisionIOInputsAutoLogged[] inputs;
   private final VisionIO.PoseObservation[] displayPoses;
+  // Read-only handoff to Stage 1 after the scheduler. No camera queue or second consumer.
+  private final VisionIO.PoseObservation[] submitted;
   private final Alert[] disconnectedAlerts;
   private final PoseJitterAccumulator[] jitterAccumulators;
   private boolean jitterCaptureActive;
@@ -109,6 +111,7 @@ public class Vision extends SubsystemBase {
       VisionIO... io) {
     this.consumer = consumer;
     displayPoses = new VisionIO.PoseObservation[io.length];
+    submitted = new VisionIO.PoseObservation[io.length];
     this.robotPoseSupplier = robotPoseSupplier;
     this.lastResetTimeSupplier = lastResetTimeSupplier;
     this.headingSampler = headingSampler;
@@ -150,6 +153,14 @@ public class Vision extends SubsystemBase {
   }
 
   /** Diagnostic access only. Does not drain PhotonVision again or change fusion decisions. */
+  VisionIO.PoseObservation submittedThisLoop(int slot) {
+    return submitted[slot];
+  }
+
+  boolean hasDisplayPose(int slot) {
+    return inputs[slot].connected && displayPoses[slot] != null;
+  }
+
   public int getCameraCount() {
     return inputs.length;
   }
@@ -323,6 +334,7 @@ public class Vision extends SubsystemBase {
         VisionConstants.CUSTOM_FIELD_LAYOUT.getTagPose(tagId).ifPresent(allTagPoses::add);
       }
 
+      submitted[cam] = null;
       int accepted = 0;
       int rejected = 0;
       double fusionDurationMs = 0.0;
@@ -394,6 +406,7 @@ public class Vision extends SubsystemBase {
         double fusionStartSeconds = Timer.getFPGATimestamp();
         consumer.accept(fusedPose.toPose2d(), obs.timestamp(), stdDevs);
         fusionDurationMs += (Timer.getFPGATimestamp() - fusionStartSeconds) * 1000.0;
+        submitted[cam] = obs;
         accepted++;
         // AcceptedPoses == frames actually fused (matches the AcceptedFrames count below).
         allAccepted.add(fusedPose);

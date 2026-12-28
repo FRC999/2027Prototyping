@@ -124,6 +124,7 @@ jacocoTestCoverageVerification {
                 'frc.robot.subsystems.WheelCalibration',
                 'frc.robot.commands.TeleopGoal',
                 'frc.robot.subsystems.vision.VisionPolicy',
+                'frc.robot.subsystems.vision.CameraComparison',
                 'frc.robot.subsystems.vision.SingleTagTrigSolver',
                 'frc.robot.subsystems.vision.PoseJitterAccumulator',
                 'frc.robot.subsystems.vision.RearCornerMeasurement',

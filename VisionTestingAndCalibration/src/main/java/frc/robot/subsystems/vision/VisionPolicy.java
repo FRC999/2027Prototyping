@@ -25,6 +25,24 @@ import frc.robot.Constants.VisionConstants;
 public final class VisionPolicy {
   private VisionPolicy() {}
 
+  /** Diagnostic Option B only. Average the standard deviations with the same normalized
+   * inverse-variance weights as XY. No independence bonus for multiple cameras. */
+  static CameraComparison.Estimate optionB(CameraComparison.Point[] points, double time) {
+    double x = 0, y = 0, sigma = 0, total = 0;
+    int count = 0;
+    for (var p : points) {
+      if (p == null) continue;
+      double weight = p.weight();
+      x += weight * p.x();
+      y += weight * p.y();
+      sigma += weight * p.sigma();
+      total += weight;
+      count++;
+    }
+    if (count == 0) return CameraComparison.Estimate.EMPTY;
+    return new CameraComparison.Estimate(time, count, x / total, y / total, sigma / total, total);
+  }
+
   /** Stable, log-filterable categories for why a frame was discarded. Idea: 3467 reason enums. */
   public enum RejectionReason {
     ACCEPTED,

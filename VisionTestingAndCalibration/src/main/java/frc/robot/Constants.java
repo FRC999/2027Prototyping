@@ -290,6 +290,11 @@ public final class Constants {
     public static final boolean LOCALIZATION_TRIAL = true;
     public static final double POSITION_DISPLAY_PERIOD_SECONDS = 0.2;
 
+    /** Stage 1 diagnostics only. Keep enough wheel history to bracket the oldest fresh frame. */
+    public static final double COMPARISON_MOTION_HISTORY_SECONDS = 0.5;
+    public static final long CPU_SAMPLE_PERIOD_MS = 1000;
+    public static final String COMPARISON_LOG = "Vision/Stage1/";
+
     /**
      * Stable log slots for two Orange Pis.
      * Replace each row with measuredCamera(name, xM, yM, zM, rollDeg, pitchDeg, yawDeg).
