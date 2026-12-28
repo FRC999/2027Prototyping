@@ -8,7 +8,10 @@ import java.util.function.DoubleFunction;
 import java.util.function.Supplier;
 import org.littletonrobotics.junction.AutoLog;
 import org.littletonrobotics.junction.Logger;
+import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.Utils;
+import com.ctre.phoenix6.hardware.Pigeon2;
+import edu.wpi.first.math.geometry.Rotation3d;
 import com.ctre.phoenix6.swerve.SwerveDrivetrain.SwerveDriveState;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Translation2d;
@@ -24,6 +27,8 @@ public final class VisionComparisonStation {
     public Pose2d motion = Pose2d.kZero;
     public Pose2d ctre = Pose2d.kZero;
     public double reset;
+    public double attitudeTimestamp = Double.NaN;
+    public Rotation3d attitude = Rotation3d.kZero;
   }
 
   private final ComparisonInputsAutoLogged input = new ComparisonInputsAutoLogged();
@@ -39,17 +44,37 @@ public final class VisionComparisonStation {
   private SwerveDriveOdometry wheels;
   private double lastReset = Double.NaN;
   private boolean started;
+  private BaseStatusSignal[] ypr;
+  private final CameraHealthStation health;
+
+  /** Read copies of the Pigeon yaw, pitch and roll signals without changing the drive signals. */
+  private void samplePigeon(Supplier<Pigeon2> pigeon) {
+    input.attitudeTimestamp = Double.NaN;
+    if (ypr == null) {
+      var p = pigeon.get();
+      ypr = new BaseStatusSignal[] {
+          p.getYaw(false).clone(), p.getPitch(false).clone(), p.getRoll(false).clone()};
+    }
+    if (!BaseStatusSignal.refreshAll(false, ypr).isOK()) return;
+    for (var signal : ypr) {
+      if (!signal.getTimestamp().isValid() || !Double.isFinite(signal.getValueAsDouble())) return;
+    }
+    input.attitude = new Rotation3d(Math.toRadians(ypr[2].getValueAsDouble()),
+        Math.toRadians(ypr[1].getValueAsDouble()), Math.toRadians(ypr[0].getValueAsDouble()));
+    input.attitudeTimestamp = ypr[0].getTimestamp().getTime() - Utils.fpgaToCurrentTime(0);
+  }
 
   public VisionComparisonStation() {
     for (int i = 0; i < size; i++) {
       String name = CAMERAS.get(i).name();
       names[i] = name.substring(name.length() - 2);
     }
+    health = new CameraHealthStation(names);
   }
 
   public void update(Vision vision, Supplier<SwerveDriveState> snapshot,
       Supplier<Translation2d[]> locations, DoubleFunction<Optional<Pose2d>> poseAt,
-      double reset, double now, boolean display) {
+      Supplier<Pigeon2> pigeon, double reset, double now, boolean display) {
     long start = System.nanoTime();
     try {
       if (!started) {
@@ -68,10 +93,12 @@ public final class VisionComparisonStation {
         input.motion = wheels.update(state.RawHeading, state.ModulePositions);
         input.ctre = state.Pose;
         input.reset = reset;
+        samplePigeon(pigeon);
       }
       Logger.processInputs(COMPARISON_LOG + "History", input);
       if (input.reset != lastReset) {
         check.reset();
+        health.reset();
         lastReset = input.reset;
       }
       check.setFieldRotation(input.ctre.getRotation().minus(input.motion.getRotation()));
@@ -88,6 +115,8 @@ public final class VisionComparisonStation {
       }
       check.update(now, frames, visible);
       int separated = check.separatedCamera();
+      health.update(vision, check, input.attitudeTimestamp, input.attitude,
+          input.ctre.getRotation().minus(input.motion.getRotation()), now);
       // The live estimate at capture time already includes CTRE's vision corrections.
       // Used for comparison only, never as the displacement between frames.
       var result = check.combined;
@@ -95,6 +124,7 @@ public final class VisionComparisonStation {
           ? poseAt.apply(Utils.fpgaToCurrentTime(result.time())).orElse(null) : null;
       double calculationMs = (System.nanoTime() - start) / 1e6;
       log(separated);
+      health.logAndDisplay(display);
       Logger.recordOutput(COMPARISON_LOG + "CtreAtCaptureXMeters", live == null ? Double.NaN : live.getX());
       Logger.recordOutput(COMPARISON_LOG + "CtreAtCaptureYMeters", live == null ? Double.NaN : live.getY());
       Logger.recordOutput(COMPARISON_LOG + "DifferenceMeters", live == null ? Double.NaN
@@ -106,10 +136,12 @@ public final class VisionComparisonStation {
       // A failed diagnostic can invalidate only its own history.
       wheels = null;
       check.reset();
+      health.reset();
       Logger.recordOutput(COMPARISON_LOG + "Error", failure.toString());
       if (display) {
         SmartDashboard.putString("Camera disagreement", "Comparison unavailable");
         SmartDashboard.putString("Camera deviations", "--");
+        health.showUnavailable();
       }
     }
     Logger.recordOutput(COMPARISON_LOG + "TotalMs", (System.nanoTime() - start) / 1e6);

@@ -21,6 +21,9 @@ class CameraComparisonTest {
     assertEquals(4, check.combined.count());
     assertEquals(3, check.separatedCamera());
     assertArrayEquals(new double[] {0, 0, 0, .4}, check.deviations, 1e-10);
+    assertEquals(0, check.referenceSpread());
+    assertEquals(0, check.nearestPeerPair(3));
+    assertEquals(3.4, check.newFrame(3).x());
     check.reset();
     run(1, at(3.4), at(3), at(3), at(3));
     assertEquals(3.1, check.combined.x(), 1e-10);
@@ -30,6 +33,7 @@ class CameraComparisonTest {
     run(1, at(3), at(3), at(4), at(4));
     assertEquals(-1, check.separatedCamera());
     assertArrayEquals(new double[] {.5, .5, .5, .5}, check.deviations, 1e-10);
+    assertEquals(1, check.referenceSpread());
   }
 
   @Test void sharedReferenceUsesBothAxesWithoutTrustWeightingAndClearsWhenPeersDisappear() {
@@ -37,6 +41,8 @@ class CameraComparisonTest {
         new Frame(1, 3.3, 2.4, .02));
     assertEquals(3, check.separatedCamera());
     assertArrayEquals(new double[] {.05, Double.NaN, .05, .5}, check.deviations, 1e-10);
+    assertEquals(.10, check.nearestPeerPair(3), 1e-10);
+    assertEquals(.45, check.nearestPeerPair(0), 1e-10);
     visible[3] = false;
     run(1.01, null, null, null, null);
     assertEquals(-1, check.separatedCamera());
@@ -66,6 +72,8 @@ class CameraComparisonTest {
     assertEquals(1, check.combined.count());
     assertNull(check.batch[0]);
     assertEquals(2, check.peerCount);
+    assertTrue(Double.isNaN(check.referenceSpread()));
+    assertTrue(Double.isNaN(check.nearestPeerPair(0)));
     assertEquals(0, check.deviations[1], 1e-10);
     visible[0] = false;
     run(1.04, new Frame(.99, 9, 2, .06), null, null, null);

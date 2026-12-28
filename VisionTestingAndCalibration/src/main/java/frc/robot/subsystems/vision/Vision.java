@@ -157,6 +157,8 @@ public class Vision extends SubsystemBase {
     return submitted[slot];
   }
 
+  boolean connected(int slot) { return inputs[slot].connected; }
+
   boolean hasDisplayPose(int slot) {
     return inputs[slot].connected && displayPoses[slot] != null
         && (inputs[slot].unreadResultCount == 0 || submitted[slot] != null);

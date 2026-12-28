@@ -146,7 +146,7 @@ public class RobotContainer {
   void updatePositionDisplay() {
     double now = Timer.getTimestamp();
     comparison.update(vision, drive::getStateCopy, drive::getModuleLocations, drive::samplePoseAt,
-        drive.getLastResetTimeSeconds(), now, now >= nextPositionDisplay);
+        drive::getPigeon2, drive.getLastResetTimeSeconds(), now, now >= nextPositionDisplay);
     if (now < nextPositionDisplay) return;
     nextPositionDisplay = now + VisionConstants.POSITION_DISPLAY_PERIOD_SECONDS;
     SmartDashboard.putString("Robot center", Vision.describePose(drive.getPose()));

@@ -68,6 +68,12 @@ final class HealthEvidence {
         new Window(Level.INSPECT, WARNING_METERS, INSPECT_SECONDS, NORMAL_SAMPLES));
   }
 
+  static HealthEvidence angle() {
+    return new HealthEvidence(ANGLE_DEGREES,
+        new Window(Level.WARNING, ANGLE_DEGREES, ANGLE_SECONDS, NORMAL_SAMPLES),
+        new Window(Level.INSPECT, ANGLE_DEGREES, INSPECT_SECONDS, NORMAL_SAMPLES));
+  }
+
   private HealthEvidence(double normalBelow, Window... windows) {
     this.normalBelow = normalBelow;
     this.windows = windows;

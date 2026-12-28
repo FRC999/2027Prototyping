@@ -133,6 +133,18 @@ final class CameraComparison {
     return spread;
   }
 
+  /** For a given camera, require two other cameras that agree independently of it. */
+  double nearestPeerPair(int slot) {
+    double distance = Double.POSITIVE_INFINITY;
+    for (int i = 0; i < peers.length; i++) {
+      if (i == slot || peers[i] == null) continue;
+      for (int j = 0; j < i; j++) {
+        if (j != slot && peers[j] != null) distance = Math.min(distance, separation(i, j));
+      }
+    }
+    return Double.isFinite(distance) ? distance : Double.NaN;
+  }
+
   Frame newFrame(int slot) { return accepted[slot]; }
 
   int separatedCamera() {

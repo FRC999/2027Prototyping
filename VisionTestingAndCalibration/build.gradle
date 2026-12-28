@@ -125,6 +125,8 @@ jacocoTestCoverageVerification {
                 'frc.robot.commands.TeleopGoal',
                 'frc.robot.subsystems.vision.VisionPolicy',
                 'frc.robot.subsystems.vision.CameraComparison',
+                'frc.robot.subsystems.vision.AttitudeHistory',
+                'frc.robot.subsystems.vision.CameraHealth',
                 'frc.robot.subsystems.vision.HealthEvidence',
                 'frc.robot.subsystems.vision.HealthEvidence$Window',
                 'frc.robot.subsystems.vision.CpuUsage$Counters',

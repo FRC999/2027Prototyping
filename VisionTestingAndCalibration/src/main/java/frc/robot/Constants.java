@@ -311,6 +311,11 @@ public final class Constants {
       public static final int SEVERE_SAMPLES = 5;
       public static final double REQUIRED_FRACTION = 0.80;
       public static final double ANGLE_DEGREES = 3.0;
+      public static final double ANGLE_SECONDS = 1.0;
+
+      // Healthy MultiTag minus Pigeon offsets by camera suffix. No measured offsets yet.
+      public record Baseline(double yawDeg, double pitchDeg, double rollDeg) {}
+      public static final java.util.Map<String, Baseline> BASELINES = java.util.Map.of();
     }
 
     /**

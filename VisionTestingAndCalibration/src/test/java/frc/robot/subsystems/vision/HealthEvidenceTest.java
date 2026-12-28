@@ -20,6 +20,21 @@ class HealthEvidenceTest {
     assertEquals(SEVERE, e.level());
   }
 
+  @Test void independentSignedAngularDiscrepanciesDoNotAccumulateAcrossAxes() {
+    var yaw = HealthEvidence.angle();
+    var pitch = HealthEvidence.angle();
+    for (int i = 0; i <= 30; i++) {
+      yaw.add(i / 10.0, -3.0);
+      pitch.add(i / 10.0, i % 2 == 0 ? 4 : 1);
+      if (i == 9) assertEquals(OK, yaw.level());
+      if (i == 10) assertEquals(WARNING, yaw.level());
+    }
+    assertEquals(INSPECT, yaw.level());
+    assertEquals(OK, pitch.level());
+    for (int i = 31; i <= 42; i++) yaw.add(i / 10.0, -2.9);
+    assertEquals(OK, yaw.level());
+  }
+
   @Test void aSpikeGapsDuplicatesAndTooFewFramesCannotTriggerAnAlarm() {
     var e = HealthEvidence.position();
     e.add(0, .4);
