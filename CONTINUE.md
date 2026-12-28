@@ -63,6 +63,12 @@ The December 27 trial uses nine physical records. See the latest session notes.
 
 ## Where to pick up
 
+Start with the [camera calibration proposals](MechaRAMS%20vision%20system/CAMERA_CALIBRATION_PROPOSALS.md).
+The latest discussion focused on mount offset errors. Review the original nine
+records and resolve the 180° corner question before counting usable placements.
+The proposed four extra tags are unsurveyed. Keep the active eight-tag layout
+until the owner approves a change.
+
 Read the [camera health guide](MechaRAMS%20vision%20system/VISION_STAGE1.md#camera-health).
 The latest diagnostics run in RAW mode because per-camera healthy offsets
 are unknown. Open decisions for the owner before further changes

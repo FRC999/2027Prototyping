@@ -1,5 +1,12 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-28 | Camera mounting offsets and additional tags
+
+[Calibration proposals](CAMERA_CALIBRATION_PROPOSALS.md) record the nine existing
+placements, what can be reused, the proposed third tag per group and a separate
+healthy-angle baseline procedure. These are for review. The active field still
+has eight tags. No changes to robot software, Pi configurations or deployment.
+
 ## 2026-12-27 | Camera health
 
 [Camera health](VISION_STAGE1.md#camera-health) in `5b48dd4` and `7d1fad2`

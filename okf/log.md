@@ -1,5 +1,10 @@
 # Directory Update Log
 
+## 2026-12-28
+
+- Recorded the [camera calibration proposals](../MechaRAMS%20vision%20system/CAMERA_CALIBRATION_PROPOSALS.md)
+  and updated the [continuation prompt](../CONTINUE.md). The eight-tag survey remains active.
+
 ## 2026-12-27
 
 - Added [camera health](../MechaRAMS%20vision%20system/VISION_STAGE1.md#camera-health)

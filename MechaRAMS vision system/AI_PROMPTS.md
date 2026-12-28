@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## 2026-12-28 | Preserve camera calibration proposals
+
+Save the discussion of healthy references, remaining mount measurements and
+additional tags for another laptop. Keep field and software changes pending review.
+
 ## 2026-12-27 | Camera health monitoring
 
 Implement diagnostic-only position and angular warnings with SmartDashboard

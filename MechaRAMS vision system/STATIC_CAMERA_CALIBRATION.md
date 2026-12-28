@@ -1,5 +1,8 @@
 # 2026 static camera calibration
 
+See [proposed additional placements and third tags](CAMERA_CALIBRATION_PROPOSALS.md)
+for planning. The instructions below use the current survey.
+
 Use the **bare 2026 chassis**, two Orange Pis, four PhotonVision cameras and the
 [eight-tag field corrected December 23](PHOTONVISION_FIELD_2026.md). Keep Driver Station
 in **Test → Disabled** throughout each capture. No controller button or enable

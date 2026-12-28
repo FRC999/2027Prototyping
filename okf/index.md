@@ -11,6 +11,7 @@ Check subsequent commits and the latest session entry when resuming.
 
 - [Resume development](resume.md)
 - [Robot, field and measurement conventions](robot.md)
+- [Mount calibration and proposed third tags](../MechaRAMS%20vision%20system/CAMERA_CALIBRATION_PROPOSALS.md)
 - [Verification and open hardware work](validation.md)
 - [Optional vision research backlog](vision-backlog.md)
 - [Update log](log.md)
