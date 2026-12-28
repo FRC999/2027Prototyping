@@ -120,6 +120,21 @@ final class CameraComparison {
     }
   }
 
+  /** Maximum spacing within the diagnostic reference group. No change to the consensus itself. */
+  double referenceSpread() {
+    if (peerCount < 3) return Double.NaN;
+    double spread = 0;
+    for (int i = 0; i < peers.length; i++) {
+      if (i == separated || peers[i] == null) continue;
+      for (int j = 0; j < i; j++) {
+        if (j != separated && peers[j] != null) spread = Math.max(spread, separation(i, j));
+      }
+    }
+    return spread;
+  }
+
+  Frame newFrame(int slot) { return accepted[slot]; }
+
   int separatedCamera() {
     return separated;
   }

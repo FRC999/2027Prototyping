@@ -295,6 +295,24 @@ public final class Constants {
     public static final long CPU_SAMPLE_PERIOD_MS = 1000;
     public static final String COMPARISON_LOG = "Vision/Stage1/";
 
+    /** Experimental camera-health displays and logs only. Never used by the pose estimator. */
+    public static final class Health {
+      private Health() {}
+      public static final double PEER_SPREAD_METERS = 0.050;
+      public static final double WARNING_METERS = 0.050;
+      public static final double UNRELIABLE_METERS = 0.100;
+      public static final double SEVERE_METERS = 0.200;
+      public static final double WARNING_SECONDS = 0.5;
+      public static final double UNRELIABLE_SECONDS = 1.0;
+      public static final double SEVERE_SECONDS = 0.25;
+      public static final double INSPECT_SECONDS = 3.0;
+      public static final double RECOVERY_SECONDS = 1.0;
+      public static final int NORMAL_SAMPLES = 10;
+      public static final int SEVERE_SAMPLES = 5;
+      public static final double REQUIRED_FRACTION = 0.80;
+      public static final double ANGLE_DEGREES = 3.0;
+    }
+
     /**
      * Stable log slots for two Orange Pis.
      * Replace each row with measuredCamera(name, xM, yM, zM, rollDeg, pitchDeg, yawDeg).
