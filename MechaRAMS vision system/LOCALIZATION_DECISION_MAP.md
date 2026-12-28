@@ -1,5 +1,9 @@
 # MechaRAMS · Localization decisions
 
+[Stage 1 camera comparison](VISION_STAGE1.md) runs after the scheduler.
+It logs Option B and displays peer deviations. All CTRE measurement submissions,
+weights and drive commands remain unchanged.
+
 [Static calibration](STATIC_CAMERA_CALIBRATION.md) can read unmounted slots
 in disabled Test without fusion. It fits all visible surveyed corners per
 stationary measurement. Its estimated covariance is diagnostic only.

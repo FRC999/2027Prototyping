@@ -1,5 +1,9 @@
 # Vision and Trajectory Test Plan
 
+[Stage 1 camera comparison](VISION_STAGE1.md) runs after the scheduler.
+It logs Option B and displays peer deviations. All CTRE measurement submissions,
+weights and drive commands remain unchanged.
+
 ## Teleop dashboard move
 
 Use the desktop TeleopGoalScreen with the built JAR and release natives.

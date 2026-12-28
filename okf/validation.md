@@ -7,6 +7,10 @@ tags: [simulation, calibration, validation]
 
 # Verification and open work
 
+The [Stage 1 comparison](../MechaRAMS%20vision%20system/VISION_STAGE1.md)
+passed desktop validation and 111 tests. It was added after the deployed
+trial below. The roboRIO was unavailable. Hardware CPU and timing are pending.
+
 The December 27 trial is deployed. See the [session log](../MechaRAMS%20vision%20system/SESSION_STATE.md)
 for the measured position and live readings. The next check needs a different
 heading and a measured corner. The 20 mm target remains open.

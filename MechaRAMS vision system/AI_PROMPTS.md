@@ -1,5 +1,11 @@
 # AI Prompt Log
 
+## 2026-12-27 | Stage 1 on the roboRIO
+
+Implement read-only Option B combination, time and CPU logging and SmartDashboard
+camera discrepancies. Preserve the localization and drive paths. Possible exclusion
+of an impacted camera is a separate future discussion.
+
 ## 2026-12-27 | Optional vision research
 
 Save the [camera trust and outlier ideas](../okf/vision-backlog.md) for possible

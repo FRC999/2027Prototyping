@@ -63,6 +63,13 @@ The December 27 trial uses nine physical records. See the latest session notes.
 
 ## Where to pick up
 
+[Stage 1 camera comparison](MechaRAMS%20vision%20system/VISION_STAGE1.md)
+was implemented and desktop-tested after the Teleop Move deployment.
+Check the latest session entry for deployment status. The first hardware task
+is to measure timing, CPU use and camera agreement when the team authorizes
+deployment and the robot is connected. Keep CTRE fusion and driving unchanged.
+There is no permission to isolate or disable a camera.
+
 For the Teleop move panel, see the [controls](MechaRAMS%20vision%20system/ROBOT_CONTROLS.md).
 Verify the field pose and clear travel space before requesting any physical move.
 

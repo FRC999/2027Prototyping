@@ -1,5 +1,9 @@
 # Architecture and Deployment
 
+[Stage 1 camera comparison](VISION_STAGE1.md) runs after the scheduler.
+It logs Option B and displays peer deviations. All CTRE measurement submissions,
+weights and drive commands remain unchanged.
+
 ## Teleop dashboard moves
 
 The laptop extension uses Team999/TeleopGoal. The robot publishes Panel only

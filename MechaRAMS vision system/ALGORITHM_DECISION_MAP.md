@@ -2,6 +2,10 @@
 
 # MechaRAMS • How the robot decides to drive
 
+[Stage 1 camera comparison](VISION_STAGE1.md) runs after the scheduler.
+It logs Option B and displays peer deviations. All CTRE measurement submissions,
+weights and drive commands remain unchanged.
+
 **Teleop move.** A fresh enabled button request with a valid center, yaw and
 positive speed starts the precision command. The same percentage limits
 translation and rotation. Stop, manual input or leaving enabled Teleop ends

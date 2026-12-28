@@ -1,5 +1,26 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-27 | Stage 1 comparison
+
+Built [Stage 1](VISION_STAGE1.md) in `2daac24` and `bb7e93f` on top of
+`74fdfe7`. The comparison runs after the scheduler. CTRE receives the same
+per-camera measurements. No automatic response to disagreement is authorized.
+
+111 Java tests and JaCoCo passed. A desktop driver ran the robot JAR with
+Phoenix and PhotonVision simulation at four headings, then checked full
+manual input and right bumper scaling. Both builds requested 5.21 m/s, with
+a 5.12064 m/s module target and 1.8235 m/s with the bumper. Both logged
+loop overruns and stale simulated CAN warnings. The Stage 1 run showed up to
+four contributors and the pair-only dashboard state. The WPILOG contained
+29 Stage 1 fields including 363 finite position comparisons and CPU samples.
+TotalMs median was 0.1084 ms and p95 0.239 ms across 539 logged values.
+The first sample was 6.8442 ms. These are desktop elapsed times only.
+
+No hardware deployment. Team 999 mDNS and network/USB addresses were
+unreachable. The prior Teleop trial remains the last recorded hardware
+deployment. After authorized deployment collect a real WPILOG and check
+system and process CPU, timing and peer deviations at known locations.
+
 ## 2026-12-27 | Teleop Move
 
 Deployed the [Teleop Move panel](ROBOT_CONTROLS.md) with Gradle while

@@ -13,6 +13,10 @@ before implementation. None calls for stopping or limiting the drivetrain.
 
 ## Sudden position errors
 
+[Stage 1](../MechaRAMS%20vision%20system/VISION_STAGE1.md) now displays
+peer disagreement and logs a comparison estimate. Changing camera participation,
+weights or driving remains outside this diagnostic work.
+
 At `d91cf31`, a plausible in-field pose can pass the existing quality checks
 even if it is meters away from the robot. The code logs the distance from the
 current estimate after submitting the observation. It does not use that

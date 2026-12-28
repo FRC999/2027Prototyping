@@ -2,6 +2,9 @@
 
 ## 2026-12-27
 
+- Added [Stage 1 diagnostics](../MechaRAMS%20vision%20system/VISION_STAGE1.md).
+  Comparison only. No changes to the live estimate or driving.
+
 - Saved [optional vision research questions](vision-backlog.md) for later review.
 
 - Added a [Teleop move panel](../MechaRAMS%20vision%20system/ROBOT_CONTROLS.md)

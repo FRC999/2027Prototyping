@@ -1,5 +1,9 @@
 # VisionTestingAndCalibration Robot Controls
 
+[Stage 1 camera comparison](VISION_STAGE1.md) runs after the scheduler.
+It logs Option B and displays peer deviations. All CTRE measurement submissions,
+weights and drive commands remain unchanged.
+
 ## Team 999 Teleop Move
 
 Install the [widget](../VisionTestingAndCalibration/tools/teleop-goal/Install-TeleopGoal.ps1),
