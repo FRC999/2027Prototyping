@@ -122,6 +122,7 @@ jacocoTestCoverageVerification {
             element = 'CLASS'
             includes = [
                 'frc.robot.subsystems.WheelCalibration',
+                'frc.robot.subsystems.FrameCorners',
                 'frc.robot.commands.TeleopGoal',
                 'frc.robot.subsystems.vision.VisionPolicy',
                 'frc.robot.subsystems.vision.CameraComparison',

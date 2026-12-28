@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## 2026-12-28 | Frame corners
+
+Show the four bare-frame corner coordinates on SmartDashboard for checking
+the robot's position after a move. Deploy through the CLI when disabled and stationary.
+
 ## 2026-12-28 | Pigeon and camera monitoring
 
 Display raw Pigeon readings in SmartDashboard. Continue measuring the four

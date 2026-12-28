@@ -1,5 +1,18 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-28 | Frame corner readouts
+
+The team requested four field-coordinate readouts for the bare frame to
+compare measured positions against the robot estimate after a move. Approved
+CLI deployment while disabled and stationary.
+
+Deployed in Test Disabled and verified the robot JAR hash and four live
+SmartDashboard fields. All 122 tests and JaCoCo passed. The desktop
+simulation checked the four cardinal headings and Teleop. The −90° test
+reproduced the measured front-right corner at (3.599, 1.349) m. Widen the
+four dashboard fields to show both coordinates. The readouts use the
+estimated center and yaw, so use independent measurements for calibration.
+
 ## 2026-12-28 | Raw Pigeon monitoring and mount calibration
 
 The team requested raw Pigeon readings alongside the pose display and

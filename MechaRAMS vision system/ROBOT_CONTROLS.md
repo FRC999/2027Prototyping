@@ -1,5 +1,11 @@
 # VisionTestingAndCalibration Robot Controls
 
+**Frame FL, FR, RL and RR** show the front-left, front-right, rear-left
+and rear-right outer bare-frame corners in field meters. Use the robot's
+own front and left to identify each corner. Compare the readout with the
+same corner measured on the floor after stopping. The displayed positions
+are calculated from Robot center and its heading.
+
 The three **Pigeon raw** numeric fields show the device angles in degrees.
 Use **Robot center** for the estimated field heading. See [camera health](VISION_STAGE1.md#camera-health).
 

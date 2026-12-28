@@ -41,6 +41,7 @@ import frc.robot.commands.GuardedBLineTravelCommand;
 import frc.robot.lib.BLine.FollowPath;
 import frc.robot.util.BLineRouteFactory;
 import frc.robot.subsystems.DriveSubsystem;
+import frc.robot.subsystems.FrameCorners;
 import frc.robot.subsystems.WheelCalibrationStation;
 import frc.robot.subsystems.TeleopGoalStation;
 import frc.robot.subsystems.vision.Vision;
@@ -149,13 +150,23 @@ public class RobotContainer {
         drive::getPigeon2, drive.getLastResetTimeSeconds(), now, now >= nextPositionDisplay);
     if (now < nextPositionDisplay) return;
     nextPositionDisplay = now + VisionConstants.POSITION_DISPLAY_PERIOD_SECONDS;
-    SmartDashboard.putString("Robot center", Vision.describePose(drive.getPose()));
+    Pose2d center = drive.getPose();
+    SmartDashboard.putString("Robot center", Vision.describePose(center));
+    var corners = FrameCorners.fromCenter(center);
+    SmartDashboard.putString("Frame FL", formatCorner(corners.frontLeft()));
+    SmartDashboard.putString("Frame FR", formatCorner(corners.frontRight()));
+    SmartDashboard.putString("Frame RL", formatCorner(corners.rearLeft()));
+    SmartDashboard.putString("Frame RR", formatCorner(corners.rearRight()));
     SmartDashboard.putString("Vision center", vision.describeVisionCenter(now));
     for (int i = 0; i < vision.getCameraCount(); i++) {
       String name = VisionConstants.CAMERAS.get(i).name();
       String label = "Camera " + name.substring(name.length() - 2);
       SmartDashboard.putString(label, vision.describeCameraPosition(i, now));
     }
+  }
+
+  private static String formatCorner(Translation2d point) {
+    return String.format(java.util.Locale.ROOT, "X %.3f m   Y %.3f m", point.getX(), point.getY());
   }
 
   public RobotContainer() {

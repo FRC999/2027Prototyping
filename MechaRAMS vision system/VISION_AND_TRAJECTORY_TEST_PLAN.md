@@ -1,5 +1,9 @@
 # Vision and Trajectory Test Plan
 
+After a move, measure the same outer bare-frame corner shown in the
+Frame readout. Compare X and Y in the surveyed field frame. A heading
+error also displaces the predicted corner, so check yaw separately.
+
 Compare the raw Pigeon angles with the stationary chassis orientation.
 Confirm the field yaw offset separately before using camera angle differences.
 

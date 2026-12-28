@@ -1,5 +1,10 @@
 # Architecture and Deployment
 
+The four Frame readouts use the same drivetrain pose as Robot center.
+Each corner offset uses half the configured frame length and width,
+rotated by the estimated heading and added to the field center. They
+refresh at the existing pose display rate in disabled mode and Teleop.
+
 The raw Pigeon display reuses the Stage 1 signal copies. Its three values
 come directly from the device in degrees and update at the pose display rate.
 
