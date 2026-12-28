@@ -62,6 +62,18 @@ class CameraComparisonTest {
     assertTrue(Double.isNaN(check.combined.x()));
   }
 
+  @Test void fieldHeadingRotatesMotionAndAHighTrustOutlierStillRemainsInOptionB() {
+    check.addMotion(1, Pose2d.kZero);
+    check.addMotion(1.1, new Pose2d(.1, 0, Rotation2d.kZero));
+    check.setFieldRotation(Rotation2d.fromDegrees(90));
+    run(1.1, at(3), new Frame(1.1, 3, 2.1, .06), null, new Frame(1.1, 3.4, 2.1, .03));
+    assertEquals(2.1, check.batch[0].y(), 1e-10);
+    assertEquals(3, check.separatedCamera());
+    assertEquals(.4, check.deviations[3], 1e-10);
+    assertEquals(3 + 1.6 / 6, check.combined.x(), 1e-10);
+    assertEquals(.04, check.combined.sigma(), 1e-10);
+  }
+
   @Test void missingHistoryInvalidDataAndResetCannotCreateFalseGaps() {
     check.addMotion(Double.NaN, Pose2d.kZero);
     run(1.1, at(3), new Frame(1.1, 3.7, 1.9, .12), new Frame(1, 0, 0, 0), at(Double.NaN));

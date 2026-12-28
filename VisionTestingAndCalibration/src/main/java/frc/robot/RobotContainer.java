@@ -44,6 +44,7 @@ import frc.robot.subsystems.DriveSubsystem;
 import frc.robot.subsystems.WheelCalibrationStation;
 import frc.robot.subsystems.TeleopGoalStation;
 import frc.robot.subsystems.vision.Vision;
+import frc.robot.subsystems.vision.VisionComparisonStation;
 import frc.robot.subsystems.vision.RelativeLocalizationCheck;
 import frc.robot.subsystems.vision.VisionPolicy.CovarianceModel;
 import frc.robot.subsystems.vision.VisionPolicy.SingleTagStrategy;
@@ -114,6 +115,7 @@ public class RobotContainer {
   // Registered automatically with the CommandScheduler via SubsystemBase. Referenced by the A/B autos
   // (single-tag strategy + covariance-model toggles) and by future boresight hooks (vision.getTargetX).
   private final Vision vision = createVision();
+  private final VisionComparisonStation comparison = new VisionComparisonStation();
   // Diagnostic notebook only: no drivetrain command/reset, and no changes to fusion or auto tuning.
   private final RelativeLocalizationCheck relativeLocalizationCheck =
       new RelativeLocalizationCheck(vision, drive::getPose, drive::getLastResetTimeSeconds, () -> {
@@ -143,6 +145,8 @@ public class RobotContainer {
   /** Field coordinates in disabled and enabled modes. The camera views are independent of the drive pose. */
   void updatePositionDisplay() {
     double now = Timer.getTimestamp();
+    comparison.update(vision, drive::getStateCopy, drive::getModuleLocations, drive::samplePoseAt,
+        drive.getLastResetTimeSeconds(), now, now >= nextPositionDisplay);
     if (now < nextPositionDisplay) return;
     nextPositionDisplay = now + VisionConstants.POSITION_DISPLAY_PERIOD_SECONDS;
     SmartDashboard.putString("Robot center", Vision.describePose(drive.getPose()));

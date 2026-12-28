@@ -5,6 +5,7 @@ import static frc.robot.Constants.VisionConstants.VISION_SEED_MAX_STALENESS_SECO
 
 import java.util.Arrays;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.interpolation.TimeInterpolatableBuffer;
 
 /** Diagnostic calculations only. No access to CTRE, commands, camera settings or pose resets. */
@@ -21,6 +22,7 @@ final class CameraComparison {
   // All timestamps are in FPGA seconds. This history contains wheel/gyro motion only.
   private final TimeInterpolatableBuffer<Pose2d> motion =
       TimeInterpolatableBuffer.createBuffer(COMPARISON_MOTION_HISTORY_SECONDS);
+  private Rotation2d fieldRotation = Rotation2d.kZero;
   private final double[] newest;
   private final Frame[] recent;
   private final Frame[] accepted;
@@ -45,6 +47,10 @@ final class CameraComparison {
     motion.clear();
     Arrays.fill(newest, Double.NEGATIVE_INFINITY);
     Arrays.fill(recent, null);
+  }
+
+  void setFieldRotation(Rotation2d offset) {
+    fieldRotation = offset;
   }
 
   void addMotion(double time, Pose2d pose) {
@@ -132,6 +138,7 @@ final class CameraComparison {
     if (samples.isEmpty() || f.time < samples.firstKey() || time > samples.lastKey()) return null;
     var at = motion.getSample(f.time).orElseThrow();
     var to = motion.getSample(time).orElseThrow();
-    return new Point(f.x + (to.getX() - at.getX()), f.y + (to.getY() - at.getY()), f.sigma);
+    var delta = to.getTranslation().minus(at.getTranslation()).rotateBy(fieldRotation);
+    return new Point(f.x + delta.getX(), f.y + delta.getY(), f.sigma);
   }
 }

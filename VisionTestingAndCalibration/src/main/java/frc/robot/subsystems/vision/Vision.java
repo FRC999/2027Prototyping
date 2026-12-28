@@ -158,7 +158,8 @@ public class Vision extends SubsystemBase {
   }
 
   boolean hasDisplayPose(int slot) {
-    return inputs[slot].connected && displayPoses[slot] != null;
+    return inputs[slot].connected && displayPoses[slot] != null
+        && (inputs[slot].unreadResultCount == 0 || submitted[slot] != null);
   }
 
   public int getCameraCount() {
