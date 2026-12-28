@@ -2,6 +2,8 @@
 
 ## 2026-12-27
 
+- Saved [optional vision research questions](vision-backlog.md) for later review.
+
 - Added a [Teleop move panel](../MechaRAMS%20vision%20system/ROBOT_CONTROLS.md)
   with a single speed percentage for translation and yaw.
 

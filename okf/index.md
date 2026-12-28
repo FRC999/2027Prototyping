@@ -12,6 +12,7 @@ Check subsequent commits and the latest session entry when resuming.
 - [Resume development](resume.md)
 - [Robot, field and measurement conventions](robot.md)
 - [Verification and open hardware work](validation.md)
+- [Optional vision research backlog](vision-backlog.md)
 - [Update log](log.md)
 
 The [continuation prompt](../CONTINUE.md) includes Windows setup and session transfer.

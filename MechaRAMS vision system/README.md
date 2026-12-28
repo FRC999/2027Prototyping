@@ -8,6 +8,9 @@ for four-camera calibration. Earlier research follows.
 
 ## Contents
 
+[Optional vision research backlog](../okf/vision-backlog.md) covers outlier detection,
+fast rotation and camera trust.
+
 **BLine original-laptop continuation:** [October12 desktop screening](BLINE_DESKTOP_SCREENING_2026-10-12.md)
 records paired CTRE/PV runtime checks, retained stop ownership, failure cases and
 remaining physical/performance limitations, with portable per-run JSON evidence.

@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## 2026-12-27 | Optional vision research
+
+Save the [camera trust and outlier ideas](../okf/vision-backlog.md) for possible
+future investigation. Leave them unscheduled and keep the current trial unchanged.
+
 ## 2026-12-27 | Teleop move
 
 Add a Teleop-only SmartDashboard panel. Use one button to drive from the
