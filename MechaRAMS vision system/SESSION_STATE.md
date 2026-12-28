@@ -1,5 +1,24 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-28 | Resume on another laptop
+
+Follow the [restart prompt](../CONTINUE.md) on `codex/vision-two-orange-pis-four-cameras`.
+The [discussion record](../okf/discussion.md) explains camera trust, CTRE ordering,
+timestamp alignment, Option B, persistent discrepancies and calibration priorities.
+
+- **Last recorded deployment** was Teleop Move (`d91cf31`) with provisional
+  camera mounts. Stage 1 and camera health through `7d1fad2` were desktop-tested
+  only. See [verification](../okf/validation.md). No automatic camera removal,
+  trust adjustment, combined CTRE update or driving change was authorized.
+- **Next review** concerns physical camera offsets. The original nine-record
+  session is outside Git. Availability on the capture laptop remains unknown.
+  Resolve front-left versus rear-left for records 1–6 at 180° before counting
+  camera 10's usable views. Keep record 9 held out. See the
+  [proposed collection plan](CAMERA_CALIBRATION_PROPOSALS.md).
+- The active map has eight tags. Additional tags, healthy angle references,
+  new measurements and software changes await owner review. This update
+  changes documentation only.
+
 ## 2026-12-28 | Camera mounting offsets and additional tags
 
 [Calibration proposals](CAMERA_CALIBRATION_PROPOSALS.md) record the nine existing

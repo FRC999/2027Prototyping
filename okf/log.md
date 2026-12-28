@@ -2,6 +2,9 @@
 
 ## 2026-12-28
 
+- Added the [discussion record](discussion.md) and clarified the latest recorded
+  deployment, desktop results and missing raw session in the laptop handoff.
+
 - Recorded the [camera calibration proposals](../MechaRAMS%20vision%20system/CAMERA_CALIBRATION_PROPOSALS.md)
   and updated the [continuation prompt](../CONTINUE.md). The eight-tag survey remains active.
 

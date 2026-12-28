@@ -1,5 +1,13 @@
 # AI Prompt Log
 
+## 2026-12-28 | Cross-laptop continuation
+
+> Make sure that session information and our discussions are updated, so I can continue on another laptop.
+
+The [restart prompt](../CONTINUE.md) points to the [discussion record](../okf/discussion.md),
+deployment evidence and outstanding calibration questions. Keep the first
+review read-only and propose one next step to the owner.
+
 ## 2026-12-28 | Preserve camera calibration proposals
 
 Save the discussion of healthy references, remaining mount measurements and

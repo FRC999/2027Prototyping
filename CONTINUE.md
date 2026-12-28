@@ -9,11 +9,16 @@ in Codex so the robot project and research notes are both visible.
 > branch and remote first. On a clean checkout of codex/vision-two-orange-pis-four-cameras
 > pull with --ff-only. If the branch differs or local edits conflict, report that
 > before changing anything. Read CONTINUE.md, VisionTestingAndCalibration/AGENTS.md,
-> okf/index.md and its linked notes, the newest entries in MechaRAMS vision system/SESSION_STATE.md,
-> STATIC_CAMERA_CALIBRATION.md and PHOTONVISION_FIELD_2026.md. Check for newer commits.
+> okf/index.md, okf/discussion.md and okf/validation.md. In MechaRAMS vision system,
+> read the newest SESSION_STATE.md entries, CAMERA_CALIBRATION_PROPOSALS.md,
+> VISION_STAGE1.md, STATIC_CAMERA_CALIBRATION.md and PHOTONVISION_FIELD_2026.md.
+> Check for newer commits. Our priority is reducing physical camera offset errors.
+> Report whether the original session is available and what evidence resolves the
+> 180° corner discrepancy. Leave it open if the evidence is missing.
 > Tell me what was implemented, what was tested only in simulation and what remains
 > to measure. Start by proposing one next step for my review. Do not change code,
-> deploy or configure hardware until I approve that step. Preserve driving behavior.
+> deploy or configure hardware until I approve that step. Preserve driving behavior,
+> live localization, camera trust and participation. Stage 1 is diagnostic only.
 > Never infer approval for stops, interlocks, speed limits, extra checks or changes
 > to control behavior. Ask about unknown measurements. Keep hardcoded robot values
 > in Constants.java. Keep approved work in regular commits on this branch and update
@@ -59,13 +64,20 @@ Python environments and local captures stay on their respective machines.
 To continue a measurement session, copy its JSON from
 `%LOCALAPPDATA%\Team999\CameraCalibration\sessions` or transfer the closed WPILOG
 with the acknowledged snapshot. Choose **Session log → Open session or WPILOG…**.
-The December 27 trial uses nine physical records. See the latest session notes.
+The nine-record December 27 session is absent from Git. Its availability on
+the capture laptop is unconfirmed. If you have a WPILOG, open the completed
+file containing the saved session. Driver Station normally downloads these to
+`C:\Users\Public\Documents\FRC\Log Files\WPILogs`. Preserve the original file.
 
 ## Where to pick up
 
-Start with the [camera calibration proposals](MechaRAMS%20vision%20system/CAMERA_CALIBRATION_PROPOSALS.md).
-The latest discussion focused on mount offset errors. Review the original nine
-records and resolve the 180° corner question before counting usable placements.
+Read the [discussion and decision record](okf/discussion.md) and
+[camera calibration proposals](MechaRAMS%20vision%20system/CAMERA_CALIBRATION_PROPOSALS.md).
+For records 1–6, the entered front-left corner and the trial's rear-left
+interpretation at 180° differ by one frame length (698.5 mm). Seek independent
+evidence of the measured corner before counting camera 10's placements.
+Keep record 9 separate from fitting. If the original data or corner evidence
+is unavailable, report that gap and discuss new placements with the owner.
 The proposed four extra tags are unsurveyed. Keep the active eight-tag layout
 until the owner approves a change.
 

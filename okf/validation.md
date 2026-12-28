@@ -15,11 +15,20 @@ The [Stage 1 comparison](../MechaRAMS%20vision%20system/VISION_STAGE1.md)
 passed desktop validation and 111 tests. It was added after the deployed
 trial below. The roboRIO was unavailable. Hardware CPU and timing are pending.
 
-The December 27 trial is deployed. See the [session log](../MechaRAMS%20vision%20system/SESSION_STATE.md)
-for the measured position and live readings. The next check needs a different
-heading and a measured corner. The 20 mm target remains open.
+The last recorded hardware deployment was the December 27 Teleop Move build
+(`d91cf31`) including the provisional localization trial (`df438de`). The team
+verified the deployed JAR and disabled panel. A physical dashboard move remains
+untested. Check subsequent [session entries](../MechaRAMS%20vision%20system/SESSION_STATE.md)
+before inferring what is running now.
 
-The [session log](../MechaRAMS%20vision%20system/SESSION_STATE.md) records 102 Java
+The full desktop health run logged Stage 1 TotalMs of 0.1896 ms median,
+0.5289 ms p95 and 7.7396 ms peak. Simulated CAN warnings and loop overruns
+also occurred. A synthetic 400 mm and 6° camera error triggered warnings and
+recovery. The test checked X, timestamp and XY uncertainty for 920 forwarded
+measurements. Hardware CPU, timing, healthy angle references and the 20 mm
+accuracy goal remain open.
+
+The earlier [static calibration work](../MechaRAMS%20vision%20system/SESSION_STATE.md) recorded 102 Java
 tests, JaCoCo, five solver tests and wheel/Teleop simulation. A local SmartDashboard
 and robot JAR run recovered 16 synthetic placements and four fits from a three-part
 WPILOG snapshot. Teleop restored the 5.21 m/s forward request. Desktop startup
@@ -39,4 +48,7 @@ reported a joystick warning and a 20 ms overrun. Physical accuracy remains unkno
    errors and results with individual tags omitted. Report discrepancies to
    the owner before proposing production constants.
 
-This handoff includes no deployment, Pi configuration or measured mount results.
+The [placement review](../MechaRAMS%20vision%20system/CAMERA_CALIBRATION_PROPOSALS.md)
+explains the provisional fits and the unresolved 180° corner. The nine-record
+session must be transferred separately if available. This documentation update
+made no changes to the robot or either Pi.
