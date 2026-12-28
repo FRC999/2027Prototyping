@@ -1,5 +1,9 @@
 # Why the last camera can dominate a correction
 
+[Print the 12-page PDF](Four-Camera-Fusion-Worked-Examples.pdf) · [Persistent disagreement](#how-do-we-measure-persistence) · [Exclusion and return](#when-should-the-camera-come-back) · [Match example](#follow-camera-01-through-a-match)
+
+> **Current behavior** — Camera health is diagnostic only. The exclusion and return rules below are proposals for testing with recorded data.
+
 **Team 999 MechaRAMS, 2026 chassis.** Four cameras can have identical trust settings and still have very different influence. Each call to `addVisionMeasurement` corrects an estimate that the previous call already changed. The last correction has no later camera to dilute it.
 
 ## One shifted camera, three agreeing cameras
@@ -169,3 +173,229 @@ Three well-spaced tags can provide 12 corners per frame. Thirty frames at one st
 **Measure cost.** Desktop TotalMs was 0.190 ms median, 0.529 ms at the 95th percentile and 7.740 ms peak. These numbers include diagnostics. They do not show a roboRIO speedup. Compare actual loop times, SystemCpuPercent and ProcessCpuPercent before deciding whether one call or another processor helps.
 
 **Decision pending.** A live trial would need explicit approval, a policy for missing or late samples and preservation of heading behavior. The Pigeon owns heading while enabled. Stage 1 produces XY only.
+
+# When does a camera hurt the estimate?
+
+*PDF page 7 — Current diagnostics and a worked example*
+
+Imagine the robot is still, yet its reported position shifts toward the right camera every time that camera sees a tag. Exclusion would make sense if that camera **repeatedly makes the estimate less accurate**. A different answer from one camera is only the first clue.
+
+## How far is it from the other cameras?
+
+After aligning exposures to the same instant, let *p*<sub>i</sub> = (x<sub>i</sub>, y<sub>i</sub>) be camera *i*’s estimate of the robot center. For a suspected outlier, let P contain the other cameras. The largest separation inside P is S. The candidate’s distance to its nearest peer is L.
+
+```math
+S=\max_{j,k\in P}\lVert p_j-p_k\rVert,\qquad L=\min_{j\in P}\lVert p_i-p_j\rVert
+```
+
+With at least two peers, the display identifies a separated camera when **L &gt; S**. For that camera the reference is the mean of its peers. Double bars mean straight-line distance.
+
+```math
+c=\frac{1}{|P|}\sum_{j\in P}p_j,\qquad d_i=\lVert p_i-c\rVert=\sqrt{(x_i-c_x)^2+(y_i-c_y)^2}
+```
+
+| Camera | X (mm) | Y (mm) | Distance to peer center (mm) |
+| --- | ---: | ---: | ---: |
+| 03 | 2,990 | 2,000 | 10 |
+| 02 | 3,000 | 2,000 | 0 |
+| 10 | 3,010 | 2,000 | 10 |
+| 01 | 3,120 | 2,090 | 150 |
+
+The peers span 20 mm. Camera 01 is about 142 mm from its nearest peer, so it stands apart. Its offset from the peer center (3,000, 2,000) is (+120, +90) mm. The distance is √(120² + 90²) = **150 mm**. This also passes the 50 mm peer-spread check on page 4.
+
+## How much would that difference matter?
+
+Suppose a laser survey confirms the peer center. With equal weights, camera 01 pulls the four-camera mean by (+30, +22.5) mm, a **37.5 mm** error. With a single gain of 0.625 and a correct prior, that becomes a 23.4 mm error. As the last of four separate calls, its own contribution is 93.75 mm before the small residual from the other three.
+
+**Why keep the camera running?** It might be the only one that sees tags around the next turn. Losing that coverage has a cost. Keep reading and logging it even if a future policy temporarily withholds its corrections.
+
+```math
+\text{Shift}=K\,a_i\,d_i=0.625\times0.25\times150\,\text{mm}\approx23.4\,\text{mm}
+```
+
+See the current implementation in [CameraComparison](../VisionTestingAndCalibration/src/main/java/frc/robot/subsystems/vision/CameraComparison.java) and [CameraHealthStation](../VisionTestingAndCalibration/src/main/java/frc/robot/subsystems/vision/CameraHealthStation.java). Pages 8–12 describe a proposal. The robot does not apply it.
+
+# How do we measure persistence?
+
+*PDF page 8 — Proposal for testing with recorded data*
+
+A single bad image, one bad tag and a shifted camera can all produce the 150 mm discrepancy on page 7. Look for a pattern that follows the same camera across time and across different parts of the field. These thresholds are proposals for log testing.
+
+## Build one fair comparison per exposure
+
+**1. Align the measurements.** Test camera *i* against all other active cameras with usable observations. Require at least two peers. For this proposed test, match exposures within 50 ms, compensate for motion as on page 3 and never reuse a peer exposure for a second vote on the same candidate. Skip a comparison if history is missing.
+
+**2. Check the reference.** Require S ≤ 50 mm among the other cameras. Exclude the candidate from its own reference even when it agrees. Count both small and large distances. A two-against-two split gives no reliable majority. Record it as inconclusive.
+
+**3. Count time as well as frames.** Use consecutive, non-overlapping one-second blocks. Require at least 10 valid comparisons spanning at least 0.75 s per block. A gap over 0.25 s breaks a streak, even across a block boundary. A gap in data cannot establish failure or recovery.
+
+## Compute the fraction of large errors
+
+For each of the n eligible comparisons in block b, record a 1 when the distance is at least 100 mm and a 0 otherwise. The brackets below mean “1 if true, 0 if false.”
+
+```math
+F_b=\frac{1}{n}\sum_{k=1}^{n}[d_k\ge100\,\text{mm}],\qquad B_b=[F_b\ge0.80]
+```
+
+| Block | Large gaps | Fraction | Span | Result |
+| --- | ---: | ---: | ---: | --- |
+| A | 1 of 20 | 5% | 0.95 s | One spike |
+| B | 9 of 9 | 100% | 0.80 s | Too few votes |
+| C | 16 of 20 | 80% | 0.95 s | One bad block |
+| D | 19 of 20 | 95% | 0.40 s | Too short |
+
+**Why 100 mm?** It matches the current UNRELIABLE level. At one-quarter weight and gain 0.625, 100 mm contributes about 15.6 mm in one combined correction. That is most of a 20 mm error budget. The actual effect depends on the weight, gain and prior.
+
+For a whole match, report **bad fraction = bad blocks / valid blocks** and **coverage = valid blocks / elapsed blocks**. With 24 bad blocks in 40 valid seconds out of 120, those are 60% and 33%. The other 80 seconds are unknown. A zero denominator means no result. These rates describe observed behavior. They do not give the probability of damage.
+
+# When should the camera come back?
+
+*PDF page 9 — Proposed decisions for one match*
+
+**Allow a return after a temporary fault.** Keep a confirmed mechanical shift out for the rest of the match. Silence cannot establish recovery. The current software has no camera exclusion state.
+
+## When to withhold corrections
+
+Use the blocks from page 8. Call a tag group dominant when it alone supplies the candidate’s observed tag IDs in at least 80% of the block’s comparisons. Count distinct dominant groups as G. On this field the groups are 19/20, 21/24, 29/30 and 31/32. A mixed view can supply a distance vote without adding a new group.
+
+```math
+\text{Temporary exclusion}=[B_1+B_2+B_3=3]\times[G\ge2]
+```
+
+The last three seconds must all be valid and bad for the same camera. If only one tag group is involved, flag it for investigation and keep collecting. If multiple cameras qualify together, make no automatic choice. Allow only one exclusion at a time.
+
+## When to restore corrections
+
+Continue scoring the withheld camera against active peers using fresh data. For each new valid block, compute how often its gap is strictly below 50 mm. A recovery block also requires zero gaps at or above 100 mm.
+
+```math
+R_b=\frac{1}{n}\sum_{k=1}^{n}[d_k<50\,\text{mm}],\qquad H_b=[R_b\ge0.90]\times[\max_k d_k<100\,\text{mm}]
+```
+
+```math
+\text{Return candidate}=[H_1+H_2+H_3+H_4+H_5=5]\times[G\ge2]
+```
+
+Use a rolling five-second window after exclusion. Count G only in that window. A failed or missing block breaks the streak. Restoring below 50 mm while excluding at 100 mm avoids repeatedly switching near one threshold.
+
+| Evidence | Proposed response |
+| --- | --- |
+| First qualifying episode | Withhold future pose corrections. Keep the camera and logging on. |
+| Return rule passes | Resume with the next fresh exposure. Never replay withheld frames. |
+| Second qualifying episode after return | Keep it out through the end of the match. Require a review before reuse. |
+| Confirmed shifted or loose mount | Hold through match end. Repair and verify calibration before reuse. |
+
+**Other cases.** If a camera never gets enough recovery evidence, it stays out for this match. Review unresolved faults before the next one. A pose reset clears the streaks but preserves an exclusion. A match timer alone cannot establish health.
+
+# Follow camera 01 through a match
+
+*PDF page 10 — Illustrative match data*
+
+Assume the proposed rules are under test. Camera 01 looks toward group A (19/20) and later group B (21/24). Each valid second contains 20 comparisons, 0.95 s of coverage and agreeing peers. Each listed group dominates its block. Rows use time since the first observation.
+
+## First episode and a successful return
+
+| Time | Group | ≥ 100 mm | &lt; 50 mm | What happens at the end of the block |
+| --- | --- | ---: | ---: | --- |
+| 0–1 s | A | 1 / 20 | 19 / 20 | One spike. Keep using 01. |
+| 1–2 s | A | 18 / 20 | 0 / 20 | Bad block 1. |
+| 2–3 s | A | 17 / 20 | 1 / 20 | Bad block 2. One group so far. |
+| 3–4 s | B | 19 / 20 | 0 / 20 | Bad block 3. Two groups. Withhold 01. |
+| 4–5 s | B | 0 / 20 | 17 / 20 | 85% close. No recovery credit. |
+| 5–6 s | B | 0 / 20 | 19 / 20 | Recovery block 1. |
+| 6–7 s | B | 0 / 20 | 18 / 20 | Recovery block 2. |
+| 7–8 s | A | 0 / 20 | 20 / 20 | Recovery block 3. Two groups. |
+| 8–9 s | A | 0 / 20 | 19 / 20 | Recovery block 4. |
+| 9–10 s | A | 0 / 20 | 18 / 20 | Recovery block 5. Restore next frame. |
+
+**Why wait longer to restore?** One lucky view might hide a shifted mount. Five good seconds at the minimum rate provide at least 50 comparisons across two groups. They cost some coverage, so test how often the camera actually gets that opportunity.
+
+The 1–4 s blocks have large-gap fractions of 90%, 85% and 95%. The 5–10 s recovery fractions are 95%, 90%, 100%, 95% and 90%. Gaps from 50 mm up to but excluding 100 mm count in the denominator but in neither displayed column.
+
+## Change one fact and the decision changes
+
+**Same tag group for all three bad blocks.** G stays at 1. The proposed policy leaves 01 active. Check whether other cameras also show errors when they observe group A. A misplaced tag could make a correctly mounted camera look wrong.
+
+**No peers from 7 to 8 seconds.** Recovery resets. The last two rows would give only two consecutive good blocks. Camera 01 remains withheld until five new qualifying blocks cover two groups.
+
+**The fault comes back.** After the successful return, suppose 01 again qualifies over seconds 16–19 across both groups. Hold it out for the rest of the match. This limits repeated disturbances without declaring the camera permanently defective.
+
+# How can we tell whether the mount moved?
+
+*PDF page 11 — Proposed investigation across runs*
+
+Keep the exposure time, camera identity, tag IDs, distance, robot heading and signed errors. A distance of 150 mm alone loses the direction of the error. Look for a repeatable change relative to a known-good session at comparable viewpoints.
+
+## Follow the direction as the robot turns
+
+Let Δx and Δy be camera minus peer center in field coordinates. Rotate the difference into robot coordinates using field heading θ. Forward is positive X and left is positive Y.
+
+```math
+e_{\text{forward}}=\Delta x\cos\theta+\Delta y\sin\theta,\qquad e_{\text{left}}=-\Delta x\sin\theta+\Delta y\cos\theta
+```
+
+At 0°, an offset of (+120, +90) mm gives (+120, +90) mm on the robot. At +90°, a field offset of (−90, +120) mm gives the same robot-relative result. That pattern supports checking the mount. A yaw error can also vary with range. Repeat at several distances.
+
+## Compare against this camera’s healthy baseline
+
+For yaw, pitch and roll separately, subtract the Pigeon angle at exposure from the camera-derived robot angle. Wrap the signed difference to ±180°. Let u be the median signed difference for one stationary view. Give each view one vote, regardless of frame count.
+
+```math
+m=\operatorname{median}(u),\quad \mathrm{MAD}=\operatorname{median}(|u-m|),\quad s\approx1.4826\times\mathrm{MAD}
+```
+
+Unwrap around a common reference first. The median absolute deviation (MAD) limits the influence of a single strange view. The [NIST scale factor](https://www.itl.nist.gov/div898/software/dataplot/refman2/auxillar/mad.htm) makes s comparable to a standard deviation for normal data. It does not guarantee a particular false-alarm rate.
+
+**Example.** Five healthy yaw medians of 0.2°, 0.3°, 0.4°, 0.5° and 0.6° give m = 0.4°, MAD = 0.1° and s ≈ 0.15°. A new 4.1° view differs by 3.7°. It exceeds the illustrative review band max(3°, 3 × s) = 3°. Repeat with other tags before drawing a conclusion.
+
+## What else could explain the pattern?
+
+| Observed pattern | What to check first |
+| --- | --- |
+| Only one camera across groups | Mount, focus, lens calibration and camera identity. |
+| Several cameras on the same group | Surveyed tag pose, size and the map on both Pis. |
+| Errors grow with speed or turning | Capture timestamps, exposure and motion alignment. |
+| All cameras show similar yaw shifts | Gyro alignment and field heading after a reset. |
+
+**Today the angle display is RAW.** Known-good offsets are unmeasured. An angle warning prompts inspection. The proposed match rule uses XY evidence only. Never relearn a baseline from suspect readings.
+
+# Would excluding the camera actually help?
+
+*PDF page 12 — Proposed architecture and validation*
+
+Test this decision on recorded data first. The live robot still sends the individual measurements described on page 1. A health label currently has no authority over fusion or driving.
+
+## Keep observation separate from correction
+
+| Stage | Inputs and outputs |
+| --- | --- |
+| 1. Observe every camera | Save accepted poses, exposure times, uncertainties and tag IDs. Keep recording a withheld camera. |
+| 2. Score the evidence | Align exposures, form the peer reference and score each complete block. Record valid counts, groups, gaps and the decision reason. |
+| 3. Compare in parallel | Compute an all-camera result and a second result without the suspect. Keep both outside live fusion during evaluation. |
+| 4. Apply only if approved | For any future live implementation, use the decision on the next fresh batch. Preserve enabled gyro heading and driver controls. |
+
+In a proposed combined update, let A be the fresh cameras allowed to contribute. Give each weight w<sub>i</sub> = 1 / (σ<sub>i</sub>)². Renormalize over A after removing a camera. Use Option B for σ.
+
+```math
+a_i=\frac{w_i}{\sum_{j\in A} w_j},\qquad p_A=\sum_{i\in A}a_i p_i,\qquad \sigma_A=\sum_{i\in A}a_i\sigma_i
+```
+
+With four equal cameras the shares go from 25% each to 33.3% for each remaining camera. With zero usable cameras there is no vision call. Wheel and gyro tracking continue.
+
+## Use an independent answer key
+
+At held-out surveyed stops, compare both estimates at identical times to the measured center q. Positive improvement means leaving camera 01 out reduced the error.
+
+```math
+\text{Improvement}=\lVert p_{\text{all}}-q\rVert-\lVert p_{\text{without 01}}-q\rVert
+```
+
+| Surveyed stop | With 01 | Without 01 | Improvement |
+| --- | ---: | ---: | ---: |
+| A, group 19/20 | 42 mm | 12 mm | +30 mm |
+| B, group 21/24 | 39 mm | 15 mm | +24 mm |
+| C, group 29/30 | 18 mm | 26 mm | −8 mm |
+
+Median improvement is +24 mm, yet stop C gets worse. Three illustrative stops cannot justify release. Compare median and 95th-percentile errors, lost coverage, false exclusions and recovery time on separate healthy and fault runs. Count intervals without vision explicitly. Check the full estimator as well as these camera-only results.
+
+**Decision for the team.** Approve a live trial only after reviewing the measured tradeoff and the return rule. Keep the present diagnostics unchanged until then.

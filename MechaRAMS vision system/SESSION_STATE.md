@@ -6,8 +6,10 @@ The [12-page student handout](Four-Camera-Fusion-Worked-Examples.pdf) is ready t
 on US Letter paper. Pages 7–12 add the math for persistent camera disagreement,
 a proposed exclusion and return policy, a match timeline and validation against
 surveyed positions. The thresholds are illustrative and untested on hardware.
-The Word and Markdown guides retain the original six lessons. Keep the PDF-only
-supplement when updating the handout.
+The [Markdown guide](Four-Camera-Fusion-Worked-Examples.md) includes all 12 lessons,
+with equations, the proposed match policy and the recovery timeline.
+The Word guide retains the original six lessons. Keep the PDF and Markdown
+versions together when updating the handout.
 
 [Worked examples](Four-Camera-Fusion-Worked-Examples.md) and [editable Word guide](Four-Camera-Fusion-Worked-Examples.docx) cover
 equal-time CTRE corrections, exposure alignment, Option B, camera consensus,

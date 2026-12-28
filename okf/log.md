@@ -2,6 +2,9 @@
 
 ## 2026-12-28
 
+- Synced all 12 lessons to the [GitHub Markdown guide](../MechaRAMS%20vision%20system/Four-Camera-Fusion-Worked-Examples.md).
+  The Word copy covers the first six.
+
 - Expanded the [student PDF](../MechaRAMS%20vision%20system/Four-Camera-Fusion-Worked-Examples.pdf)
   with a proposed match policy on pages 7–12. No automatic exclusion or return
   was implemented or approved.

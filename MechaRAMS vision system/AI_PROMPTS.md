@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## 2026-12-28 | Publish the full student guide in Markdown
+
+Include the expanded PDF’s formulas, tables, camera exclusion and return
+examples in the GitHub Markdown guide.
+
 ## 2026-12-28 | Camera exclusion and recovery in the student PDF
 
 Explain how to identify persistent camera disagreement, why to withhold
