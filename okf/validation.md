@@ -7,6 +7,10 @@ tags: [simulation, calibration, validation]
 
 # Verification and open work
 
+Camera-health diagnostics (`7d1fad2`) passed 120 tests and desktop
+simulation. Confirm angular references and false alarms on the real robot.
+No automatic camera exclusion is implemented.
+
 The [Stage 1 comparison](../MechaRAMS%20vision%20system/VISION_STAGE1.md)
 passed desktop validation and 111 tests. It was added after the deployed
 trial below. The roboRIO was unavailable. Hardware CPU and timing are pending.

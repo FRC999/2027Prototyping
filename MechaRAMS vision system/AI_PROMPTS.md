@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## 2026-12-27 | Camera health monitoring
+
+Implement diagnostic-only position and angular warnings with SmartDashboard
+and full logging. Do not exclude cameras or change localization or driving.
+
 ## 2026-12-27 | Camera consensus display
 
 Show each camera's deviation from the same average of the agreeing cameras.

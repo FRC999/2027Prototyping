@@ -2,6 +2,9 @@
 
 ## 2026-12-27
 
+- Added [camera health](../MechaRAMS%20vision%20system/VISION_STAGE1.md#camera-health)
+  for display and logging only. The angle baseline remains unmeasured.
+
 - Updated the [Stage 1 deviations](../MechaRAMS%20vision%20system/VISION_STAGE1.md)
   to share a reference excluding the isolated camera. The two-camera view
   still reports the full pair distance.

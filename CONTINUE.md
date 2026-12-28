@@ -63,6 +63,14 @@ The December 27 trial uses nine physical records. See the latest session notes.
 
 ## Where to pick up
 
+Read the [camera health guide](MechaRAMS%20vision%20system/VISION_STAGE1.md#camera-health).
+The latest diagnostics run in RAW mode because per-camera healthy offsets
+are unknown. Open decisions for the owner before further changes
+
+- How should known-good offsets be established for each camera?
+- Keep the experimental 3° warning at one second with 10 fresh MultiTag
+  samples and 80% per axis, or revise after reviewing real logs?
+
 [Stage 1 camera comparison](MechaRAMS%20vision%20system/VISION_STAGE1.md)
 was implemented and desktop-tested after the Teleop Move deployment.
 Check the latest session entry for deployment status. The first hardware task

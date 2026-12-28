@@ -1,8 +1,9 @@
 # How the robot navigates a trajectory
 
 [Stage 1 camera comparison](VISION_STAGE1.md) runs after the scheduler.
-It logs Option B and displays peer deviations. All CTRE measurement submissions,
-weights and drive commands remain unchanged.
+It logs Option B and shows [camera health](VISION_STAGE1.md#camera-health)
+using peer deviations and MultiTag angles relative to the Pigeon. The warnings
+do not change CTRE submissions, trust or drive commands.
 
 For a [Teleop dashboard move](ROBOT_CONTROLS.md), the current fused pose is the
 start of a straight segment. The precision command scales both axis profiles

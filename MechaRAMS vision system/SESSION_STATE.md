@@ -1,5 +1,26 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-27 | Camera health
+
+[Camera health](VISION_STAGE1.md#camera-health) in `5b48dd4` and `7d1fad2`
+adds timing evidence, per-camera SmartDashboard health and angles, and
+`Vision/Stage1/Health` logs. No driving, fusion, weighting or exclusion change.
+The 3° alarm uses one second, 10 fresh MultiTag observations, 80% per axis
+and inspection at three seconds. No measured healthy offsets available.
+The current readout is RAW relative to the field-aligned Pigeon. Confirm the
+baseline procedure and angle persistence with the owner before further changes.
+
+120 tests and JaCoCo passed. A desktop injection of 400 mm and 6° produced
+SEVERE, yaw WARNING, INSPECT and recovery. All 920 synthetic submissions
+reached the test consumer with the expected X, timestamp and XY sigma.
+The full robot desktop simulation at four headings yielded finite angular
+records on each camera, 5.21 m/s manual input and 1.8235 m/s bumper target.
+Simulator quaternion signals returned zeros, so the implementation reads
+cloned YPR signals without changing their rates. Desktop WPILOG TotalMs
+median was 0.1896 ms and p95 0.5289 ms. Peak was 7.7396 ms. Stale simulated
+CAN and loop overrun warnings persisted. No hardware deployment or measured
+fault-rate claims. Verify Pigeon alignment, timing and thresholds on hardware.
+
 ## 2026-12-27 | Shared camera deviation reference
 
 [Camera deviations](VISION_STAGE1.md) now use one unweighted reference

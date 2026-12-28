@@ -56,6 +56,89 @@ test. A single label does not prove an impact.
   the [calibration](STATIC_CAMERA_CALIBRATION.md). A bad field coordinate,
   clock error or common bias can also affect these results.
 
+## Camera health
+
+1. Use the camera-health build (`7d1fad2` or later). No new widget or
+   driver binding is needed. In SmartDashboard, find **Camera 03 health**
+   and **Camera 03 angles**. Repeat for **02**, **10** and **01**.
+   The fields refresh at 5 Hz. The log retains the faster robot-loop evidence.
+2. Read the XY and angular parts independently. For example, a synthetic 400 mm
+   shift and 6° yaw discrepancy produced **XY SEVERE 400 mm | RAW Yaw WARNING**
+   after one second. After three seconds both showed **INSPECT**.
+   These labels never remove camera measurements or affect the drive.
+3. **PENDING** means the current reading crossed a threshold but has not yet
+   established a persistent warning. Look at **Camera deviations** for the
+   instantaneous size. **OK** means no confirmed warning for that available
+   channel. A retained warning can coexist with a smaller current reading
+   while recovery is in progress.
+4. **OFFLINE** and **NO_DATA** identify missing observations. **NEED_PEERS**
+   means there is no usable comparison against two other cameras.
+   **NO_CONSENSUS** means the other readings lack sufficient agreement.
+   **NO_MULTITAG** and **NO_IMU** mean the angular check lacks a MultiTag
+   solve or a Pigeon sample bracketing the exposure. **INVALID** means
+   nonfinite angular data. Missing information cannot establish recovery.
+5. If a warning persists, look for the same discrepancy from another location
+   with a different set of tags. If several cameras shift together, check the
+   field heading, gyro reference and field survey before blaming a mount.
+
+### Experimental thresholds
+
+| Channel | Trigger | Minimum time | Minimum distinct exposures | Indication |
+| --- | --- | --- | --- | --- |
+| XY | ≥ 50 mm | 0.5 s | 10 | WARNING |
+| XY | ≥ 100 mm | 1 s | 10 | UNRELIABLE |
+| XY | ≥ 200 mm | 0.25 s | 5 | SEVERE |
+| Each angular axis | absolute difference ≥ 3° | 1 s | 10 MultiTag | WARNING |
+| XY or each angular axis | ≥ 50 mm or ≥ 3° | 3 s | 10 | INSPECT |
+
+Each rule needs at least 80% of eligible readings to meet its threshold,
+including the current one. Time is measured from capture timestamps.
+A gap over 250 ms breaks pending evidence. Cached readings never count
+again. Confirmed warnings persist until the affected channel has at least
+10 consecutive usable readings spanning a full second below 50 mm or 3°.
+A pose reset starts new diagnostic histories. Inspection means a persistent
+discrepancy. It cannot establish the cause by itself.
+
+XY requires a pair of **other** cameras within 50 mm and a reference group
+whose largest spacing is at most 50 mm. The angle check works even when
+only one camera sees a MultiTag group. It compares the camera-derived
+**robot** yaw, pitch and roll with Pigeon angles interpolated to exposure
+time. The gyro-to-field yaw offset is fixed at startup or pose reset, so later
+camera corrections cannot shift that reference. Check that heading was
+initialized correctly. A gyro heading offset or drift can look like a yaw
+error on several cameras.
+
+**RAW** means camera minus gyro in signed degrees, wrapped at ±180°. No
+verified healthy offsets were in this checkout. The same experimental 3°
+test operates on the raw difference until a known-good baseline is supplied.
+There is no automatic learning. **BASELINE** means the known-good difference
+has also been subtracted. Store only measured values by two-digit suffix
+in `VisionConstants.Health.BASELINES` as yaw, pitch, roll in degrees.
+Do not copy the physical mounting angles into this table.
+
+### Health evidence in AdvantageScope
+
+Expand **RealOutputs → Vision → Stage1 → Health**, then select the camera
+suffix, for example **03**. Read the availability and vote flags alongside
+the levels. A stored level by itself does not indicate a fresh reading.
+
+| Channel | Meaning |
+| --- | --- |
+| PeerSpreadMeters, GyroFieldOffsetDeg | Shared reference spread and gyro heading offset, at the Health root |
+| PeerPairMeters | Distance between the closest two other cameras |
+| XYStatus, AngleStatus | Data availability and eligibility, TRACKING when usable |
+| XYVote, AngleVote | A new measurement contributed to that diagnostic this loop |
+| GyroAtCaptureDeg, RawDifferenceDeg, BaselineDeg, DeviationDeg | Yaw, pitch, roll. Empty baseline means RAW. The capture gyro is NaN without a fresh sample |
+| Levels, RecoveryCount, RecoverySeconds | Confirmed status and recovery evidence in XY, yaw, pitch, roll order |
+| Samples, Fraction, SpanSeconds | Count, fraction meeting the threshold, and elapsed capture time in each active evidence window |
+
+Window arrays use this order from index 0 through 9. Read XY warning,
+unreliable, severe and inspection first, followed by yaw warning and
+inspection, pitch warning and inspection, then roll warning and inspection.
+For actual XY errors and raw observations use **Stage1 → DeviationMeters**,
+**CaptureSeconds** and the individual camera input logs. The sampled IMU
+timestamp and orientation are in **Vision → Stage1 → History**.
+
 ## Inspect a log
 
 1. While disabled, use **Close Current Log And Start New (Disabled Only)** to

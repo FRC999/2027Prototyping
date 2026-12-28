@@ -3,8 +3,9 @@
 # MechaRAMS • How the robot decides to drive
 
 [Stage 1 camera comparison](VISION_STAGE1.md) runs after the scheduler.
-It logs Option B and displays peer deviations. All CTRE measurement submissions,
-weights and drive commands remain unchanged.
+It logs Option B and shows [camera health](VISION_STAGE1.md#camera-health)
+using peer deviations and MultiTag angles relative to the Pigeon. The warnings
+do not change CTRE submissions, trust or drive commands.
 
 **Teleop move.** A fresh enabled button request with a valid center, yaw and
 positive speed starts the precision command. The same percentage limits
