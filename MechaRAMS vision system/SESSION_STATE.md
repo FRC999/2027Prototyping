@@ -1,5 +1,26 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-28 | Raw Pigeon monitoring and mount calibration
+
+The team requested raw Pigeon readings alongside the pose display and
+approved a disabled deployment of Stage 1. The target for independent XY
+validation remains 20 mm. The nine-record session is available on the capture laptop.
+
+Deployed Stage 1 and raw yaw, pitch and roll while stationary in Teleop
+Disabled. The JAR hash matched the build. All 120 Java tests, JaCoCo and a
+desktop display check passed. The simulator reported loop overruns.
+The 20 live dashboard samples had median raw yaw −0.155°, pitch −0.044°
+and roll −0.703°. Field yaw was about −92°. The Stage 1 startup yaw offset
+was −55.38°, so verify the field reference before interpreting angular
+warnings. Median peer deviations were 29 mm for 03 and 02 and 261 mm for
+01. These are camera comparisons. Neither absolute accuracy nor a healthy
+baseline has been established. Camera 10 had no visible tag.
+
+The local Team999-Precision-December28.json working session copies records
+7 and 8 for fitting and 9 for validation. The six disputed 180° records
+remain in the original files. Use the new session for fresh measured
+placements. Both rear cameras saw 21 and 24 at the current heading.
+
 ## 2026-12-28 | Four-camera fusion teaching guide
 
 The [12-page student handout](Four-Camera-Fusion-Worked-Examples.pdf) is ready to print

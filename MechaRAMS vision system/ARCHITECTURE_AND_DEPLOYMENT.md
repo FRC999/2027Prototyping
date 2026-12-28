@@ -1,5 +1,8 @@
 # Architecture and Deployment
 
+The raw Pigeon display reuses the Stage 1 signal copies. Its three values
+come directly from the device in degrees and update at the pose display rate.
+
 [Stage 1 camera comparison](VISION_STAGE1.md) runs after the scheduler.
 It logs Option B and shows [camera health](VISION_STAGE1.md#camera-health)
 using peer deviations and MultiTag angles relative to the Pigeon. The warnings

@@ -45,6 +45,7 @@ public final class VisionComparisonStation {
   private double lastReset = Double.NaN;
   private boolean started;
   private BaseStatusSignal[] ypr;
+  private final double[] rawDegrees = new double[3];
   private final CameraHealthStation health;
 
   /** Read copies of the Pigeon yaw, pitch and roll signals without changing the drive signals. */
@@ -59,9 +60,25 @@ public final class VisionComparisonStation {
     for (var signal : ypr) {
       if (!signal.getTimestamp().isValid() || !Double.isFinite(signal.getValueAsDouble())) return;
     }
-    input.attitude = new Rotation3d(Math.toRadians(ypr[2].getValueAsDouble()),
-        Math.toRadians(ypr[1].getValueAsDouble()), Math.toRadians(ypr[0].getValueAsDouble()));
+    for (int i = 0; i < ypr.length; i++) rawDegrees[i] = ypr[i].getValueAsDouble();
+    input.attitude = new Rotation3d(Math.toRadians(rawDegrees[2]),
+        Math.toRadians(rawDegrees[1]), Math.toRadians(rawDegrees[0]));
     input.attitudeTimestamp = ypr[0].getTimestamp().getTime() - Utils.fpgaToCurrentTime(0);
+  }
+
+  /** Publish the device readings before field alignment or Euler-angle wrapping. */
+  private void publishPigeon(double now) {
+    boolean valid = ypr != null && Double.isFinite(input.attitudeTimestamp);
+    if (valid) {
+      double clockOffset = Utils.fpgaToCurrentTime(0);
+      for (var signal : ypr) {
+        double age = now - (signal.getTimestamp().getTime() - clockOffset);
+        valid &= Math.abs(age) <= VISION_SEED_MAX_STALENESS_SECONDS;
+      }
+    }
+    SmartDashboard.putNumber("Pigeon raw yaw (deg)", valid ? rawDegrees[0] : Double.NaN);
+    SmartDashboard.putNumber("Pigeon raw pitch (deg)", valid ? rawDegrees[1] : Double.NaN);
+    SmartDashboard.putNumber("Pigeon raw roll (deg)", valid ? rawDegrees[2] : Double.NaN);
   }
 
   public VisionComparisonStation() {
@@ -96,6 +113,7 @@ public final class VisionComparisonStation {
         samplePigeon(pigeon);
       }
       Logger.processInputs(COMPARISON_LOG + "History", input);
+      if (display) publishPigeon(now);
       if (input.reset != lastReset) {
         check.reset();
         health.reset();
@@ -139,6 +157,8 @@ public final class VisionComparisonStation {
       health.reset();
       Logger.recordOutput(COMPARISON_LOG + "Error", failure.toString());
       if (display) {
+        input.attitudeTimestamp = Double.NaN;
+        publishPigeon(now);
         SmartDashboard.putString("Camera disagreement", "Comparison unavailable");
         SmartDashboard.putString("Camera deviations", "--");
         health.showUnavailable();

@@ -1,5 +1,8 @@
 # VisionTestingAndCalibration Robot Controls
 
+The three **Pigeon raw** numeric fields show the device angles in degrees.
+Use **Robot center** for the estimated field heading. See [camera health](VISION_STAGE1.md#camera-health).
+
 [Stage 1 camera comparison](VISION_STAGE1.md) runs after the scheduler.
 It logs Option B and shows [camera health](VISION_STAGE1.md#camera-health)
 using peer deviations and MultiTag angles relative to the Pigeon. The warnings

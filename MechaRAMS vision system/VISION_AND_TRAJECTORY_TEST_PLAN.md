@@ -1,5 +1,8 @@
 # Vision and Trajectory Test Plan
 
+Compare the raw Pigeon angles with the stationary chassis orientation.
+Confirm the field yaw offset separately before using camera angle differences.
+
 [Stage 1 camera comparison](VISION_STAGE1.md) runs after the scheduler.
 It logs Option B and shows [camera health](VISION_STAGE1.md#camera-health)
 using peer deviations and MultiTag angles relative to the Pigeon. The warnings

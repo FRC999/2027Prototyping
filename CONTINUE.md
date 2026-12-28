@@ -64,8 +64,9 @@ Python environments and local captures stay on their respective machines.
 To continue a measurement session, copy its JSON from
 `%LOCALAPPDATA%\Team999\CameraCalibration\sessions` or transfer the closed WPILOG
 with the acknowledged snapshot. Choose **Session log → Open session or WPILOG…**.
-The nine-record December 27 session is absent from Git. Its availability on
-the capture laptop is unconfirmed. If you have a WPILOG, open the completed
+The nine-record December 27 session was verified on the capture laptop.
+The local Team999-Precision-December28.json session uses records 7–8 for
+fitting and 9 for validation. If you have a WPILOG, open the completed
 file containing the saved session. Driver Station normally downloads these to
 `C:\Users\Public\Documents\FRC\Log Files\WPILogs`. Preserve the original file.
 

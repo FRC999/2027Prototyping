@@ -63,6 +63,12 @@ test. A single label does not prove an impact.
 
 ## Camera health
 
+SmartDashboard publishes **Pigeon raw yaw (deg)**, **Pigeon raw pitch (deg)**
+and **Pigeon raw roll (deg)** at 5 Hz. These are the device readings before
+field alignment or angle wrapping. NaN indicates unavailable or stale data.
+Compare raw yaw to field yaw using the logged GyroFieldOffsetDeg. Verify the
+field reference with the laser before interpreting the camera angle warnings.
+
 1. Use the camera-health build (`7d1fad2` or later). No new widget or
    driver binding is needed. In SmartDashboard, find **Camera 03 health**
    and **Camera 03 angles**. Repeat for **02**, **10** and **01**.

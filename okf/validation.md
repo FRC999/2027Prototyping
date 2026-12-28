@@ -7,6 +7,10 @@ tags: [simulation, calibration, validation]
 
 # Verification and open work
 
+December 28 deployed Stage 1 and the raw Pigeon display. The live dashboard
+showed all three values. See the [latest session](../MechaRAMS%20vision%20system/SESSION_STATE.md)
+for the field reference discrepancy. The 20 mm goal and healthy baselines remain open.
+
 Camera-health diagnostics (`7d1fad2`) passed 120 tests and desktop
 simulation. Confirm angular references and false alarms on the real robot.
 No automatic camera exclusion is implemented.
@@ -15,7 +19,7 @@ The [Stage 1 comparison](../MechaRAMS%20vision%20system/VISION_STAGE1.md)
 passed desktop validation and 111 tests. It was added after the deployed
 trial below. The roboRIO was unavailable. Hardware CPU and timing are pending.
 
-The last recorded hardware deployment was the December 27 Teleop Move build
+The preceding hardware deployment was the December 27 Teleop Move build
 (`d91cf31`) including the provisional localization trial (`df438de`). The team
 verified the deployed JAR and disabled panel. A physical dashboard move remains
 untested. Check subsequent [session entries](../MechaRAMS%20vision%20system/SESSION_STATE.md)

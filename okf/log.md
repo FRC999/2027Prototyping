@@ -2,6 +2,9 @@
 
 ## 2026-12-28
 
+- Deployed Stage 1 with raw Pigeon yaw, pitch and roll. Recorded the live
+  readings and the calibration session selection in the session history.
+
 - Synced all 12 lessons to the [GitHub Markdown guide](../MechaRAMS%20vision%20system/Four-Camera-Fusion-Worked-Examples.md).
   The Word copy covers the first six.
 

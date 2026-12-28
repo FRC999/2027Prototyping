@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## 2026-12-28 | Pigeon and camera monitoring
+
+Display raw Pigeon readings in SmartDashboard. Continue measuring the four
+camera poses and check the 20 mm position goal. Deploy while stationary and disabled.
+
 ## 2026-12-28 | Publish the full student guide in Markdown
 
 Include the expanded PDF’s formulas, tables, camera exclusion and return
