@@ -2,6 +2,9 @@
 
 ## 2026-12-28 | Four-camera fusion teaching guide
 
+The [six-page student handout](Four-Camera-Fusion-Worked-Examples.pdf) is ready to print
+on US Letter paper. All pages were checked in grayscale.
+
 [Worked examples](Four-Camera-Fusion-Worked-Examples.md) and [editable Word guide](Four-Camera-Fusion-Worked-Examples.docx) cover
 equal-time CTRE corrections, exposure alignment, Option B, camera consensus,
 minimum counts and calibration evidence. The example with one displaced

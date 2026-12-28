@@ -1,6 +1,7 @@
 # Stage 1 camera comparison
 
-[Worked examples](Four-Camera-Fusion-Worked-Examples.md) and [editable Word guide](Four-Camera-Fusion-Worked-Examples.docx) explain
+The [printable student PDF](Four-Camera-Fusion-Worked-Examples.pdf),
+[worked examples](Four-Camera-Fusion-Worked-Examples.md) and [editable Word guide](Four-Camera-Fusion-Worked-Examples.docx) explain
 why order matters, how many fresh estimates count and what one combined
 CTRE call would change.
 
