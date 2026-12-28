@@ -1,5 +1,12 @@
 # AI Prompt Log
 
+## 2026-12-28 | Camera exclusion and recovery in the student PDF
+
+Explain how to identify persistent camera disagreement, why to withhold
+corrections and when to permit a return or hold through match end. Include
+the architecture, formulas and examples in the printable PDF. Leave the
+Word guide and live behavior unchanged.
+
 ## 2026-12-28 | Explain the minimum estimates and update order
 
 Prepare a student document with worked examples of the recent algorithms.

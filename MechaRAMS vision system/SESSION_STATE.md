@@ -2,8 +2,12 @@
 
 ## 2026-12-28 | Four-camera fusion teaching guide
 
-The [six-page student handout](Four-Camera-Fusion-Worked-Examples.pdf) is ready to print
-on US Letter paper. All pages were checked in grayscale.
+The [12-page student handout](Four-Camera-Fusion-Worked-Examples.pdf) is ready to print
+on US Letter paper. Pages 7–12 add the math for persistent camera disagreement,
+a proposed exclusion and return policy, a match timeline and validation against
+surveyed positions. The thresholds are illustrative and untested on hardware.
+The Word and Markdown guides retain the original six lessons. Keep the PDF-only
+supplement when updating the handout.
 
 [Worked examples](Four-Camera-Fusion-Worked-Examples.md) and [editable Word guide](Four-Camera-Fusion-Worked-Examples.docx) cover
 equal-time CTRE corrections, exposure alignment, Option B, camera consensus,

@@ -2,6 +2,10 @@
 
 ## 2026-12-28
 
+- Expanded the [student PDF](../MechaRAMS%20vision%20system/Four-Camera-Fusion-Worked-Examples.pdf)
+  with a proposed match policy on pages 7–12. No automatic exclusion or return
+  was implemented or approved.
+
 - Added [Four-camera fusion worked examples](../MechaRAMS%20vision%20system/Four-Camera-Fusion-Worked-Examples.md) covering CTRE update order,
   timing, evidence requirements and the proposed one-call alternative.
 
