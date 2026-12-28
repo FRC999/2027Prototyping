@@ -1,5 +1,13 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-28 | Four-camera fusion teaching guide
+
+[Worked examples](Four-Camera-Fusion-Worked-Examples.md) and [editable Word guide](Four-Camera-Fusion-Worked-Examples.docx) cover
+equal-time CTRE corrections, exposure alignment, Option B, camera consensus,
+minimum counts and calibration evidence. The example with one displaced
+camera compares first, last and combined updates. This is documentation only.
+Stage 1 remains diagnostic. Live fusion still uses individual submissions.
+
 ## 2026-12-28 | Resume on another laptop
 
 Follow the [restart prompt](../CONTINUE.md) on `codex/vision-two-orange-pis-four-cameras`.

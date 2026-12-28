@@ -1,5 +1,11 @@
 # AI Prompt Log
 
+## 2026-12-28 | Explain the minimum estimates and update order
+
+Prepare a student document with worked examples of the recent algorithms.
+Explain why the last camera can dominate a correction and why the team is
+considering at most one combined vision update per cycle. Sync it to GitHub.
+
 ## 2026-12-28 | Cross-laptop continuation
 
 > Make sure that session information and our discussions are updated, so I can continue on another laptop.

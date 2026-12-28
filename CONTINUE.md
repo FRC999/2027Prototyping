@@ -71,6 +71,10 @@ file containing the saved session. Driver Station normally downloads these to
 
 ## Where to pick up
 
+The [student guide](MechaRAMS%20vision%20system/Four-Camera-Fusion-Worked-Examples.md)
+and [Word copy](MechaRAMS%20vision%20system/Four-Camera-Fusion-Worked-Examples.docx)
+explain the numbers behind Stage 1 and the proposed single CTRE update.
+
 Read the [discussion and decision record](okf/discussion.md) and
 [camera calibration proposals](MechaRAMS%20vision%20system/CAMERA_CALIBRATION_PROPOSALS.md).
 For records 1–6, the entered front-left corner and the trial's rear-left

@@ -2,6 +2,9 @@
 
 ## 2026-12-28
 
+- Added [Four-camera fusion worked examples](../MechaRAMS%20vision%20system/Four-Camera-Fusion-Worked-Examples.md) covering CTRE update order,
+  timing, evidence requirements and the proposed one-call alternative.
+
 - Added the [discussion record](discussion.md) and clarified the latest recorded
   deployment, desktop results and missing raw session in the laptop handoff.
 

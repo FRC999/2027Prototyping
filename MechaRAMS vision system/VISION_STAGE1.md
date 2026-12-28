@@ -1,5 +1,9 @@
 # Stage 1 camera comparison
 
+[Worked examples](Four-Camera-Fusion-Worked-Examples.md) and [editable Word guide](Four-Camera-Fusion-Worked-Examples.docx) explain
+why order matters, how many fresh estimates count and what one combined
+CTRE call would change.
+
 **Read-only.** Each accepted camera measurement still goes straight to CTRE with
 its original timestamp and uncertainty. Stage 1 examines copies after the scheduler.
 It never submits a pose, seeds the estimator, changes drive requests, excludes a

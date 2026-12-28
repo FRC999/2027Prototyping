@@ -10,6 +10,7 @@ This Open Knowledge Format bundle travels with the active Git branch.
 Check subsequent commits and the latest session entry when resuming.
 
 - [Resume development](resume.md)
+- [Four-camera fusion worked examples](../MechaRAMS%20vision%20system/Four-Camera-Fusion-Worked-Examples.md)
 - [Camera trust, submission order, Stage 1 and mount accuracy](discussion.md)
 - [Robot, field and measurement conventions](robot.md)
 - [Mount calibration and proposed third tags](../MechaRAMS%20vision%20system/CAMERA_CALIBRATION_PROPOSALS.md)
