@@ -32,6 +32,7 @@ final class CameraComparison {
   Estimate combined = Estimate.EMPTY;
   double peerTime;
   int peerCount;
+  private int separated = -1;
 
   CameraComparison(int cameras) {
     newest = new double[cameras];
@@ -83,27 +84,49 @@ final class CameraComparison {
     peerTime = Double.NEGATIVE_INFINITY;
     for (var f : recent) if (f != null) peerTime = Math.max(peerTime, f.time);
     peerCount = 0;
-    double sx = 0, sy = 0;
     for (int i = 0; i < peers.length; i++) {
-      Point p = peers[i] = align(recent[i], peerTime);
-      if (p == null) continue;
-      sx += p.x;
-      sy += p.y;
-      peerCount++;
+      peers[i] = align(recent[i], peerTime);
+      if (peers[i] != null) peerCount++;
     }
     if (peerCount == 0) peerTime = Double.NaN;
+    separated = findSeparatedCamera();
+    Arrays.fill(deviations, Double.NaN);
+    if (peerCount < 2) return;
+    if (peerCount == 2) {
+      // Neither camera can identify the other as faulty. Preserve the full pair distance.
+      int first = -1;
+      for (int i = 0; i < peers.length; i++) {
+        if (peers[i] == null) continue;
+        if (first < 0) first = i;
+        else deviations[first] = deviations[i] = separation(first, i);
+      }
+      return;
+    }
+
+    // One unweighted reference for the display and log. Option B above still uses every
+    // eligible camera, including the one that stands apart.
+    double sx = 0, sy = 0;
+    int count = 0;
+    for (int i = 0; i < peers.length; i++) {
+      if (peers[i] == null || i == separated) continue;
+      sx += peers[i].x;
+      sy += peers[i].y;
+      count++;
+    }
+    double x = sx / count, y = sy / count;
     for (int i = 0; i < peers.length; i++) {
       Point p = peers[i];
-      // Compare against the OTHER cameras' unweighted mean. A camera cannot pull its own
-      // reference toward itself, even when it reports an exceptionally small uncertainty.
-      deviations[i] = p == null || peerCount < 2 ? Double.NaN
-          : Math.hypot(p.x - (sx - p.x) / (peerCount - 1), p.y - (sy - p.y) / (peerCount - 1));
+      if (p != null) deviations[i] = Math.hypot(p.x - x, p.y - y);
     }
+  }
+
+  int separatedCamera() {
+    return separated;
   }
 
   /** Name one camera only when it is farther from every peer than the peers are
    * from each other. With two cameras there is no way to assign responsibility. */
-  int separatedCamera() {
+  private int findSeparatedCamera() {
     if (peerCount < 3) return -1;
     for (int i = 0; i < peers.length; i++) {
       if (peers[i] == null) continue;

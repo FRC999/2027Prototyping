@@ -1,5 +1,15 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-27 | Shared camera deviation reference
+
+[Camera deviations](VISION_STAGE1.md) now use one unweighted reference
+for three or four cameras, excluding the isolated camera if present.
+The two-camera view still shows pair distance. The same change applies to
+the diagnostic DeviationMeters log. Live CTRE submissions, drive behavior
+and Option B are unchanged. All 112 tests and JaCoCo passed. The four
+desktop dashboard samples matched the WPILOG, and the manual request and
+bumper checks passed. Desktop loop overruns persisted. No hardware deployment.
+
 ## 2026-12-27 | Stage 1 comparison
 
 Built [Stage 1](VISION_STAGE1.md) in `2daac24` and `bb7e93f` on top of

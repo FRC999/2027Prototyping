@@ -2,6 +2,10 @@
 
 ## 2026-12-27
 
+- Updated the [Stage 1 deviations](../MechaRAMS%20vision%20system/VISION_STAGE1.md)
+  to share a reference excluding the isolated camera. The two-camera view
+  still reports the full pair distance.
+
 - Added [Stage 1 diagnostics](../MechaRAMS%20vision%20system/VISION_STAGE1.md).
   Comparison only. No changes to the live estimate or driving.
 

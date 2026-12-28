@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## 2026-12-27 | Camera consensus display
+
+Show each camera's deviation from the same average of the agreeing cameras.
+Exclude the isolated reading only from that diagnostic reference.
+
 ## 2026-12-27 | Stage 1 on the roboRIO
 
 Implement read-only Option B combination, time and CPU logging and SmartDashboard

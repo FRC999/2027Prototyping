@@ -30,18 +30,25 @@ Example with three cameras agreeing and the right camera shifted by 400 mm
 
 ```text
 Camera disagreement    Camera 01   400 mm from 3 peers
-Camera deviations      03  133 mm    02  133 mm    10  133 mm    01  400 mm
+Camera deviations      03  0 mm    02  0 mm    10  0 mm    01  400 mm
 ```
 
-Each number is the XY distance to the **unweighted mean of all the other
-available cameras**, in millimeters. The other cameras also show a deviation
-because their references include 01. Naming 01 requires its distance to
-*every* peer to exceed the largest pairwise spacing among the remaining peers.
+The dashboard and **DeviationMeters** log use one shared reference for three
+or four cameras. First, the display identifies a camera whose distance to
+*every* peer exceeds the largest pairwise spacing among the remaining peers.
+It then averages the remaining X and Y readings with equal weight. Each
+camera's deviation is its distance from this point. In the example, 03, 02
+and 10 agree exactly, so all three read zero. Camera 01 still contributes to
+Option B and live localization under their existing rules.
+
+The dashboard shows millimeters. The log stores meters. Logs from the earlier
+Stage 1 build (`fd69274`) used a different reference for each camera.
 There is no calibrated fault threshold. Even a small gap can meet this geometric
 test. A single label does not prove an impact.
 
 - **Three or four** cameras can identify an isolated reading. With two clusters
-  or no clear separation the display says **No single camera stands apart**.
+  or no clear separation the display says **No single camera stands apart**
+  and measures deviations from the mean of all available cameras.
 - **Two** show the same pair distance. Neither can establish which one is wrong.
 - **Zero or one** gives no independent comparison. A dash means unavailable.
 - If the same camera repeatedly stands apart after a suspected impact, compare

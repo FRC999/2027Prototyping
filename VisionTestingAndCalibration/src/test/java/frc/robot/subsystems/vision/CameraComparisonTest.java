@@ -20,14 +20,29 @@ class CameraComparisonTest {
     assertEquals(.06, check.combined.sigma(), 1e-10);
     assertEquals(4, check.combined.count());
     assertEquals(3, check.separatedCamera());
-    assertEquals(.4, check.deviations[3], 1e-10);
+    assertArrayEquals(new double[] {0, 0, 0, .4}, check.deviations, 1e-10);
     check.reset();
     run(1, at(3.4), at(3), at(3), at(3));
     assertEquals(3.1, check.combined.x(), 1e-10);
     assertEquals(0, check.separatedCamera());
+    assertArrayEquals(new double[] {.4, 0, 0, 0}, check.deviations, 1e-10);
     check.reset();
     run(1, at(3), at(3), at(4), at(4));
     assertEquals(-1, check.separatedCamera());
+    assertArrayEquals(new double[] {.5, .5, .5, .5}, check.deviations, 1e-10);
+  }
+
+  @Test void sharedReferenceUsesBothAxesWithoutTrustWeightingAndClearsWhenPeersDisappear() {
+    run(1, new Frame(1, 2.97, 1.96, .01), null, new Frame(1, 3.03, 2.04, .1),
+        new Frame(1, 3.3, 2.4, .02));
+    assertEquals(3, check.separatedCamera());
+    assertArrayEquals(new double[] {.05, Double.NaN, .05, .5}, check.deviations, 1e-10);
+    visible[3] = false;
+    run(1.01, null, null, null, null);
+    assertEquals(-1, check.separatedCamera());
+    assertArrayEquals(new double[] {.10, Double.NaN, .10, Double.NaN}, check.deviations, 1e-10);
+    run(1.5, null, null, null, null);
+    for (double gap : check.deviations) assertTrue(Double.isNaN(gap));
   }
 
   @Test void motionIsAlignedToNewestCaptureAndOptionBUsesNormalizedInverseVariance() {
