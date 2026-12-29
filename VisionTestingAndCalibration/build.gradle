@@ -124,6 +124,8 @@ jacocoTestCoverageVerification {
                 'frc.robot.subsystems.WheelCalibration',
                 'frc.robot.subsystems.FrameCorners',
                 'frc.robot.commands.TeleopGoal',
+                'frc.robot.commands.TurnSweepPlan',
+                'frc.robot.commands.TurnSweepPlan$Motion',
                 'frc.robot.subsystems.vision.VisionPolicy',
                 'frc.robot.subsystems.vision.CameraComparison',
                 'frc.robot.subsystems.vision.AttitudeHistory',

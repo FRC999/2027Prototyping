@@ -164,6 +164,12 @@ public class Vision extends SubsystemBase {
         && (inputs[slot].unreadResultCount == 0 || submitted[slot] != null);
   }
 
+  public boolean allCamerasConnected() {
+    if (inputs.length != VisionConstants.CAMERAS.size()) return false;
+    for (var input : inputs) if (!input.connected) return false;
+    return true;
+  }
+
   public int getCameraCount() {
     return inputs.length;
   }

@@ -1,5 +1,7 @@
 # Architecture and Deployment
 
+The optional [camera turn sweep](CAMERA_TURN_SWEEP.md) composes the precision controller with a centered, unwrapped yaw profile. The camera IO records every received result during trial Auto. Normal estimator selection, Teleop Move and manual driving are unchanged.
+
 The four Frame readouts use the same drivetrain pose as Robot center.
 Each corner offset uses half the configured frame length and width,
 rotated by the estimated heading and added to the field center. They

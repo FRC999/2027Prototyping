@@ -1,5 +1,7 @@
 <a name="top"></a>
 
+[Camera turn sweep](CAMERA_TURN_SWEEP.md) runs only when chosen in practice Auto. Verify start, approach, take the baseline, compare reciprocal sweeps, settle and pause after each, then finish. A failed leg ends the run.
+
 # MechaRAMS • How the robot decides to drive
 
 [Stage 1 camera comparison](VISION_STAGE1.md) runs after the scheduler.

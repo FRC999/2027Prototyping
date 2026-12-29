@@ -1,5 +1,7 @@
 # VisionTestingAndCalibration Robot Controls
 
+The localization trial exposes only **No Auto** (default) and **Camera turn sweep** on the Autonomous Mode chooser. See the [operator checklist](CAMERA_TURN_SWEEP.md) before using this long practice routine. No widget install is needed.
+
 **Frame FL, FR, RL and RR** show the front-left, front-right, rear-left
 and rear-right outer bare-frame corners in field meters. Use the robot's
 own front and left to identify each corner. Compare the readout with the

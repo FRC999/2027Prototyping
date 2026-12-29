@@ -1,5 +1,33 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-29 | Camera sweep built and simulated
+
+See [Camera turn sweep](CAMERA_TURN_SWEEP.md) for all parameters. The team
+extended the request through 360 deg/s under improved lighting. No change to
+normal driver controls, ordinary pose moves, camera mounts or fusion policy.
+The build, 124 tests and JaCoCo passed. The desktop CTRE drivetrain with
+simulated camera connections and no image observations completed all 31 legs
+in about 179 s. Peaks were 359.3 and 358.6 deg/s. Desktop output included CAN
+staleness and scheduler warnings. This validates sequence execution only.
+Physical visibility at high yaw rates is unknown.
+
+The old disk filled during the prior session. On the laptop, verified backups
+and the SHA-256 audit are under C:/MechaRAMS/roboRIO-999-Backup-2026-12-29.
+35 archived files were cleared. Two older December 28 CTRE files vanished
+from the source before transfer. Outstanding older log copies were paused
+for driving. The disabled rotation action coincided with an unexpected robot
+program restart, cause unknown. Do not rely on rotation to end this test.
+After the run, read the fresh WPILOG over Ethernet with the robot disabled,
+preserve the active file and compare the two directions by capture-time gyro.
+No tag in a received frame and a missing sequence number are separate events.
+
+## 2026-12-29 | Turn sweep preparation
+
+The mentor requested one optional, logged autonomous test to find where moving
+cameras lose AprilTags. Keep manual and normal Teleop Move behavior unchanged.
+Do not install a fixed 25 deg/s limit. Start near the surveyed Test 5 position.
+Build and simulate before any separately approved robot deployment.
+
 ## 2026-12-29 | Fourteen-tag deployment
 
 Deployed 6072969 in Test Disabled and imported the map on both Pis. All 14

@@ -1,5 +1,7 @@
 # How the robot navigates a trajectory
 
+[Camera turn sweep](CAMERA_TURN_SWEEP.md) uses a precision leg, measured finish confirmation and a stationary pause before the next leg. An interrupted or unsuccessful move ends the experiment.
+
 [Stage 1 camera comparison](VISION_STAGE1.md) runs after the scheduler.
 It logs Option B and shows [camera health](VISION_STAGE1.md#camera-health)
 using peer deviations and MultiTag angles relative to the Pigeon. The warnings

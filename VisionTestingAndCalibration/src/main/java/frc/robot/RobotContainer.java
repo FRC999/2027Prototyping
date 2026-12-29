@@ -38,6 +38,7 @@ import frc.robot.commands.DriveManuallyCommand;
 import frc.robot.commands.DriveToPosePrecisionCommand;
 import frc.robot.commands.DriveToPosePrecisionCommand.YawPrecision;
 import frc.robot.commands.GuardedBLineTravelCommand;
+import frc.robot.commands.TurnSweepAuto;
 import frc.robot.lib.BLine.FollowPath;
 import frc.robot.util.BLineRouteFactory;
 import frc.robot.subsystems.DriveSubsystem;
@@ -130,8 +131,10 @@ public class RobotContainer {
       });
   // LoggedDashboardChooser (not SendableChooser) so the SELECTED auto name is written to the log every
   // loop -- the 2026-07-01 sim log could not tell which chooser option produced each auto period.
-  private final LoggedDashboardChooser<Command> autoChooser = VisionConstants.LOCALIZATION_TRIAL
-      ? null : new LoggedDashboardChooser<>("Autonomous Mode");
+  private final LoggedDashboardChooser<Command> autoChooser =
+      new LoggedDashboardChooser<>("Autonomous Mode");
+  private final TurnSweepAuto turnSweep =
+      VisionConstants.LOCALIZATION_TRIAL ? new TurnSweepAuto(drive, vision) : null;
   private boolean pathPlannerWarmupComplete = false;
   private double nextPositionDisplay;
 
@@ -150,6 +153,7 @@ public class RobotContainer {
         drive::getPigeon2, drive.getLastResetTimeSeconds(), now, now >= nextPositionDisplay);
     if (now < nextPositionDisplay) return;
     nextPositionDisplay = now + VisionConstants.POSITION_DISPLAY_PERIOD_SECONDS;
+    if (turnSweep != null) turnSweep.preflight();
     Pose2d center = drive.getPose();
     SmartDashboard.putString("Robot center", Vision.describePose(center));
     var corners = FrameCorners.fromCenter(center);
@@ -182,7 +186,12 @@ public class RobotContainer {
         () -> driverController.rightBumper().getAsBoolean()));
 
     configureBindings();
-    if (VisionConstants.LOCALIZATION_TRIAL) return;
+    if (turnSweep != null) {
+      autoChooser.addDefaultOption("No Auto", Commands.none());
+      autoChooser.addOption(Constants.TurnSweepConstants.NAME,
+          withBaselineVisionModes(turnSweep.build()));
+      return;
+    }
     configureDashboard();
     configureBLineLogging();
     configureAutos();
@@ -1354,7 +1363,7 @@ public class RobotContainer {
   }
 
   public Command getAutonomousCommand() {
-    return autoChooser == null ? null : autoChooser.get();
+    return autoChooser.get();
   }
 
   /**

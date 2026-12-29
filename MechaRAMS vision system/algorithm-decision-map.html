@@ -364,6 +364,7 @@
   <header class="page-header">
     <p class="eyebrow">Team 999 · MechaRAMS</p>
     <h1>How autonomous control moves through the robot</h1>
+    <p><a href="CAMERA_TURN_SWEEP.md">Camera turn sweep</a> compares straight passes and reciprocal turns. Each precision stop must qualify before the next pass.</p>
     <p><a href="VISION_STAGE1.md#camera-health">Camera health</a> logs Option B and shows timed position and angular warnings after the scheduler. It never feeds the estimator or commands the drive.</p>
     <p class="subtitle"><a href="ROBOT_CONTROLS.md">Teleop Move</a> uses a fresh button request to start a straight precision move. One percentage limits translation and yaw. Stop, manual input or leaving enabled Teleop interrupts it. Only a qualified settle counts as success.</p>
 <p class="subtitle"><a href="STATIC_CAMERA_CALIBRATION.md">Static calibration</a> records raw tag observations in disabled Test. The laptop report is independent of drive and fusion.</p>

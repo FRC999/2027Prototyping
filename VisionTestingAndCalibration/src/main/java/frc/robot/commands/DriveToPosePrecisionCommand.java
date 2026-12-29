@@ -11,6 +11,7 @@ import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.Constants.AutoConstants;
+import frc.robot.Constants.TurnSweepConstants;
 import frc.robot.subsystems.DriveSubsystem;
 
 /**
@@ -64,6 +65,22 @@ public class DriveToPosePrecisionCommand extends Command {
   private final double maxSpeed;
   private final double maxOmega;
   private final boolean straightLine;
+  private TurnSweepPlan.Leg sweepLeg;
+  private TurnSweepPlan.Motion sweepMotion;
+  private boolean sweepTrackingLost;
+
+  static DriveToPosePrecisionCommand sweep(DriveSubsystem drive, TurnSweepPlan.Leg leg) {
+    double rate = leg.signedDps() == 0 ? TurnSweepConstants.SETUP_DPS : Math.abs(leg.signedDps());
+    var command = new DriveToPosePrecisionCommand(drive, leg.target(), YawPrecision.PRECISE,
+        AutoConstants.PRECISION_TRANSLATION_TOLERANCE_METERS, TurnSweepConstants.SPEED_MPS,
+        Math.toRadians(rate), true);
+    if (leg.signedDps() != 0) command.sweepLeg = leg;
+    return command;
+  }
+
+  boolean sweepTrackingLost() {
+    return sweepTrackingLost;
+  }
   private double timeoutSeconds;
 
   private final ProfiledPIDController xController =
@@ -318,6 +335,8 @@ public class DriveToPosePrecisionCommand extends Command {
   public void initialize() {
     Pose2d pose = drive.getPose();
     ChassisSpeeds speeds = drive.getFieldRelativeSpeeds();
+    sweepTrackingLost = false;
+    sweepMotion = sweepLeg == null ? null : new TurnSweepPlan.Motion(pose, sweepLeg);
     if (straightLine) {
       var delta = targetPose.getTranslation().minus(pose.getTranslation());
       double distance = delta.getNorm();
@@ -331,6 +350,7 @@ public class DriveToPosePrecisionCommand extends Command {
           + maxSpeed / AutoConstants.PRECISION_MAX_ACCEL_METERS_PER_SECOND_SQUARED;
       double rotationTime = angle / maxOmega
           + maxOmega / AutoConstants.PRECISION_MAX_ANGULAR_ACCEL_RAD_PER_SECOND_SQUARED;
+      if (sweepMotion != null) rotationTime = sweepMotion.delay + sweepMotion.duration;
       timeoutSeconds = AutoConstants.PRECISION_SAFETY_TIMEOUT_SECONDS
           + Math.max(translationTime, rotationTime);
     }
@@ -492,9 +512,10 @@ public class DriveToPosePrecisionCommand extends Command {
     for (int step = 0; step < profileStepsThisExecute; step++) {
       xFeedback = xController.calculate(pose.getX(), targetPose.getX());
       yFeedback = yController.calculate(pose.getY(), targetPose.getY());
-      thetaFeedback =
-          thetaController.calculate(
-              pose.getRotation().getRadians(), targetPose.getRotation().getRadians());
+      if (sweepMotion == null) {
+        thetaFeedback = thetaController.calculate(
+            pose.getRotation().getRadians(), targetPose.getRotation().getRadians());
+      }
     }
     profileTimeAccumulatorSeconds -=
         profileStepsThisExecute * AutoConstants.PRECISION_PROFILE_PERIOD_SECONDS;
@@ -517,6 +538,21 @@ public class DriveToPosePrecisionCommand extends Command {
     var xSetpoint = xController.getSetpoint();
     var ySetpoint = yController.getSetpoint();
     var thetaSetpoint = thetaController.getSetpoint();
+    double dampingReference = 0;
+    if (sweepMotion != null) {
+      thetaSetpoint = sweepMotion.sample(profileElapsedSeconds);
+      double error = MathUtil.angleModulus(
+          thetaSetpoint.position - pose.getRotation().getRadians());
+      if (!Double.isFinite(error) || !Double.isFinite(gyroYawRateRadiansPerSecond)
+          || Math.abs(Math.toDegrees(error)) > TurnSweepConstants.MAX_TRACKING_ERROR_DEG) {
+        sweepTrackingLost = true;
+        drive.stop();
+        return;
+      }
+      thetaFeedback = AutoConstants.PRECISION_THETA_KP * error;
+      // Damp tracking error during the sweep, avoiding a steady bias against the rate under test.
+      dampingReference = thetaSetpoint.velocity;
+    }
 
     double translationError = pose.getTranslation().getDistance(targetPose.getTranslation());
     double translationFeedforwardScale =
@@ -544,7 +580,7 @@ public class DriveToPosePrecisionCommand extends Command {
             translationDampingScale);
     double omegaVelocityDamping =
         velocityDamping(
-            measuredVelocityField.omegaRadiansPerSecond,
+            measuredVelocityField.omegaRadiansPerSecond - dampingReference,
             AutoConstants.PRECISION_ROTATION_VELOCITY_DAMPING,
             1.0);
     double xSpeedUnclamped = xFeedback + fadedXProfileVelocity + xVelocityDamping;
@@ -600,7 +636,8 @@ public class DriveToPosePrecisionCommand extends Command {
             && measuredRotationSpeedDeg
                 <= AutoConstants.PRECISION_SETTLE_MAX_ROTATION_SPEED_DEGREES_PER_SECOND;
     boolean goalQualifiedThisLoop =
-        withinPoseTolerance && withinVelocityTolerance;
+        withinPoseTolerance && withinVelocityTolerance
+            && (sweepMotion == null || sweepMotion.finished(profileElapsedSeconds));
     boolean outsideSettlingEscapePoseTolerance =
         exceedsSettleEscapeTolerance(
             translationError,
@@ -865,7 +902,7 @@ public class DriveToPosePrecisionCommand extends Command {
 
   @Override
   public boolean isFinished() {
-    return finishQualified
+    return sweepTrackingLost || finishQualified
         || safetyTimer.hasElapsed(timeoutSeconds);
   }
 

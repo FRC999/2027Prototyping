@@ -1,5 +1,7 @@
 # Vision and Trajectory Test Plan
 
+Use the [turn sweep test](CAMERA_TURN_SWEEP.md) to compare straight driving with paired yaw rates under fixed light. Report frame visibility, sequence gaps, observed Pigeon rate and accepted-pose outages separately.
+
 After a move, measure the same outer bare-frame corner shown in the
 Frame readout. Compare X and Y in the surveyed field frame. A heading
 error also displaces the predicted corner, so check yaw separately.

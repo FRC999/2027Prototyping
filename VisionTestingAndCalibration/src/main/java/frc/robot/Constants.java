@@ -482,6 +482,24 @@ public final class Constants {
     }
   }
 
+  /** Practice field, center coordinates. Only the opt-in camera sweep uses these values. */
+  public static final class TurnSweepConstants {
+    public static final String NAME = "Camera turn sweep";
+    public static final double START_X = 1.069, START_Y = 1.0865, START_YAW_DEG = -28.77;
+    public static final double START_RADIUS_M = 0.25, START_ANGLE_TOLERANCE_DEG = 10;
+    public static final double NEAR_X = 2.5, FAR_X = 4.9, LANE_Y = 2.5;
+    public static final double SPEED_MPS = 0.55, HALF_ANGLE_DEG = 30, SETUP_DPS = 30;
+    public static final double PAUSE_S = 0.60, START_PAUSE_S = 1.0;
+    public static final double CORRIDOR_M = 0.45, MAX_TRACKING_ERROR_DEG = 60;
+    // Rate, additional whole turns. Leave a sustained constant-rate interval at high speed.
+    public record Sweep(int degreesPerSecond, int extraTurns) {}
+    public static final List<Sweep> PASSES = List.of(
+        new Sweep(15, 0), new Sweep(30, 0), new Sweep(45, 0), new Sweep(20, 0),
+        new Sweep(60, 0), new Sweep(25, 0), new Sweep(35, 0), new Sweep(90, 0),
+        new Sweep(120, 1), new Sweep(180, 1), new Sweep(240, 2),
+        new Sweep(300, 2), new Sweep(360, 2));
+  }
+
   public static final class AutoConstants {
     private AutoConstants() {}
 

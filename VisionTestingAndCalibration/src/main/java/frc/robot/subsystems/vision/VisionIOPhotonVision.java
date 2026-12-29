@@ -53,7 +53,18 @@ public class VisionIOPhotonVision implements VisionIO {
     var unreadResults = camera.getAllUnreadResults();
     inputs.unreadResultCount = unreadResults.size();
 
+    boolean sweep = VisionConstants.LOCALIZATION_TRIAL
+        && edu.wpi.first.wpilibj.DriverStation.isAutonomousEnabled();
+    int frameIndex = 0;
+    if (sweep && !unreadResults.isEmpty()) inputs.sweepFrames = new long[4 * unreadResults.size()];
+    else if (inputs.sweepFrames.length != 0) inputs.sweepFrames = new long[0];
     for (var result : unreadResults) {
+      if (sweep) {
+        inputs.sweepFrames[frameIndex++] = result.metadata.captureTimestampMicros;
+        inputs.sweepFrames[frameIndex++] = result.metadata.sequenceID;
+        inputs.sweepFrames[frameIndex++] = result.targets.size();
+        inputs.sweepFrames[frameIndex++] = result.multitagResult.isPresent() ? 1 : 0;
+      }
       // Latest simple target bearing (for future boresight aiming, not for fusion).
       if (result.hasTargets()) {
         inputs.latestTargetObservation =

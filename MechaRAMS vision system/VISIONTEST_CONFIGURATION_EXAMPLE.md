@@ -1,5 +1,7 @@
 # VisionTest configuration reference — not generic navigation
 
+See the separate [camera turn sweep](CAMERA_TURN_SWEEP.md) for the 14-tag room, start pose, limits and stop criteria. Do not use competition coordinates for it.
+
 October 12 optional BLine1-H4 counterparts now share H1-H4 start translation,
 destinations and final 4 cm/1.5 degree placement. Their main route is a polyline
 through shared anchors, with 0.10 m projected intermediate handoffs and 0.60 m/s

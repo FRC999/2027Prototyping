@@ -1,5 +1,12 @@
 # AI Prompt Log
 
+## 2026-12-29 | Holonomic camera test
+
+The team asked when vision performance falls during turns. Measure the onset
+with repeated runs at several rates, automatic pauses, and a single selectable
+Auto. The long-term aim is to distribute heading change over longer drives
+while keeping short and pivot moves fast. Avoid choosing a fixed 25 deg/s cap.
+
 ## 2026-12-29 | Field deployment
 
 Deploy the 14-tag map while disabled, update both PhotonVision units, verify

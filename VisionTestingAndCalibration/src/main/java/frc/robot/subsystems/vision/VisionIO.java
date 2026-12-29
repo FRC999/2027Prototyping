@@ -43,6 +43,9 @@ public interface VisionIO {
     /** Number of PhotonVision results drained from NetworkTables during this robot loop. */
     public int unreadResultCount = 0;
 
+    /** Per received result in trial Auto, including misses. Capture us, sequence, targets, MultiTag. */
+    public long[] sweepFrames = new long[0];
+
     /**
      * Older solvable poses from the same unread-result burst that were superseded by the newest pose.
      * NetworkTables is still drained completely; this count makes the intentional estimator-rate
