@@ -1,5 +1,13 @@
 # AI Prompt Log
 
+## 2026-12-28 | Complete the 14-tag map
+
+Pull the other laptop's changes, compare the 14 supplied poses, add missing
+IDs, prepare the PhotonVision upload and push the handover for another PC.
+Could seeing multiple pairs at a distance reduce the number of static
+placements needed for XYZ and roll, pitch and yaw? Record predictions and
+the actual per-camera counts separately. Keep hardware installation pending.
+
 ## 2026-12-28 | Continue from another PC
 
 Add tags 25 at (1.990, 5, 0.947) m and 26 at (2.3456, 5, 0.947) m, facing

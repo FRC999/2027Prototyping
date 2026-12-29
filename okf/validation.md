@@ -7,6 +7,11 @@ tags: [simulation, calibration, validation]
 
 # Verification and open work
 
+The 14-tag build passed 122 Java tests, JaCoCo and five solver tests.
+The saved session matched the desktop panel. Replaying the eight placements
+gave identical results with the 12- and 14-tag maps. No hardware validation
+of the new layout yet.
+
 December 28 deployed Stage 1 and the raw Pigeon display. The live dashboard
 showed all three values. See the [latest session](../MechaRAMS%20vision%20system/SESSION_STATE.md)
 for the field reference discrepancy. The 20 mm goal and healthy baselines remain open.
@@ -40,8 +45,9 @@ reported a joystick warning and a 20 ms overrun. Physical accuracy remains unkno
 
 ## At the robot, after approval
 
-1. On December 23 the running roboRIO and both Pis matched all eight poses in
-   the corrected survey. Recheck the [camera assignments](robot.md) if hardware
+1. On December 28 the robot and both Pis matched ten poses. After approval
+   follow the [14-tag import procedure](../MechaRAMS%20vision%20system/PHOTONVISION_FIELD_2026.md).
+   Recheck the [camera assignments](robot.md) if hardware
    changes. Check each printed black square against the assumed 165.1 mm edge.
 2. Follow the [calibration guide](../MechaRAMS%20vision%20system/STATIC_CAMERA_CALIBRATION.md).
    Reuse intrinsics only for the same camera, lens, focus and resolution.
@@ -53,6 +59,5 @@ reported a joystick warning and a 20 ms overrun. Physical accuracy remains unkno
    the owner before proposing production constants.
 
 The [placement review](../MechaRAMS%20vision%20system/CAMERA_CALIBRATION_PROPOSALS.md)
-explains the provisional fits and the unresolved 180° corner. The nine-record
-session must be transferred separately if available. This documentation update
-made no changes to the robot or either Pi.
+explains the provisional fits and the unresolved 180° corner. The [session files](../CONTINUE.md#restore-the-tools)
+are available in the repository. Repeat validation row 4 before comparing new fits.

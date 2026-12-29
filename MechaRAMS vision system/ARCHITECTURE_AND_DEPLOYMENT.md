@@ -679,8 +679,8 @@ paths), and the PhotonVision web UI.
 
 | Item | Robot code | Physical / PhotonVision |
 | --- | --- | --- |
-| Camera names | `VisionConstants.CAMERAS` | Replace the placeholders with actual unique names |
-| Tag IDs | 18, 19, 20, 21, 24, 25, 26, 27, 29, 30, 31, 32 | Practice field expanded December 28 |
+| Camera names | `VisionConstants.CAMERAS` | Keep the assigned names and provisional mounts |
+| Tag IDs | 17, 18, 19, 20, 21, 24, 25, 26, 27, 28, 29, 30, 31, 32 | [14-tag update prepared](PHOTONVISION_FIELD_2026.md), ten verified on hardware |
 | Tag poses | `VisionConstants.CUSTOM_FIELD_LAYOUT` | Import `practice-field.json` on both Pis |
 | Camera transforms | `VisionConstants.CAMERAS` | Measured after mounting |
 | CAN bus / Pigeon | `can` / ID 40 | 2026 Worlds chassis wiring |

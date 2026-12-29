@@ -1,8 +1,66 @@
 # Camera mounting accuracy and additional tags
 
-**For review, December 28, 2026.** The goal is to reduce errors in each camera's
-position and orientation relative to the chassis. The [eight-tag survey](PHOTONVISION_FIELD_2026.md)
-remains active. No additional IDs, positions or field changes have been approved.
+**December 28, 2026.** The [14-tag map](PHOTONVISION_FIELD_2026.md) is ready
+for import. The last verified devices have ten tags. The following placement
+ideas are for discussion. No new transforms or requirements have been applied.
+
+## Can we use fewer measurements?
+
+Potentially. Each full tag adds four image corners. A wide horizontal span
+helps constrain orientation, including roll. Different heights and distances
+help separate translation from rotation. For example, a small pitch change
+moves a ray by roughly range × pitch change in radians. A 1° change corresponds
+to about 35 mm at 2 m and 87 mm at 5 m. A fixed height error stays the same
+at both distances. Combining views across distances helps tell them apart.
+Sideways motion provides a similar check on translation and yaw.
+
+A wide view may cover multiple pairs. At long range each tag also occupies
+fewer pixels. Mix wide views with closer ones. Thirty frames and six tags at
+one stop still share one measured corner and heading. Repeating an incorrectly
+measured corner cannot fix that bias. All six mount parameters need varied
+observations and a check on fresh placements.
+
+### Two visibility predictions for the next visit
+
+These are **robot centers**, not values to type into the corner fields.
+The projections use the matching session's camera matrices and distortion,
+operating resolutions, 165.1 mm tag squares and the provisional mounts in
+Constants.java. Transform the four corners into each camera, project with
+OpenCV and count a front-facing tag if all four corners fall inside the image.
+No occlusion, blur, lighting, mounting error or detection threshold is modeled.
+
+| Robot center, yaw | Rear left 03 | Rear right 02 | Left rail 10 | Right rail 01 |
+|---|---|---|---|---|
+| (2.000, 3.500) m, 180° | 17/28, 19/20 | 17/28, 21/24 | 18/27, 31/32 | 25/26 |
+| (1.500, 1.500) m, 180° | 19/20, 31/32 | 17/28, 19/20, 21/24 | 18/27 | 21/24, 25/26 |
+
+In the first view, 02 could see the low and high pairs on different walls,
+917 mm apart vertically. In the second view the six tags would be about
+4.34–6.12 m from 02. The shortest projected edge is only about 19 pixels.
+Check actual IDs and corner quality in the live feed. At 180° the bare
+**front left** is 0.34925 m below the center on both field axes. For the first
+example that is (1.65075, 3.15075) m. Enter the independently measured corner,
+not the prediction. These are optional views after the row 4 validation repeat.
+
+### How much data do we already have?
+
+Replaying the eight working placements after extending the map gives the
+same fits. The added tags have no observations in these records. Counts
+below exclude validation rows 3–5 and refer to this working copy only.
+
+| Camera | Fit placements | IDs used in fit | More to reach six |
+|---|---:|---|---:|
+| Rear left 03 | 4 | 29, 30, 31, 32 | 2 |
+| Rear right 02 | 5 | 29, 30, 31, 32 | 1 |
+| Left rail 10 | 2 | 29, 30 | 4 |
+| Right rail 01 | 5 | 19, 20, 31, 32 | 1 |
+
+Six distinct usable fit placements per camera is the solver's minimum for
+placement-resampled uncertainty intervals with its default 100 draws.
+It does not establish accuracy. Camera 10's free fit puts X around −1.29 m,
+outside the frame. Prioritize new, unambiguous views of other pairs for 10.
+Do not apply these fits. Compare measured heights, shifts when a pair is
+omitted, and validation errors before proposing a mount change.
 
 ## What can be reused
 
@@ -15,14 +73,13 @@ used provisional transforms from a nine-record session.
 | 7–8 | Two 0° placements used for cameras 03, 02 and 01. |
 | 9 | Held out manually despite its Fit label. Preserve as independent validation if it was never used for tuning. |
 
-Retrieve the original session JSON or closed WPILOG from the capture laptop
-using the [static calibration guide](STATIC_CAMERA_CALIBRATION.md). The raw session
-is absent from this checkout. Confirm camera identities, the corrected tag survey,
+The [original 14 records and three working copies](../CONTINUE.md#restore-the-tools)
+are in the repository. Confirm camera identities, the corrected tag survey,
 lens settings and unchanged mounts before reuse. Count usable placements separately
 for each camera. The previous 60 mm fused and 67 mm camera-only errors at one
 surveyed center do not establish the error of any individual mount.
 
-## Candidate third tags
+## Earlier third-tag ideas
 
 Try a third tag at a different height from each existing pair. Look through
 each camera at intended distances before fixing the location. Aim for a
@@ -52,15 +109,13 @@ the surveys and camera settings.
 
 ## Proposed collection and stopping criteria
 
-- With the current layout, aim for 12–15 distinct fit placements per camera.
-  For 03, 02 and 01 this means 10–13 additional placements if both earlier
-  records are usable. Camera 10's remaining count depends on the corner review.
+- The earlier sparse-view planning estimate was 12–15 fit placements per
+  camera. Use the updated per-camera counts above for the current session.
 - With three well-distributed tags regularly visible, review an initial fit
   after 8–10 distinct placements per camera. This is a checkpoint, not a
   demonstrated reduction in the number needed.
 - Reserve 3–5 additional independent validation placements per camera.
-  A placement can serve several cameras. The earlier estimate of 20–30 more
-  robot placements overall depends on actual tag coverage.
+  One placement can serve several cameras. Total stops depend on actual coverage.
 - Keep the current 30-frame captures. Vary depth, lateral position, heading,
   tag IDs and elevation. Measure a bare-frame corner and heading for every
   mount fit. At each review, compare free, bearing and height-assisted fits.

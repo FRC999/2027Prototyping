@@ -51,6 +51,7 @@ Use **Team 999 Static Camera Calibration** in SmartDashboard. Enter bare corner
 X/Y in meters, one cardinal heading, and optional lens heights in mm. No
 controller binding, drive requirement or automatic pose application is involved.
 Use the matching working copy in [CONTINUE.md](../CONTINUE.md) for the active survey.
+Use ten tags on the last verified hardware and 14 after the coordinated update.
 
 **2026 vision setup.** Unmeasured cameras supply no poses. Normal manual
 Teleop has no dependency on the camera roster. Existing tests that seed from

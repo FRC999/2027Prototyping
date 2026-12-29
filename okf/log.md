@@ -2,6 +2,11 @@
 
 ## 2026-12-28
 
+- Prepared the [14-tag import](../MechaRAMS%20vision%20system/PHOTONVISION_FIELD_2026.md)
+  and portable calibration session after pulling the 12-tag survey. Added
+  17 and 28. Ten tags remain the last verified hardware state. See the
+  [next-PC handoff](../CONTINUE.md#where-to-pick-up) and predicted views.
+
 - Deployed Stage 1 with raw Pigeon yaw, pitch and roll. Recorded the live
   readings and the calibration session selection in the session history.
 
@@ -19,7 +24,7 @@
   deployment, desktop results and missing raw session in the laptop handoff.
 
 - Recorded the [camera calibration proposals](../MechaRAMS%20vision%20system/CAMERA_CALIBRATION_PROPOSALS.md)
-  and updated the [continuation prompt](../CONTINUE.md). The eight-tag survey remains active.
+  and updated the [continuation prompt](../CONTINUE.md). The survey still had eight tags at that point.
 
 ## 2026-12-27
 

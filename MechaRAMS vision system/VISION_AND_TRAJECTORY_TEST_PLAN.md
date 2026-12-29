@@ -38,11 +38,12 @@ The solver never changes drive commands, the field map or camera trust.
 
 ## 2026 field
 
-Use the [twelve-tag field import procedure](PHOTONVISION_FIELD_2026.md).
-Compare all twelve tag poses on the running robot and both Pis. Verify the
-updated Y values for 19 and 20 and Z for 29 even if the IDs match. Camera positions await
-measurements. Historical board trajectory targets remain unchanged and have
-not been validated for this field. Static calibration is a separate design step.
+Use the [14-tag field import procedure](PHOTONVISION_FIELD_2026.md).
+Compare all 14 poses on the running robot and both Pis. Check 17 and 28 at
+Z = 0.305 m facing −X, and 25 and 26 at Z = 0.947 m facing −Y. The last verified
+hardware had ten tags. Keep camera mounts provisional pending the
+[validation repeat](../CONTINUE.md#where-to-pick-up). Historical board
+trajectory targets remain unchanged and unvalidated on this field.
 
 ## 2026 wheel zero check
 

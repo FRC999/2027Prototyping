@@ -1,5 +1,27 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-28 | Fourteen-tag survey and next-PC handoff
+
+Pulled 7c43dfd and checked all 12 existing poses against the supplied table.
+All agree to 1 mm. Preserved X = 2.3456 m for 26 and X = 3.5682 m for 32.
+Commit aff9d00 adds 17 and 28 facing −X at X = 7.5 m, Z = 0.305 m,
+Y = 4.158 and 3.746 m. Robot, simulation and [Pi upload](PHOTONVISION_FIELD_2026.md)
+agree. Only the survey changed in robot code. The laptop solver can now
+omit 17/28 together to measure sensitivity to that pair.
+
+The new working copy has a separate session ID and uses the exact WPILib
+representation of −90° for 25 and 26 to match future records. All eight
+observations and validation flags are unchanged. Compared the full field
+in each record with a desktop StaticCameraStation panel. The 12- and 14-tag
+solver results matched exactly. Default bootstrap intervals are unavailable
+below six fit placements. Build, 122 Java tests, JaCoCo and five Python
+solver tests passed. No deployment or Pi import. Ten tags remain the last
+verified hardware layout.
+
+See [CONTINUE.md](../CONTINUE.md) for next steps. Reviewed [multi-pair visibility](CAMERA_CALIBRATION_PROPOSALS.md)
+using saved lens data and provisional transforms. Predictions await a live
+check. The 20 mm target and the number of placements needed remain open.
+
 ## 2026-12-28 | Twelve-tag survey and laptop handoff
 
 The branch now prepares tags 25 and 26 on Y = 5 m, facing −Y. The last verified

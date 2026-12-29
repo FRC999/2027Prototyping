@@ -11,7 +11,7 @@ stationary measurement. Its estimated covariance is diagnostic only.
 
 ## 2026 setup
 
-[Four camera slots and the eight-tag survey](PHOTONVISION_FIELD_2026.md)
+[Four camera slots and the 14-tag survey](PHOTONVISION_FIELD_2026.md)
 replace the prior camera geometry. Empty mounts produce no observations.
 Every measured camera starts with factors of 1.0, disabled MultiTag heading
 eligibility and XY-only fusion while enabled. Timestamp handling, quality

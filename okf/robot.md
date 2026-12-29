@@ -13,8 +13,8 @@ Joystick deadband is 5%. The original right bumper scales driving to 35%.
 The [wheel widget](../MechaRAMS%20vision%20system/WHEEL_CALIBRATION.md) checks
 12 devices and freezes 20-sample means in disabled Test.
 
-The [survey corrected December 23](../VisionTestingAndCalibration/src/main/deploy/apriltags/practice-field.json)
-covers 7.5 m × 5 m between tag planes. IDs are 19, 20, 21, 24, 29, 30, 31 and 32.
+The [survey expanded December 28](../VisionTestingAndCalibration/src/main/deploy/apriltags/practice-field.json)
+covers 7.5 m × 5 m between tag planes. IDs are 17, 18, 19, 20, 21, 24, 25, 26, 27, 28, 29, 30, 31 and 32.
 Use the [same field on both Pis](../MechaRAMS%20vision%20system/PHOTONVISION_FIELD_2026.md).
 
 | Camera slot | Mount | Initial yaw | PhotonVision nickname | Operating resolution |
@@ -37,5 +37,5 @@ Initial trust is equal.
 [Static capture](../MechaRAMS%20vision%20system/STATIC_CAMERA_CALIBRATION.md)
 uses one bare frame corner X/Y in meters and robot yaw 0°, +90°, −90° or 180°.
 Heights and distance uncertainties use millimeters. Each camera independently
-records up to 30 frames with any visible subset of the eight tags. The laptop
+records up to 30 frames with any visible subset of the 14 tags. The laptop
 solves the mounts and reports uncertainty. The capture path does not apply fits.

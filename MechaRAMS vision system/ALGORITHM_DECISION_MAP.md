@@ -17,7 +17,7 @@ See [controls](ROBOT_CONTROLS.md).
 Raw optical observations feed the laptop solver only. No uncertainty estimate
 or camera check in that tool controls motion.
 
-**2026 vision setup** uses the [eight-tag survey](PHOTONVISION_FIELD_2026.md).
+**2026 vision setup** uses the [14-tag survey](PHOTONVISION_FIELD_2026.md).
 The map width does not expand the legacy board test envelope. Missing
 mounts cannot supply a MultiTag seed and do not inhibit manual Teleop.
 

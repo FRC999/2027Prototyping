@@ -174,7 +174,7 @@ The [December calibration review](CAMERA_CALIBRATION_PROPOSALS.md) records 60 mm
 
 Of nine historical records, 7 and 8 supported 03, 02 and 01. If reusable, each needs 10–13 more fit placements under this proposal. Camera 10 depends on resolving the 698.5 mm front-left versus rear-left discrepancy in records 1–6 at 180°. Keep record 9 held out. The raw session must be recovered separately.
 
-Three well-spaced tags can provide 12 corners per frame. Thirty frames at one stop still share a single placement error. A third tag at another height could justify reviewing the fit after 8–10 placements. Keep the surveyed eight-tag layout pending review. Healthy angular offsets require new synchronized Pigeon and MultiTag logs. Static captures alone lack that history.
+Three well-spaced tags can provide 12 corners per frame. Thirty frames at one stop still share a single placement error. A third tag at another height could justify reviewing the fit after 8–10 placements. The [updated 14-tag layout](PHOTONVISION_FIELD_2026.md) offers more views to test. Healthy angular offsets require new synchronized Pigeon and MultiTag logs. Static captures alone lack that history.
 
 ## Compare the two algorithms before a decision
 
@@ -266,7 +266,7 @@ For a whole match, report **bad fraction = bad blocks / valid blocks** and **cov
 
 ## When to withhold corrections
 
-Use the blocks from page 8. Call a tag group dominant when it alone supplies the candidate’s observed tag IDs in at least 80% of the block’s comparisons. Count distinct dominant groups as G. On this field the groups are 19/20, 21/24, 29/30 and 31/32. A mixed view can supply a distance vote without adding a new group.
+Use the blocks from page 8. Call a tag group dominant when it alone supplies the candidate’s observed tag IDs in at least 80% of the block’s comparisons. Count distinct dominant groups as G. The original example used 19/20, 21/24, 29/30 and 31/32. The expanded survey also has 17/28, 18/27 and 25/26. A mixed view can supply a distance vote without adding a new group.
 
 ```math
 \text{Temporary exclusion}=[B_1+B_2+B_3=3]\times[G\ge2]

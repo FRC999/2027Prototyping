@@ -4,7 +4,7 @@ See [proposed additional placements and third tags](CAMERA_CALIBRATION_PROPOSALS
 for planning. The instructions below use the current survey.
 
 Use the **bare 2026 chassis**, two Orange Pis, four PhotonVision cameras and the
-[twelve-tag field updated December 28](PHOTONVISION_FIELD_2026.md). Keep Driver Station
+[14-tag field updated December 28](PHOTONVISION_FIELD_2026.md). Keep Driver Station
 in **Test → Disabled** throughout each capture. No controller button or enable
 is required. The widget reads image observations independently of normal robot
 localization. It cannot command motion, write camera mounts or change fusion weights.
@@ -31,10 +31,10 @@ Every screenshot below uses synthetic test data. Never deploy those example valu
    Use `-Python` with the full path to `python.exe` if necessary.
 3. When authorized and connected to the team 999 robot, deploy this branch.
    Use **Ctrl+Shift+P → WPILib: Deploy Robot Code**. Wait for the deploy to
-   complete. The application starts with the production camera mounts unset.
+   complete. This build retains the four provisional camera mounts.
 4. Use the [field import guide](PHOTONVISION_FIELD_2026.md) on each Pi. Check
    the camera names, resolution and focus. The notebook uses the compiled
-   map for IDs **18, 19, 20, 21, 24, 25, 26, 27, 29, 30, 31 and 32**. The solver assumes a
+   map for IDs **17, 18, 19, 20, 21, 24, 25, 26, 27, 28, 29, 30, 31 and 32**. The solver assumes a
    **165.1 mm** tag edge, measured at the detected outer black square, excluding
    the white margin. Verify the print dimensions and the surveyed faces before
    relying on the corner solution. This value comes from the project's
@@ -143,8 +143,9 @@ and [MultiTag settings](https://docs.photonvision.org/en/v2026.3.4/docs/apriltag
 
 Move in roughly 0.5 m increments where practical. Try both sideways and depth
 changes. Rotate to other cardinal headings. Include a range of elevations,
-especially higher tags 21/24 and lower tags 31/32. Start with 10–15 distinct
-placements per camera as an experiment. A single tag in a frame is usable.
+especially higher tags 21/24 and lower tags 17/28. One tag is usable.
+See [predicted views and fit counts](CAMERA_CALIBRATION_PROPOSALS.md#can-we-use-fewer-measurements)
+for examples where several pairs may fit in one image.
 
 For at least one **new** placement, check **Validation only** before clicking
 **Capture position**. Uncheck it before the next training measurement. The solver

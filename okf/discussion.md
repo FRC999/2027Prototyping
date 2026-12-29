@@ -1,17 +1,18 @@
 ---
 type: Reference
 title: Camera trust, disagreement and mount accuracy
-description: December 28 discussion record for the four-camera branch through robot commit 7d1fad2.
+description: December 28 discussion record for the four-camera branch through the 14-tag update aff9d00.
 tags: [vision, calibration, handoff, localization]
 ---
 
 # What we decided and why
 
 The next question is how accurately we know **each camera's position and orientation
-on the chassis**. Start with the [nine-record review](../MechaRAMS%20vision%20system/CAMERA_CALIBRATION_PROPOSALS.md).
+on the chassis**. Start with the [placement review](../MechaRAMS%20vision%20system/CAMERA_CALIBRATION_PROPOSALS.md).
 The [session history](../MechaRAMS%20vision%20system/SESSION_STATE.md) separates desktop
-results from robot deployments. The owner approved monitoring only. Changes to
-camera acceptance, fusion, driving or field layout require separate review.
+results from robot deployments. The owner approved the 14-tag map. Hardware installation is pending.
+Camera health remains diagnostic only. Review any changes to camera acceptance,
+fusion, driving or the survey with the owner.
 
 ## How much does each camera count?
 
@@ -102,5 +103,9 @@ remains unverified. Keep three measurements separate.
 A well-spaced third tag can add four corners and elevation diversity. All tags
 in one image still share the same robot placement error. See the
 [proposed counts, tag heights and healthy reference procedure](../MechaRAMS%20vision%20system/CAMERA_CALIBRATION_PROPOSALS.md).
-Keep the eight surveyed tags and the original session intact. No new tag
-locations, baseline values or revised transforms have been approved.
+The 14-tag layout adds two low tags on the +X boundary. A distant camera
+may frame several pairs, though the projected edges shrink. Check the
+[predicted views](../MechaRAMS%20vision%20system/CAMERA_CALIBRATION_PROPOSALS.md#two-visibility-predictions-for-the-next-visit)
+against the actual feed. Count distinct placements per camera. No reduction
+in required placements has been demonstrated. Preserve the original session
+and keep baselines and provisional transforms unchanged.

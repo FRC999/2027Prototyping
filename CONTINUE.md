@@ -13,8 +13,11 @@ in Codex so the robot project and research notes are both visible.
 > read the newest SESSION_STATE.md entries, CAMERA_CALIBRATION_PROPOSALS.md,
 > VISION_STAGE1.md, STATIC_CAMERA_CALIBRATION.md and PHOTONVISION_FIELD_2026.md.
 > Check for newer commits. Our priority is reducing physical camera offset errors.
-> Report whether the original session is available and what evidence resolves the
-> 180° corner discrepancy. Leave it open if the evidence is missing.
+> The original 14 records and the 14-tag working session are different files.
+> The last verified hardware has ten tags. The branch has 14 ready for import.
+> Check the latest state before proposing the coordinated robot and two-Pi
+> update. After that, prioritize the validation repeat of row 4. Keep the
+> unresolved 180° corner on original rows 1–6 separate from the working session.
 > Tell me what was implemented, what was tested only in simulation and what remains
 > to measure. Start by proposing one next step for my review. Do not change code,
 > deploy or configure hardware until I approve that step. Preserve driving behavior,
@@ -59,7 +62,7 @@ For live setup, follow the [wheel widget guide](MechaRAMS%20vision%20system/WHEE
 and [static camera guide](MechaRAMS%20vision%20system/STATIC_CAMERA_CALIBRATION.md).
 Reinstall after widget or solver updates.
 
-Git carries the source, installers, survey, guides, tests and three calibration
+Git carries the source, installers, survey, guides, tests and four calibration
 sessions. Windows extensions and Python environments are installed per account.
 Use **Session log → Open session or WPILOG…** to open the matching file from
 `MechaRAMS vision system/evidence/camera-calibration`. The widget creates a local
@@ -68,16 +71,40 @@ working copy. Keep the tracked files as reference snapshots.
 - [Ten-tag session](MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-Precision-10-tags.json)
   matches the last verified hardware. Use this for captures until the field changes.
 - [Twelve-tag session](MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-Precision-12-tags.json)
-  matches the branch. Use it after the robot and both Pis have the same twelve-tag map.
+  archives the intermediate setup from the other laptop.
+- [Fourteen-tag session](MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-Precision-14-tags.json)
+  matches this branch. Open it after both Pis and the robot have the same 14 poses.
+  Reinstall the camera tools to include the solver's 17/28 pair check.
 - [Original 14 records](MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-Original-14-records.json)
   preserve the raw entries. Use these to review the corner and heading history.
 
-Both working sessions retain eight placements with rows 3–5 reserved for
-validation. The solver returned identical results after adding 25 and 26.
-For further additions check the old poses and preserve the camera observations.
-The solver requires a consistent field definition throughout a session.
+All three working sessions retain eight placements with rows 3–5 reserved
+for validation. Extending the map left the solver results unchanged. Keep
+the originals intact. Each session needs a consistent field definition.
 
 ## Where to pick up
+
+**December 28 handover.** Commit `aff9d00` adds 17 and 28 to the 12-tag checkout.
+All 14 rows agree with the team's table at millimeter precision. The last
+verified ten-tag hardware is missing 25, 26, 17 and 28. No device was updated
+during this step. The robot build, 122 Java tests, JaCoCo and five Python
+tests passed. The working session matches the desktop robot panel.
+
+1. After approval follow the [PhotonVision upload guide](MechaRAMS%20vision%20system/PHOTONVISION_FIELD_2026.md)
+   for both Pis and the matching roboRIO build in disabled Test. Upload only
+   [practice-field.json](VisionTestingAndCalibration/src/main/deploy/apriltags/practice-field.json)
+   on each Pi. Confirm all 14 poses and four live camera names.
+2. Open the 14-tag working copy on the laptop. Repeat validation row 4 as
+   described below. Retain the existing measurements for comparison.
+3. Review the [two predicted multi-pair views](MechaRAMS%20vision%20system/CAMERA_CALIBRATION_PROPOSALS.md#two-visibility-predictions-for-the-next-visit)
+   with the owner. Check actual visibility, particularly on 10. Fit counts
+   for 03, 02, 10 and 01 are 4, 5, 2 and 5. Six fit placements allow interval
+   estimates. More varied views and independent validation are still needed.
+   No evidence yet establishes how many stops the 14-tag field saves.
+4. Keep the mentor's camera-order question open for fresh logs. For large
+   deviations, report camera, IDs, range, timestamp and comparison reference
+   alongside the measured pose spread. Avoid inferring a mount error from
+   a single disagreement. No change to fusion or camera inclusion was made.
 
 The [printable student PDF](MechaRAMS%20vision%20system/Four-Camera-Fusion-Worked-Examples.pdf)
 and [online guide](MechaRAMS%20vision%20system/Four-Camera-Fusion-Worked-Examples.md)
@@ -92,10 +119,8 @@ interpretation at 180° differ by one frame length (698.5 mm). Seek independent
 evidence of the measured corner before counting camera 10's placements.
 Keep record 9 separate from fitting. If the original data or corner evidence
 is unavailable, report that gap and discuss new placements with the owner.
-The branch adds 25 (1.990, 5, 0.947) and 26 (2.3456, 5, 0.947) in meters,
-facing −Y like 21 and 24. The team expects another set. Confirm the full list
-before the next hardware update. The ten-tag survey adds 18 and 27 facing +Y at Y = 0. Deployed and verified
-on the roboRIO and both Pis December 28 in Test Disabled. The working records correspond
+The ten-tag layout with 18 and 27 was verified on the roboRIO and both Pis
+December 28 in Test Disabled. The working records correspond
 to original records 7–14. Original record 12 was saved at −90° and corrected
 to +90° in working row 6 based on the team's confirmation. Rows 4–5 used
 front right at −90°. Rows 6–8 used front left at +90°.
@@ -115,10 +140,8 @@ are unknown. Open decisions for the owner before further changes
   samples and 80% per axis, or revise after reviewing real logs?
 
 [Stage 1 camera comparison](MechaRAMS%20vision%20system/VISION_STAGE1.md)
-was implemented and desktop-tested after the Teleop Move deployment.
-Check the latest session entry for deployment status. The first hardware task
-is to measure timing, CPU use and camera agreement when the team authorizes
-deployment and the robot is connected. Keep CTRE fusion and driving unchanged.
+was deployed December 28. Timing, CPU and camera agreement on the expanded
+field remain to be measured. Keep CTRE fusion and driving unchanged.
 There is no permission to isolate or disable a camera.
 
 For the Teleop move panel, see the [controls](MechaRAMS%20vision%20system/ROBOT_CONTROLS.md).
