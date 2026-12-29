@@ -16,8 +16,9 @@ in Codex so the robot project and research notes are both visible.
 > The original 14 records and the 14-tag working session are different files.
 > The last verified hardware has ten tags. The branch has 14 ready for import.
 > Check the latest state before proposing the coordinated robot and two-Pi
-> update. Read MechaRAMS vision system/CAMERA_PLACEMENTS_14.md. Review the
-> V repeat and four fit stops A–D before collecting anything. Keep the
+> update. In MechaRAMS vision system, open CAMERA_PLACEMENTS_14.md and
+> CAMERA_PLACEMENTS_14.pdf. Point me to the printable student sheet first.
+> Review V and A–D before capture. The tag lists are predictions. Keep the
 > unresolved 180° corner on original rows 1–6 separate from the working session.
 > Tell me what was implemented, what was tested only in simulation and what remains
 > to measure. Start by proposing one next step for my review. Do not change code,
@@ -91,22 +92,26 @@ verified ten-tag hardware is missing 25, 26, 17 and 28. No device was updated
 during this step. The robot build, 122 Java tests, JaCoCo and five Python
 tests passed. The working session matches the desktop robot panel.
 
-1. After approval follow the [PhotonVision upload guide](MechaRAMS%20vision%20system/PHOTONVISION_FIELD_2026.md)
+1. **Before the field session**, print the [student field sheet](MechaRAMS%20vision%20system/CAMERA_PLACEMENTS_14.pdf)
+   from `bc5fae8` double-sided on US Letter, flipping on the long edge.
+   Page 1 has the sketch, headings and target corner coordinates. Page 2
+   has predicted IDs for all four cameras and a blank capture log.
+   The [placement plan](MechaRAMS%20vision%20system/CAMERA_PLACEMENTS_14.md)
+   and [field sketch](MechaRAMS%20vision%20system/camera-placements-14.png)
+   from `b356889` supersede the two earlier illustrative views.
+2. **After approval**, follow the [PhotonVision upload guide](MechaRAMS%20vision%20system/PHOTONVISION_FIELD_2026.md)
    for both Pis and the matching roboRIO build in disabled Test. Upload only
    [practice-field.json](VisionTestingAndCalibration/src/main/deploy/apriltags/practice-field.json)
    on each Pi. Confirm all 14 poses and four live camera names.
-2. Open the 14-tag working copy on the laptop. Repeat validation row 4 as
-   described below. Retain the existing measurements for comparison.
-3. Review the [optimized placement plan](MechaRAMS%20vision%20system/CAMERA_PLACEMENTS_14.md)
-   and [field sketch](MechaRAMS%20vision%20system/camera-placements-14.png).
-   Print the [student field sheet](MechaRAMS%20vision%20system/CAMERA_PLACEMENTS_14.pdf)
-   double-sided on US Letter, flipping on the long edge.
-   These supersede the two illustrative views. V repeats row 4 with front
-   right. A–D use front left and count for fitting. E and F are backup fits.
-   W is an independent validation view for 10, which missed V last time.
+3. **At the field**, open the [14-tag working copy](MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-Precision-14-tags.json)
+   on the laptop. Retain the earlier data. Enter the actual measured corner
+   in meters at each stop. Repeat row 4 at V with front right and **Validation only**
+   checked. Switch to front left and clear **Validation only** for A–D.
+   E and F are backup fits. Check **Validation only** for W if camera 10
+   needs an independent view. It missed V last time.
    Existing fit counts for 03, 02, 10 and 01 are 4, 5, 2 and 5. Four more
-   usable stops each can reach the interval checkpoint. Recheck the old data
-   for 10 and validate before drawing conclusions about calibration accuracy.
+   usable stops each can reach the interval checkpoint. Review the old data
+   for 10, check independent errors and save the calibration to the log.
 4. Keep the mentor's camera-order question open for fresh logs. For large
    deviations, report camera, IDs, range, timestamp and comparison reference
    alongside the measured pose spread. Avoid inferring a mount error from
