@@ -5,8 +5,9 @@
 Read the [one-run test plan](MechaRAMS%20vision%20system/CAMERA_TURN_SWEEP.md)
 and the latest session state before continuing. The student worksheet and the
 earlier instruction to start at V below are historical for this experiment.
-The priority is to analyze the new run by measured Pigeon rate, exposure
-and camera, then decide how to distribute yaw on long moves. Keep manual
+The first physical run stopped at B on leg 21. The measured outcome
+is in the test plan. Check camera-dependent Y disagreement before another
+run and use the measured rate data to plan rotation on long moves. Keep manual
 driving, pivots and normal Teleop Move unchanged. Do not assume a 25 deg/s cap.
 The active trial chooser defaults to No Auto. Never enable remotely.
 

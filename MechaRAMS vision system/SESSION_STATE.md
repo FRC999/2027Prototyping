@@ -1,5 +1,14 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-29 | First physical sweep stopped at B
+
+See [measured outcome](CAMERA_TURN_SWEEP.md). Leg 21 failed to settle on
+the outbound 120 deg/s pass. Do not assume the planned return happened.
+Verify the endpoint with the robot disabled before moving it. Investigate
+the camera-dependent Y discrepancy and controlled recovery for a future
+run. Avoid restarting the start-specific routine from B. No code changes
+or deployment after the first run.
+
 ## 2026-12-29 | Sweep deployed, awaiting the physical run
 
 Deployed fb90ab4 by CLI with DS disabled and the robot stationary. The robot

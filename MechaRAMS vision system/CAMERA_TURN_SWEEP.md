@@ -1,5 +1,40 @@
 # Camera turn sweep on Team 999's practice field
 
+## December 29 hardware result
+
+[Measured rates and camera coverage by direction](CAMERA_TURN_SWEEP_20261229.csv)
+come from the 44,040,192-byte snapshot of akit_26-12-29_21-59-18.wpilog.
+SHA-256 ca4a6dc94d7a1fdf2911158694c1f1d82827e3af49632c113a3c20da3797e08d.
+The full trace and endpoint CSV stay on the test laptop. Actual test results
+supersede the preliminary visibility estimates below.
+
+The run completed legs 1–20. On leg 21 the 120 deg/s outbound sweep
+completed its 420° turn. There was a 3.365 s gap between accepted camera
+updates at FPGA 251.161 to 254.527 s. Updates resumed before arrival.
+The controller timed out at 259.100 s after 8.582 s on the leg. Its estimate
+was (4.898, 2.555) m at 29.709° against (4.900, 2.500) m at 30°.
+Speed and yaw passed on that sample. Position error was 5.515 cm against
+4 cm. Pose and motion did not stay qualified together for 50 ms.
+The robot was still enabled in Auto until 285.46 s. Legs 22–31 never ran.
+
+During the last 0.60 s, accepted median Y was 2.445 m on 03 (mainly 18,
+27, 29, 30), 2.606 m on 02 (31, 32), and 2.398 m on 10 (mainly 25,
+26, 30). Camera 01 had no accepted pose in this window. The disagreement
+exceeds the stop tolerance. Verify a surveyed corner and heading at B
+before attributing bias to an individual camera, mount or wall.
+
+Counted individual received camera results on constant commanded-rate
+portions at 0.4–0.7 m/s. Aligned to the interpolated Pigeon at capture time
+using healthy samples separated by at most 80 ms. Removed duplicates and
+excluded stale or unbracketed frames. The CSV gives median absolute measured
+rates. Percentages pool frames rather than counting whether any one camera
+saw something at a given instant. No sequence skips were seen in the enabled
+Auto sample. At 18.4, 22.2 and 26.9 deg/s, detection was 89%, 82% and 64%.
+At 109.4 deg/s only two of 242 results had targets and none were accepted.
+Lighting, viewing angle and rotation direction matter. Prefer about 20 deg/s
+for vision-dependent portions of long translations pending replication.
+No general cap or control changes applied.
+
 ## Run one sequence
 
 In the localization trial, SmartDashboard's **Autonomous Mode** chooser defaults to
