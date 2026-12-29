@@ -23,6 +23,22 @@ recovery. Keep limits, controls and camera participation unchanged. Reconcile
 the 02/10 Y estimates with a measured corner and heading before changing tuning.
 The last observed dashboard selection was Camera turn sweep, disabled.
 
+The operator approved stopping the disabled program for the night. The
+first stop briefly restarted it. The final check found no running robot
+program, startup enabled for the next power cycle and the deployed JAR
+unchanged. Check the chooser again on startup and select No Auto before
+enabling. Do not rerun the sweep from the far endpoint.
+
+Log cleanup is complete. The local archive on the field laptop contains
+54 verified logs (3,433,968,784 bytes). Every cleared file matched its
+roboRIO SHA-256 and passed a second local check. The final listing of
+`/home/lvuser/logs` was empty. The two December 28 CTRE logs from
+`2026-12-28_19-52-53` disappeared before backup and are outside that count.
+The local checksum list is
+`C:/MechaRAMS/roboRIO-999-Backup-2026-12-29/verified-logs.sha256`.
+Use the [bundled sweep extract](evidence/turn-sweep-20261229/README.md)
+for offline review on another PC.
+
 ## 2026-12-29 | First physical sweep stopped at B
 
 See [measured outcome](CAMERA_TURN_SWEEP.md). Leg 21 failed to settle on
