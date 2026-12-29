@@ -1,5 +1,28 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-29 | End-of-day handover
+
+Use [CONTINUE.md](../CONTINUE.md). The latest working session is
+[8a4930ca with 18 captures](evidence/camera-calibration/Team999-Precision-14-tags-20261229.json).
+It contains 1,879 frames across four cameras. The saved solver read 12, 12,
+9 and 11 fit groups for slots 03, 02, 10 and 01 respectively, with 5, 5, 2
+and 5 validation groups. The full 100-sample bootstrap finished for all four.
+This does not establish 20 mm navigation accuracy. One [pre-reload capture](evidence/camera-calibration/Team999-20261229-pre-reload.json)
+is archived separately. Keep all original rows intact.
+
+The [offline replay](evidence/turn-sweep-20261229/README.md) reproduces the
+pass and measured-rate tables from a channel subset. The full 44,040,192-byte
+snapshot produced identical reports. All five existing solver tests passed.
+The [portable desktop harness](../VisionTestingAndCalibration/tools/turn-sweep/README.md)
+completed 31 simulated legs in 179.9 s with connected camera stubs. The physical
+run ended on leg 21. No new robot code was deployed during handover.
+
+The owner chose no extra camera-based yaw cap in autonomous or Teleop. Favor
+early turns on future routes where practical and allow time for vision
+recovery. Keep limits, controls and camera participation unchanged. Reconcile
+the 02/10 Y estimates with a measured corner and heading before changing tuning.
+The last observed dashboard selection was Camera turn sweep, disabled.
+
 ## 2026-12-29 | First physical sweep stopped at B
 
 See [measured outcome](CAMERA_TURN_SWEEP.md). Leg 21 failed to settle on

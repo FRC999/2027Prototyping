@@ -5,8 +5,9 @@
 [Measured rates and camera coverage by direction](CAMERA_TURN_SWEEP_20261229.csv)
 come from the 44,040,192-byte snapshot of akit_26-12-29_21-59-18.wpilog.
 SHA-256 ca4a6dc94d7a1fdf2911158694c1f1d82827e3af49632c113a3c20da3797e08d.
-The full trace and endpoint CSV stay on the test laptop. Actual test results
-supersede the preliminary visibility estimates below.
+Use the [portable replay](evidence/turn-sweep-20261229/README.md) to reproduce
+the tables and inspect the [endpoint samples](evidence/turn-sweep-20261229/leg-21-finish.csv).
+The complete source snapshot stays on the test laptop.
 
 The run completed legs 1–20. On leg 21 the 120 deg/s outbound sweep
 completed its 420° turn. There was a 3.365 s gap between accepted camera
@@ -31,9 +32,16 @@ rates. Percentages pool frames rather than counting whether any one camera
 saw something at a given instant. No sequence skips were seen in the enabled
 Auto sample. At 18.4, 22.2 and 26.9 deg/s, detection was 89%, 82% and 64%.
 At 109.4 deg/s only two of 242 results had targets and none were accepted.
-Lighting, viewing angle and rotation direction matter. Prefer about 20 deg/s
-for vision-dependent portions of long translations pending replication.
-No general cap or control changes applied.
+Lighting, viewing angle and rotation direction matter. The team chose **no
+additional camera-based yaw cap** for autonomous or Teleop. Favor completing
+a turn early where practical and leave a straight final approach for vision
+recovery. No controller changes were made in response to these measurements.
+
+A wider sample across the entire 100–120°/s measured band included three
+detections in 265 frames and one accepted XY update. That result fell outside
+the constant-rate subset above. Its 1.4 cm agreement with the estimator at
+107.6°/s is not independent proof of accuracy. Check heading and corner
+against a physical measurement.
 
 ## Run one sequence
 

@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Camera trust, disagreement and mount accuracy
-description: December 28 discussion record for the four-camera branch through the 14-tag update aff9d00.
+description: Camera evidence and decisions through the December 29 physical turn sweep.
 tags: [vision, calibration, handoff, localization]
 ---
 
@@ -10,7 +10,10 @@ tags: [vision, calibration, handoff, localization]
 The next question is how accurately we know **each camera's position and orientation
 on the chassis**. Start with the [placement review](../MechaRAMS%20vision%20system/CAMERA_CALIBRATION_PROPOSALS.md).
 The [session history](../MechaRAMS%20vision%20system/SESSION_STATE.md) separates desktop
-results from robot deployments. The owner approved the 14-tag map. Hardware installation is pending.
+results from robot deployments. The 14-tag map was verified on all three devices December 29.
+The [first physical sweep](../MechaRAMS%20vision%20system/CAMERA_TURN_SWEEP.md)
+showed camera-dependent Y disagreement at the far end. The owner prefers
+early turns where practical and no additional vision-based rotation cap.
 Camera health remains diagnostic only. Review any changes to camera acceptance,
 fusion, driving or the survey with the owner.
 

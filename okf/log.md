@@ -1,5 +1,12 @@
 # Directory Update Log
 
+## 2026-12-29
+
+- Included the latest 18-row camera session and the separate pre-reload capture.
+- Preserved the first physical sweep and offline analysis with the
+  [next-PC handover](../CONTINUE.md). The robot stopped at B on leg 21.
+  The team chose no new camera-based speed limit.
+
 ## 2026-12-28
 
 - Added the [printable field sheet](../MechaRAMS%20vision%20system/CAMERA_PLACEMENTS_14.pdf)

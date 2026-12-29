@@ -1,5 +1,12 @@
 # AI Prompt Log
 
+## 2026-12-29 | End of day
+
+The mentor wants the full code and a copyable handover on GitHub for another
+computer, plus verified log backups and cleanup. After reviewing the sweep,
+the team prefers finishing the turn early where practical. Do not introduce
+a new vision-based yaw limit in Teleop or autonomous.
+
 ## 2026-12-29 | Holonomic camera test
 
 The team asked when vision performance falls during turns. Measure the onset

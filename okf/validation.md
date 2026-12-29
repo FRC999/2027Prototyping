@@ -7,10 +7,19 @@ tags: [simulation, calibration, validation]
 
 # Verification and open work
 
-The 14-tag build passed 122 Java tests, JaCoCo and five solver tests.
+The [December 29 sweep](../MechaRAMS%20vision%20system/CAMERA_TURN_SWEEP.md)
+used the verified 14-tag layout on both Pis and robot build `fb90ab4`.
+124 Java tests and JaCoCo passed. Desktop simulation finished all legs.
+The physical test stopped on leg 21. The [replay extract](../MechaRAMS%20vision%20system/evidence/turn-sweep-20261229/README.md)
+and [18-record camera session](../MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-Precision-14-tags-20261229.json)
+are portable. Review leg 21 and verify a measured corner near the endpoint
+before proposing changes. No production accuracy claim has been established.
+
+## Earlier results
+
+The earlier 14-tag build passed 122 Java tests, JaCoCo and five solver tests.
 The saved session matched the desktop panel. Replaying the eight placements
-gave identical results with the 12- and 14-tag maps. No hardware validation
-of the new layout yet.
+gave identical results with the 12- and 14-tag maps. Hardware validation was still pending at that stage.
 
 December 28 deployed Stage 1 and the raw Pigeon display. The live dashboard
 showed all three values. See the [latest session](../MechaRAMS%20vision%20system/SESSION_STATE.md)

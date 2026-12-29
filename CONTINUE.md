@@ -1,43 +1,53 @@
 # Continue Team 999 vision testing on another laptop
 
-## December 29 — camera turn sweep
-
-Read the [one-run test plan](MechaRAMS%20vision%20system/CAMERA_TURN_SWEEP.md)
-and the latest session state before continuing. The student worksheet and the
-earlier instruction to start at V below are historical for this experiment.
-The first physical run stopped at B on leg 21. The measured outcome
-is in the test plan. Check camera-dependent Y disagreement before another
-run and use the measured rate data to plan rotation on long moves. Keep manual
-driving, pivots and normal Teleop Move unchanged. Do not assume a 25 deg/s cap.
-The active trial chooser defaults to No Auto. Never enable remotely.
-
-Active branch **`codex/vision-two-orange-pis-four-cameras`**. Open the repository root
-in Codex so the robot project and research notes are both visible.
+Use branch **`codex/vision-two-orange-pis-four-cameras`** of [FRC999/2027Prototyping](https://github.com/FRC999/2027Prototyping/tree/codex/vision-two-orange-pis-four-cameras).
+Open the repository root in Codex. This handover covers the end of December 29, 2026.
 
 ## Paste this into the next chat
 
-> Resume Team 999's 2026 two-Orange-Pi, four-camera vision work. Check Git status,
-> branch and remote first. On a clean checkout of codex/vision-two-orange-pis-four-cameras
-> pull with --ff-only. If the branch differs or local edits conflict, report that
-> before changing anything. Read CONTINUE.md, VisionTestingAndCalibration/AGENTS.md,
-> okf/index.md, okf/discussion.md and okf/validation.md. In MechaRAMS vision system,
-> read the newest SESSION_STATE.md entries, CAMERA_CALIBRATION_PROPOSALS.md,
-> VISION_STAGE1.md, STATIC_CAMERA_CALIBRATION.md and PHOTONVISION_FIELD_2026.md.
-> Check for newer commits. Our priority is reducing physical camera offset errors.
-> The original 14 records and the 14-tag working session are different files.
-> The 14-tag map was verified on all three devices December 29.
-> Check the latest state before capture. In MechaRAMS vision system, open CAMERA_PLACEMENTS_14.md and
-> CAMERA_PLACEMENTS_14.pdf. Point me to the printable student sheet first.
-> Review V and A–D before capture. The tag lists are predictions. Keep the
-> unresolved 180° corner on original rows 1–6 separate from the working session.
-> Tell me what was implemented, what was tested only in simulation and what remains
-> to measure. Start by proposing one next step for my review. Do not change code,
-> deploy or configure hardware until I approve that step. Preserve driving behavior,
-> live localization, camera trust and participation. Stage 1 is diagnostic only.
-> Never infer approval for stops, interlocks, speed limits, extra checks or changes
-> to control behavior. Ask about unknown measurements. Keep hardcoded robot values
-> in Constants.java. Keep approved work in regular commits on this branch and update
-> the handoff when the state changes.
+> Resume Team 999 on codex/vision-two-orange-pis-four-cameras. Check Git status, branch
+> and remote. Fetch origin and fast-forward a clean checkout. Preserve local edits.
+> Read CONTINUE.md, VisionTestingAndCalibration/AGENTS.md, the latest entries in
+> MechaRAMS vision system/SESSION_STATE.md, CAMERA_TURN_SWEEP.md, and okf/resume.md.
+> Use the 18-record December 29 working session and replay the first physical sweep
+> from the bundled log extract. Explain why leg 21 stopped at the far endpoint
+> and investigate the Y disagreement between cameras 02 and 10. Separate measured
+> evidence from hypotheses. Propose the next single check and its purpose.
+> Keep the robot disabled. Do not move, redeploy, change tuning or alter camera
+> trust without fresh approval. No additional camera-based rotation cap in
+> autonomous or Teleop. Favor finishing the turn early where practical.
+
+## Where to pick up
+
+- The deployed robot code is **`fb90ab4`**. The 14-tag field was verified on the
+  roboRIO and both Orange Pis. The four camera mounts in code remain provisional.
+  The 2 cm physical localization goal is unverified. No new offsets were installed.
+- **First step on a different PC** — replay the [sweep evidence](MechaRAMS%20vision%20system/evidence/turn-sweep-20261229/README.md)
+  offline. The [test report](MechaRAMS%20vision%20system/CAMERA_TURN_SWEEP.md)
+  explains the field setup and camera slots. Only desktop simulation completed
+  all 31 legs. The physical test completed 20 and timed out on the outbound
+  120°/s pass. The return and higher rates are untested on the robot.
+- **At the field** — first verify actual robot position and disabled state.
+  The last physical run stopped near sweep endpoint B, target center
+  (4.900, 2.500) m at +30°. This is distinct from the earlier static placement B.
+  At timeout the estimated position error was 5.515 cm, mainly Y, with yaw
+  error 0.291°. The last 0.60 s showed median accepted Y of 2.606 m on camera 02
+  versus 2.398 m on 10. If the robot has not moved, measure a bare-frame corner
+  and heading there. An independent measurement can distinguish actual drift
+  from camera disagreement. Record the corner name, X/Y in meters and heading.
+  If it has moved, do not treat a new reading as ground truth for the old stop.
+- The last check showed **Camera turn sweep** still selected, with DS disabled.
+  Return the chooser to **No Auto** before other work. Do not start the sweep
+  at B. Its required starting area is near (1.069, 1.0865) m at −28.77°.
+  The disabled close-and-start-new log action coincided with a program restart.
+  Cause unknown. Preserve active files when collecting logs.
+- **Rotation decision** — no extra 20°/s or 25°/s vision cap. For future planning,
+  favor turning early while translating when practical, with a straight final
+  approach for tag recovery. This is a preference, not a new controller.
+  Existing limits remain 360°/s manual maximum, percentage of 360°/s on Teleop
+  Move, and 180°/s for the normal precision routine. The special sweep uses
+  separate test rates. Camera health stays diagnostic and all four cameras
+  participate. Review changes with the mentor first.
 
 ## Get the correct branch
 
@@ -74,57 +84,43 @@ For live setup, follow the [wheel widget guide](MechaRAMS%20vision%20system/WHEE
 and [static camera guide](MechaRAMS%20vision%20system/STATIC_CAMERA_CALIBRATION.md).
 Reinstall after widget or solver updates.
 
-Git carries the source, installers, survey, guides, tests and four calibration
-sessions. Windows extensions and Python environments are installed per account.
-Use **Session log → Open session or WPILOG…** to open the matching file from
-`MechaRAMS vision system/evidence/camera-calibration`. The widget creates a local
-working copy. Keep the tracked files as reference snapshots.
+## Camera sessions
 
-- [Ten-tag session](MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-Precision-10-tags.json)
-  archives the earlier ten-tag setup.
-- [Twelve-tag session](MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-Precision-12-tags.json)
-  archives the intermediate setup from the other laptop.
-- [Fourteen-tag session](MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-Precision-14-tags.json)
-  matches the verified hardware. Open it for the next capture.
-  The capture laptop solver includes the 17/28 pair check.
-- [Original 14 records](MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-Original-14-records.json)
-  preserve the raw entries. Use these to review the corner and heading history.
+Use **Session log → Open session or WPILOG…** in the static camera widget.
+The widget creates a local working copy. Keep the tracked snapshots intact.
 
-All three working sessions retain eight placements with rows 3–5 reserved
-for validation. Extending the map left the solver results unchanged. Keep
-the originals intact. Each session needs a consistent field definition.
+**Open [Team999-Precision-14-tags-20261229.json](MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-Precision-14-tags-20261229.json)**.
+This is session `8a4930ca`, with 18 rows, 1,879 camera frames and 14 tags.
+Validation-only rows are 3, 4, 5, 10 (V) and 16 (W). Row 9 repeats row 8
+at the same pose. Retain both as recorded and avoid treating them as
+independent physical placements. Rows 12–13 used FR at −90°, row 14 used RR
+at 0°, row 15 used FL at +90°, row 17 used FR at 0°, and the last static
+row 18 used FL (2.503, 1.285) m at 180°. The later driving tests moved the robot.
+The laptop solver read all four cameras and completed 100 bootstrap samples
+per camera. This checks replayability. Physical accuracy still needs validation.
 
-## Where to pick up
+The [single pre-reload capture](MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-20261229-pre-reload.json)
+was appended as row 15 of the original session on the laptop. Its first
+14 rows exactly match the archived original. The new row is kept separately
+because the old and new field definitions differ. It was taken before the
+operator reloaded the working file. Keep it separate from fitting.
 
-**December 28 handover.** Commit `aff9d00` adds 17 and 28 to the 12-tag checkout.
-All 14 rows agree with the team's table at millimeter precision. The last
-verified ten-tag hardware is missing 25, 26, 17 and 28. No device was updated
-during this step. The robot build, 122 Java tests, JaCoCo and five Python
-tests passed. The working session matches the desktop robot panel.
+Historical references in [camera-calibration](MechaRAMS%20vision%20system/evidence/camera-calibration)
+include the [original 14 records](MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-Original-14-records.json),
+[10-tag](MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-Precision-10-tags.json),
+[12-tag](MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-Precision-12-tags.json)
+and [earlier 14-tag](MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-Precision-14-tags.json)
+eight-row sessions. The first eight rows in the current working session
+carry the observations from original rows 7–14. Original row 12 was corrected
+to +90° in the working session. Keep the unresolved FL versus RL interpretation
+of original rows 1–6 at 180° separate from the current working file.
 
-1. **Before the field session**, print the [student field sheet](MechaRAMS%20vision%20system/CAMERA_PLACEMENTS_14.pdf)
-   from `bc5fae8` double-sided on US Letter, flipping on the long edge.
-   Page 1 has the sketch, headings and target corner coordinates. Page 2
-   has predicted IDs for all four cameras and a blank capture log.
-   The [placement plan](MechaRAMS%20vision%20system/CAMERA_PLACEMENTS_14.md)
-   and [field sketch](MechaRAMS%20vision%20system/camera-placements-14.png)
-   from `b356889` supersede the two earlier illustrative views.
-2. **December 29 deployment** verified all 14 poses on both Pis and the
-   roboRIO in Test Disabled. Check four live feeds before capture. The last
-   measurement was front left (3.030, 4.042) m at +90°.
-3. **At the field**, open the [14-tag working copy](MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-Precision-14-tags.json)
-   on the laptop. Retain the earlier data. Enter the actual measured corner
-   in meters at each stop. Repeat row 4 at V with front right and **Validation only**
-   checked. Switch to front left and clear **Validation only** for A–D.
-   E and F are backup fits. Check **Validation only** for W if camera 10
-   needs an independent view. It missed V last time.
-   Existing fit counts for 03, 02, 10 and 01 are 4, 5, 2 and 5. Four more
-   usable stops each can reach the interval checkpoint. Review the old data
-   for 10, check independent errors and save the calibration to the log.
-4. Keep the mentor's camera-order question open for fresh logs. For large
-   deviations, report camera, IDs, range, timestamp and comparison reference
-   alongside the measured pose spread. Avoid inferring a mount error from
-   a single disagreement. No change to fusion or camera inclusion was made.
+The [student sheet](MechaRAMS%20vision%20system/CAMERA_PLACEMENTS_14.pdf)
+and [placement plan](MechaRAMS%20vision%20system/CAMERA_PLACEMENTS_14.md)
+describe the earlier static work. Check the actual logged tag IDs. The
+printed sheet contains predictions. V, A–D, W, E and F have been visited.
+
+## References
 
 The [printable student PDF](MechaRAMS%20vision%20system/Four-Camera-Fusion-Worked-Examples.pdf)
 and [online guide](MechaRAMS%20vision%20system/Four-Camera-Fusion-Worked-Examples.md)
@@ -134,23 +130,6 @@ covers the first six lessons.
 
 Read the [discussion and decision record](okf/discussion.md) and
 [camera calibration proposals](MechaRAMS%20vision%20system/CAMERA_CALIBRATION_PROPOSALS.md).
-For records 1–6, the entered front-left corner and the trial's rear-left
-interpretation at 180° differ by one frame length (698.5 mm). Seek independent
-evidence of the measured corner before counting camera 10's placements.
-Keep record 9 separate from fitting. If the original data or corner evidence
-is unavailable, report that gap and discuss new placements with the owner.
-The ten-tag layout with 18 and 27 was verified on the roboRIO and both Pis
-December 28 in Test Disabled. The working records correspond
-to original records 7–14. Original record 12 was saved at −90° and corrected
-to +90° in working row 6 based on the team's confirmation. Rows 4–5 used
-front right at −90°. Rows 6–8 used front left at +90°.
-
-Next check is a validation repeat of row 4. Secure
-21 and 24 flat and verify their printed centers at Z = 1.222 m. In Test
-Disabled, use front right near (3.599, 1.349) m at −90°, enter the measured
-coordinates and select Validation only. Compare the rear cameras against
-the earlier 12–19 cm Y discrepancy. The 2 cm target remains unverified.
-
 Read the [camera health guide](MechaRAMS%20vision%20system/VISION_STAGE1.md#camera-health).
 The latest diagnostics run in RAW mode because per-camera healthy offsets
 are unknown. Open decisions for the owner before further changes
