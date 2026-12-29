@@ -1,5 +1,16 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-29 | Sweep deployed, awaiting the physical run
+
+Deployed fb90ab4 by CLI with DS disabled and the robot stationary. The robot
+JAR SHA-256 matched the tested file. All four cameras connected, preflight
+reported start pose and cameras OK near (1.084, 1.123) m at -28.7 degrees.
+No Auto was the default. Startup showed scheduler overruns. Logging grew from
+241,664 to 1,060,864 bytes in akit_26-12-29_21-59-18.wpilog with 1.6 GiB free.
+This is the first file to check after the run if power remains on. Download
+while disabled. Measure actual rate and frame timing, even if a pass stopped
+early. The assistant did not enable or move the robot.
+
 ## 2026-12-29 | Camera sweep built and simulated
 
 See [Camera turn sweep](CAMERA_TURN_SWEEP.md) for all parameters. The team
