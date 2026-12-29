@@ -22,10 +22,20 @@ class VisionFieldTest {
     assertEquals(5.0, survey.getFieldWidth());
     assertEquals(survey.getFieldLength(), robot.getFieldLength());
     assertEquals(survey.getFieldWidth(), robot.getFieldWidth());
-    assertEquals(Set.of(18, 19, 20, 21, 24, 25, 26, 27, 29, 30, 31, 32),
+    assertEquals(Set.of(17, 18, 19, 20, 21, 24, 25, 26, 27, 28, 29, 30, 31, 32),
         survey.getTags().stream().map(t -> t.ID).collect(Collectors.toSet()));
     assertEquals(survey.getTags().size(), robot.getTags().size());
     // Pin measured coordinates even if both copies regress together.
+    var tag17 = survey.getTagPose(17).orElseThrow();
+    var tag28 = survey.getTagPose(28).orElseThrow();
+    assertEquals(4.158, tag17.getY(), 1e-12);
+    assertEquals(3.746, tag28.getY(), 1e-12);
+    for (var tag : List.of(tag17, tag28)) {
+      assertEquals(7.5, tag.getX(), 1e-12);
+      assertEquals(0.305, tag.getZ(), 1e-12);
+      assertEquals(Math.PI, tag.getRotation().getZ(), 1e-12);
+    }
+    assertEquals(3.5682, survey.getTagPose(32).orElseThrow().getX(), 1e-12);
     var tag18 = survey.getTagPose(18).orElseThrow();
     var tag27 = survey.getTagPose(27).orElseThrow();
     assertEquals(1.437, tag18.getX(), 1e-12);

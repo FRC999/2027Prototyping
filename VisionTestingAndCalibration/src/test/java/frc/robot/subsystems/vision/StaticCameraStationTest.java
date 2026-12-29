@@ -17,7 +17,7 @@ import org.photonvision.targeting.*;
 class StaticCameraStationTest {
   private static byte[] frame(int n, int count) {
     var targets = new ArrayList<PhotonTrackedTarget>();
-    int[] ids = {19,20,21,24,29,30,31,32,99};
+    int[] ids = {17,18,19,20,21,24,25,26,27,28,29,30,31,32,99};
     var pts = List.of(new TargetCorner(1, 2), new TargetCorner(3, 2),
         new TargetCorner(3, 0), new TargetCorner(1, 0));
     for (int j = 0; j < count; j++)
@@ -49,7 +49,7 @@ class StaticCameraStationTest {
       publishers.get(0).set(frame(1,1));
       input.getEntry("Request").setString(cmd.toString());
       station.update("", false);
-      int[] counts = {1,3,9,0};
+      int[] counts = {1,3,15,0};
       for(int t = 2; t <= FRAMES + 1; t++) {
         for(int i=0; i<counts.length; i++) publishers.get(i).set(frame(t, counts[i]));
         station.update("", false);
@@ -73,7 +73,7 @@ class StaticCameraStationTest {
         if(i!=3){
           assertEquals(9,cam.get("K").size());
           assertEquals(40000,frames.get(0).get("us").asLong());
-          assertEquals(Math.min(8,counts[i]),frames.get(0).get("tags").size());
+          assertEquals(Math.min(14,counts[i]),frames.get(0).get("tags").size());
           assertEquals(8,frames.get(0).at("/tags/0/uv").size());
         }
       }
