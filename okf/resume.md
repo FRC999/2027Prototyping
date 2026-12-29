@@ -15,8 +15,7 @@ The owner restarted from `67d4dfb`. Keep other branches separate.
 Read the [discussion record](discussion.md) and [placement review](../MechaRAMS%20vision%20system/CAMERA_CALIBRATION_PROPOSALS.md).
 The [restart prompt](../CONTINUE.md#restore-the-tools) links the original
 14 records and three working sessions. Camera 10's original 180° corner
-remains unresolved. The latest verified hardware has ten tags. The branch
-has 14 ready for coordinated installation after approval. Use the [14-tag
+remains unresolved. All three devices were verified with 14 tags. Use the [14-tag
 working copy](../MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-Precision-14-tags.json)
 only after all devices match, then repeat validation row 4. Read the
 [placement plan and camera predictions](../MechaRAMS%20vision%20system/CAMERA_PLACEMENTS_14.md)

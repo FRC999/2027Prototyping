@@ -14,9 +14,8 @@ in Codex so the robot project and research notes are both visible.
 > VISION_STAGE1.md, STATIC_CAMERA_CALIBRATION.md and PHOTONVISION_FIELD_2026.md.
 > Check for newer commits. Our priority is reducing physical camera offset errors.
 > The original 14 records and the 14-tag working session are different files.
-> The last verified hardware has ten tags. The branch has 14 ready for import.
-> Check the latest state before proposing the coordinated robot and two-Pi
-> update. In MechaRAMS vision system, open CAMERA_PLACEMENTS_14.md and
+> The 14-tag map was verified on all three devices December 29.
+> Check the latest state before capture. In MechaRAMS vision system, open CAMERA_PLACEMENTS_14.md and
 > CAMERA_PLACEMENTS_14.pdf. Point me to the printable student sheet first.
 > Review V and A–D before capture. The tag lists are predictions. Keep the
 > unresolved 180° corner on original rows 1–6 separate from the working session.
@@ -71,12 +70,12 @@ Use **Session log → Open session or WPILOG…** to open the matching file from
 working copy. Keep the tracked files as reference snapshots.
 
 - [Ten-tag session](MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-Precision-10-tags.json)
-  matches the last verified hardware. Use this for captures until the field changes.
+  archives the earlier ten-tag setup.
 - [Twelve-tag session](MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-Precision-12-tags.json)
   archives the intermediate setup from the other laptop.
 - [Fourteen-tag session](MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-Precision-14-tags.json)
-  matches this branch. Open it after both Pis and the robot have the same 14 poses.
-  Reinstall the camera tools to include the solver's 17/28 pair check.
+  matches the verified hardware. Open it for the next capture.
+  The capture laptop solver includes the 17/28 pair check.
 - [Original 14 records](MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-Original-14-records.json)
   preserve the raw entries. Use these to review the corner and heading history.
 
@@ -99,10 +98,9 @@ tests passed. The working session matches the desktop robot panel.
    The [placement plan](MechaRAMS%20vision%20system/CAMERA_PLACEMENTS_14.md)
    and [field sketch](MechaRAMS%20vision%20system/camera-placements-14.png)
    from `b356889` supersede the two earlier illustrative views.
-2. **After approval**, follow the [PhotonVision upload guide](MechaRAMS%20vision%20system/PHOTONVISION_FIELD_2026.md)
-   for both Pis and the matching roboRIO build in disabled Test. Upload only
-   [practice-field.json](VisionTestingAndCalibration/src/main/deploy/apriltags/practice-field.json)
-   on each Pi. Confirm all 14 poses and four live camera names.
+2. **December 29 deployment** verified all 14 poses on both Pis and the
+   roboRIO in Test Disabled. Check four live feeds before capture. The last
+   measurement was front left (3.030, 4.042) m at +90°.
 3. **At the field**, open the [14-tag working copy](MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-Precision-14-tags.json)
    on the laptop. Retain the earlier data. Enter the actual measured corner
    in meters at each stop. Repeat row 4 at V with front right and **Validation only**
@@ -136,7 +134,7 @@ to original records 7–14. Original record 12 was saved at −90° and correcte
 to +90° in working row 6 based on the team's confirmation. Rows 4–5 used
 front right at −90°. Rows 6–8 used front left at +90°.
 
-Next check after the field update is a validation repeat of row 4. Secure
+Next check is a validation repeat of row 4. Secure
 21 and 24 flat and verify their printed centers at Z = 1.222 m. In Test
 Disabled, use front right near (3.599, 1.349) m at −90°, enter the measured
 coordinates and select Validation only. Compare the rear cameras against

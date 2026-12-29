@@ -1,5 +1,13 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-29 | Fourteen-tag deployment
+
+Deployed 6072969 in Test Disabled and imported the map on both Pis. All 14
+poses matched the working session on the live robot and the survey on both
+Pis. The robot was stationary. All cameras reported live calibrated feeds.
+At the check, 03 saw 18/27/31/32, 02 saw 19/20/31/32, 10 saw 29/30 and
+01 saw 17/19/20. No new capture. Next is V, validation only.
+
 ## 2026-12-28 | Student field sheet
 
 Prepared the [student field sheet](CAMERA_PLACEMENTS_14.pdf) for double-sided

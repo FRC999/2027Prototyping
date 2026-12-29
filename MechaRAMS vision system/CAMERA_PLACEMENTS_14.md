@@ -33,8 +33,7 @@ These are layout targets. The decimal places come from the half-frame dimension.
 **Enter the actual measured corner in meters** even if it differs from the
 target. Use the center column as a cross-check. Survey each stop independently.
 
-1. After approval, use the [14-tag upload guide](PHOTONVISION_FIELD_2026.md).
-   The last verified hardware had ten tags. Use the matching
+1. The 14-tag map was verified on all three devices December 29. Use the matching
    [14-tag session](evidence/camera-calibration/Team999-Precision-14-tags.json)
    on the laptop if camera identities, lens settings and mounts are unchanged.
 2. Follow the [static capture guide](STATIC_CAMERA_CALIBRATION.md). In

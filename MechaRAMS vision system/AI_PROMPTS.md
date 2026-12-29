@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## 2026-12-29 | Field deployment
+
+Deploy the 14-tag map while disabled, update both PhotonVision units, verify
+the four cameras and report the last measurement and the first new stop.
+
 ## 2026-12-28 | Printable placement sheet
 
 Prepare and push a student PDF with the sketch, exact bare-frame corner

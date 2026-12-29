@@ -1,7 +1,7 @@
 # Load the 2026 practice field on both Orange Pis
 
-**Ready to import after approval.** This branch has 14 tags. The last verified
-hardware has ten. Import the same file once per Pi and deploy the matching
+**Verified December 29.** All three devices have 14 tags. For future updates,
+import the same file once per Pi and deploy the matching
 robot project during the same update. Robot deployment does not configure either Pi.
 Keep Driver Station in **Test → Disabled** for the field check.
 
@@ -28,7 +28,7 @@ localization coordinates. They do not describe clearance for driving.
 
 The other laptop's 12 tags agree with the December 28 table to the nearest
 millimeter. Keep the extra X precision on 26 and 32. Tag 20 is 1 mm higher
-than 19. The last verified ten-tag devices need 25, 26, 17 and 28 together.
+than 19. The update from ten tags added 25, 26, 17 and 28 together.
 The two newest tags are **17 and 28**. Coordinates are tag centers in meters.
 All tags are vertical with zero roll and pitch.
 
