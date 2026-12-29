@@ -1,5 +1,12 @@
 # AI Prompt Log
 
+## 2026-12-28 | Practice field
+
+The team added tags 18 at (1.437, 0, 0.92) m and 27 at (1.789, 0, 0.92) m,
+both facing the same direction as 31 and 32. The team approved deployment
+while disabled and asked to retain the captures and check the benefit of
+seeing four tags together.
+
 ## 2026-12-28 | Show the arithmetic behind camera update order
 
 Explain the origins of the 62.5% and 37.5% fractions, derive the weights

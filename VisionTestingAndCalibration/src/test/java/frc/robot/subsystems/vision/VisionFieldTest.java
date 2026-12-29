@@ -7,6 +7,7 @@ import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.VisionConstants;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
@@ -21,10 +22,20 @@ class VisionFieldTest {
     assertEquals(5.0, survey.getFieldWidth());
     assertEquals(survey.getFieldLength(), robot.getFieldLength());
     assertEquals(survey.getFieldWidth(), robot.getFieldWidth());
-    assertEquals(Set.of(19, 20, 21, 24, 29, 30, 31, 32),
+    assertEquals(Set.of(18, 19, 20, 21, 24, 27, 29, 30, 31, 32),
         survey.getTags().stream().map(t -> t.ID).collect(Collectors.toSet()));
     assertEquals(survey.getTags().size(), robot.getTags().size());
-    // Pin the three remeasurements even if both copies regress together.
+    // Pin measured coordinates even if both copies regress together.
+    var tag18 = survey.getTagPose(18).orElseThrow();
+    var tag27 = survey.getTagPose(27).orElseThrow();
+    assertEquals(1.437, tag18.getX(), 1e-12);
+    assertEquals(1.789, tag27.getX(), 1e-12);
+    for (var tag : List.of(tag18, tag27)) {
+      assertEquals(0, tag.getY(), 1e-12);
+      assertEquals(0.92, tag.getZ(), 1e-12);
+      assertEquals(0, tag.getRotation().minus(survey.getTagPose(31).orElseThrow().getRotation())
+          .getAngle(), 1e-12);
+    }
     assertEquals(0.989, survey.getTagPose(19).orElseThrow().getY(), 1e-12);
     assertEquals(0.633, survey.getTagPose(20).orElseThrow().getY(), 1e-12);
     assertEquals(0.556, survey.getTagPose(29).orElseThrow().getZ(), 1e-12);

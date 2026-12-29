@@ -1,5 +1,17 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-28 | Two additional practice tags
+
+Prepared the local ten-tag survey. The team measured 18 and 27 on Y = 0,
+facing +Y. Deployed in Test Disabled. Both PhotonVision units and the
+roboRIO reported the same ten poses and all four cameras were live.
+Backed up 19 session files and verified their hashes. The new working copy
+Team999-Precision-10-tags.json preserves the eight recheck placements and
+rows 3–5 for validation. The solver produced identical results before and
+after the two additional tags were added to the working copy.
+The Java tests verified the robot and import layouts. JaCoCo and all five
+calibration solver tests passed. Preserve the eight-tag session for comparison.
+
 ## 2026-12-28 | Camera update order calculations
 
 The [calculation sheet](Vision-Update-Order-Math.md) and [printable copy](Vision-Update-Order-Math.pdf)

@@ -85,8 +85,12 @@ interpretation at 180° differ by one frame length (698.5 mm). Seek independent
 evidence of the measured corner before counting camera 10's placements.
 Keep record 9 separate from fitting. If the original data or corner evidence
 is unavailable, report that gap and discuss new placements with the owner.
-The proposed four extra tags are unsurveyed. Keep the active eight-tag layout
-until the owner approves a change.
+The ten-tag survey adds 18 and 27 facing +Y at Y = 0. Deployed and verified
+on the roboRIO and both Pis December 28 in Test Disabled. On the capture laptop
+open Team999-Precision-10-tags.json. This working copy preserves all eight
+recheck placements, with rows 3–5 reserved for validation. The old poses and
+all observations matched exactly when the two new tags were added to the copy.
+For future additions verify the original poses before carrying captures forward.
 
 Read the [camera health guide](MechaRAMS%20vision%20system/VISION_STAGE1.md#camera-health).
 The latest diagnostics run in RAW mode because per-camera healthy offsets

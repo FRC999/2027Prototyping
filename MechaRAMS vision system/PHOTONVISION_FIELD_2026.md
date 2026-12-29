@@ -1,6 +1,6 @@
 # Load the 2026 practice field on both Orange Pis
 
-Use this procedure when connected to the robot. The December 23 corrections
+Use this procedure when connected to the robot. The December 28 additions
 are in the robot project. Deploying robot code does not configure
 PhotonVision. Import the field once per Orange Pi. Each Pi shares its field
 layout across its cameras.
@@ -22,16 +22,18 @@ localization coordinates. They do not describe clearance for driving.
 | X = 7.5 m | 19, 20 | −X |
 | Y = 5 m | 21, 24 | −Y |
 | X = 0 m | 29, 30 | +X |
-| Y = 0 m | 31, 32 | +Y |
+| Y = 0 m | 18, 27, 31, 32 | +Y |
 
-The December 23 corrections keep the same eight IDs and orientations. Check
+The December 28 survey adds 18 and 27 to the eight existing tags. Check
 these center coordinates in meters to distinguish the updated survey from the
 first upload. Counting the tags alone cannot distinguish the two versions.
 
 | ID | X | Y | Z |
 |---|---:|---:|---:|
+| 18 | 1.437 | 0.000 | 0.920 |
 | 19 | 7.500 | 0.989 | 0.686 |
 | 20 | 7.500 | 0.633 | 0.687 |
+| 27 | 1.789 | 0.000 | 0.920 |
 | 29 | 0.000 | 3.021 | 0.556 |
 
 ## Import on the first Orange Pi
@@ -47,7 +49,7 @@ first upload. Counting the tags alone cannot distinguish the two versions.
 5. Click the **paperclip**. Browse to the folder above. Click
    **practice-field.json**, then **Open**.
 6. Click **Import Settings** in the dialog. Wait for the import to finish.
-7. In **Settings**, scroll to **AprilTag Field Layout**. Check for the eight
+7. In **Settings**, scroll to **AprilTag Field Layout**. Check for the ten
    tag IDs in the table above. If IDs 1 and 2 are the only tags, the old board
    is loaded. If the competition field appears, reopen the import dialog and
    select this branch's survey file.
@@ -62,7 +64,7 @@ The second Pi was cloned. Give the devices distinct network identities before
 operating them together. See [PhotonVision networking](https://docs.photonvision.org/en/v2026.3.4/docs/quick-start/networking.html).
 All four camera names must be unique across the two devices.
 
-| Device | Hostname / IP | Version | Camera names and models | Eight tags displayed |
+| Device | Hostname / IP | Version | Camera names and models | Ten tags displayed |
 |---|---|---|---|---|
 | Pi A | | | | |
 | Pi B | | | | |
@@ -71,7 +73,7 @@ All four camera names must be unique across the two devices.
 
 [Constants.java](../VisionTestingAndCalibration/src/main/java/frc/robot/Constants.java)
 contains the same survey in `VisionConstants.CUSTOM_FIELD_LAYOUT`. The test
-`VisionFieldTest` compares all eight translations and rotations and both map
+`VisionFieldTest` compares all ten translations and rotations and both map
 dimensions with the import file. The robot needs no file read at startup.
 
 `VisionConstants.CAMERAS` reserves slots 0–3 without assuming an arrangement.
