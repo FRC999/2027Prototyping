@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## 2026-12-28 | Show the arithmetic behind camera update order
+
+Explain the origins of the 62.5% and 37.5% fractions, derive the weights
+after four calls and show students why a combined measurement is worth testing.
+
 ## 2026-12-28 | Frame corners
 
 Show the four bare-frame corner coordinates on SmartDashboard for checking

@@ -1,5 +1,13 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-28 | Camera update order calculations
+
+The [calculation sheet](Vision-Update-Order-Math.md) and [printable copy](Vision-Update-Order-Math.pdf)
+derive the gain from the recorded FusionCheck run and trace four equal-time
+updates against OrderCheck in both orders. The model is specific to the
+Phoenix 6 version 26.3.0 desktop tests. One combined call remains a proposal.
+The earlier 12-page PDF predates the December 28 deployment notes below.
+
 ## 2026-12-28 | Frame corner readouts
 
 The team requested four field-coordinate readouts for the bare frame to

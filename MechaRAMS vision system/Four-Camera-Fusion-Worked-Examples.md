@@ -30,7 +30,7 @@ Suppose the robot is stationary. Wheel odometry and three cameras put its center
 
 The existing checks reject invalid poses, excessive height, positions beyond field margins, distant tags and ambiguous single-tag solves. A plausible in-field error can pass. There is no automatic rejection based on turn rate.
 
-The [last recorded deployment](SESSION_STATE.md) was the December 27 Teleop Move trial. The later comparison and health diagnostics have desktop results only. No camera is automatically disabled by these diagnostics.
+The [December 28 deployment](SESSION_STATE.md) included Stage 1 diagnostics. They do not disable cameras or submit a combined measurement.
 
 # How much of each reading survives?
 
@@ -48,7 +48,17 @@ The trial’s [vision policy](../VisionTestingAndCalibration/src/main/java/frc/r
 
 ## Four equal-time calls, starting at X = 3.000 m
 
-Use the middle row. Each new correction leaves 37.5% of the previous estimate. A camera’s final weight is its initial 62.5% multiplied by 0.375 once for every later call. The starting estimate also shrinks four times.
+[Follow every calculation](Vision-Update-Order-Math.md) or [print the four-page calculation sheet](Vision-Update-Order-Math.pdf).
+
+The middle row represents two tags at 2 m. Our Phoenix desktop test used that uncertainty. When the estimate was 3.000 m and the camera reported 3.400 m, one call moved the estimate to 3.250 m. It closed 250 of the 400 mm gap, giving K = 250 / 400 = 0.625. The remaining fraction was 150 / 400 = 0.375.
+
+Each call starts from the preceding answer. Expanding the update gives
+
+```math
+x_{new}=x+0.625(z-x)=0.375x+0.625z
+```
+
+Here x is the estimate just before the call and z is the camera X. Each later call multiplies every earlier weight by 0.375. The weight of the starting estimate becomes 0.375⁴. Camera 03 has three calls after it, so its weight becomes 0.625 × 0.375³ ≈ 3.30%. Camera 01 has none after it and keeps 62.50%.
 
 | Input | Reported X | X after this step | Weight in final X |
 | --- | ---: | ---: | ---: |
