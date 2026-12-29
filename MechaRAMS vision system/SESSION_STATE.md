@@ -1,5 +1,16 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-28 | Placement planning
+
+The [placement plan](CAMERA_PLACEMENTS_14.md) and [sketch](camera-placements-14.png)
+compare four shared fit stops on the 14-tag field. V repeats row 4, A–D
+are the proposed fit stops, E/F are backups and W checks camera 10
+independently. Four is the minimum addition for six fit placements per
+camera if prior captures remain usable. Evaluated 4,642,407 qualifying sets.
+Noiseless A–D and A–F captures reproduced all four provisional mounts in
+the laptop solver. Actual visibility and accuracy remain unverified.
+No change to software, existing observations, hardware or deployment.
+
 ## 2026-12-28 | Fourteen-tag survey and next-PC handoff
 
 Pulled 7c43dfd and checked all 12 existing poses against the supplied table.

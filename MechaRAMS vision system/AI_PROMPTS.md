@@ -1,5 +1,11 @@
 # AI Prompt Log
 
+## 2026-12-28 | Shared placement plan
+
+Find positions and headings on the 14-tag field to calibrate four cameras
+in as few placements as possible. Sketch the stops, list each camera's
+predicted tags and include the plan in the next-PC handover.
+
 ## 2026-12-28 | Complete the 14-tag map
 
 Pull the other laptop's changes, compare the 14 supplied poses, add missing

@@ -52,7 +52,8 @@ reported a joystick warning and a 20 ms overrun. Physical accuracy remains unkno
 2. Follow the [calibration guide](../MechaRAMS%20vision%20system/STATIC_CAMERA_CALIBRATION.md).
    Reuse intrinsics only for the same camera, lens, focus and resolution.
    Otherwise calibrate each affected camera with ChArUco first.
-3. Collect laser-squared placements in disabled Test. Include independent
+3. Use the [14-tag field card](../MechaRAMS%20vision%20system/CAMERA_PLACEMENTS_14.md)
+   for the proposed stops in disabled Test. Include independent
    validation-only positions. Save the session to the log and check acknowledgment.
 4. Compare fitted heights against measurements, inspect uncertainty, held-out
    errors and results with individual tags omitted. Report discrepancies to

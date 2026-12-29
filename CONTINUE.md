@@ -16,7 +16,8 @@ in Codex so the robot project and research notes are both visible.
 > The original 14 records and the 14-tag working session are different files.
 > The last verified hardware has ten tags. The branch has 14 ready for import.
 > Check the latest state before proposing the coordinated robot and two-Pi
-> update. After that, prioritize the validation repeat of row 4. Keep the
+> update. Read MechaRAMS vision system/CAMERA_PLACEMENTS_14.md. Review the
+> V repeat and four fit stops A–D before collecting anything. Keep the
 > unresolved 180° corner on original rows 1–6 separate from the working session.
 > Tell me what was implemented, what was tested only in simulation and what remains
 > to measure. Start by proposing one next step for my review. Do not change code,
@@ -96,11 +97,14 @@ tests passed. The working session matches the desktop robot panel.
    on each Pi. Confirm all 14 poses and four live camera names.
 2. Open the 14-tag working copy on the laptop. Repeat validation row 4 as
    described below. Retain the existing measurements for comparison.
-3. Review the [two predicted multi-pair views](MechaRAMS%20vision%20system/CAMERA_CALIBRATION_PROPOSALS.md#two-visibility-predictions-for-the-next-visit)
-   with the owner. Check actual visibility, particularly on 10. Fit counts
-   for 03, 02, 10 and 01 are 4, 5, 2 and 5. Six fit placements allow interval
-   estimates. More varied views and independent validation are still needed.
-   No evidence yet establishes how many stops the 14-tag field saves.
+3. Review the [optimized placement plan](MechaRAMS%20vision%20system/CAMERA_PLACEMENTS_14.md)
+   and [field sketch](MechaRAMS%20vision%20system/camera-placements-14.png).
+   These supersede the two illustrative views. V repeats row 4 with front
+   right. A–D use front left and count for fitting. E and F are backup fits.
+   W is an independent validation view for 10, which missed V last time.
+   Existing fit counts for 03, 02, 10 and 01 are 4, 5, 2 and 5. Four more
+   usable stops each can reach the interval checkpoint. Recheck the old data
+   for 10 and validate before drawing conclusions about calibration accuracy.
 4. Keep the mentor's camera-order question open for fresh logs. For large
    deviations, report camera, IDs, range, timestamp and comparison reference
    alongside the measured pose spread. Avoid inferring a mount error from

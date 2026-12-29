@@ -22,6 +22,9 @@ observations and a check on fresh placements.
 
 ### Two visibility predictions for the next visit
 
+Use the [four-stop field plan](CAMERA_PLACEMENTS_14.md) for the next visit.
+The examples below illustrate multi-pair visibility and are superseded for placement selection.
+
 These are **robot centers**, not values to type into the corner fields.
 The projections use the matching session's camera matrices and distortion,
 operating resolutions, 165.1 mm tag squares and the provisional mounts in

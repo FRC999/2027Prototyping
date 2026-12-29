@@ -141,6 +141,9 @@ and [MultiTag settings](https://docs.photonvision.org/en/v2026.3.4/docs/apriltag
 
 ## 5. Build coverage and reserve a test placement
 
+For this survey, use the [placement sketch, corner coordinates and predicted IDs](CAMERA_PLACEMENTS_14.md).
+V and W are validation only. A–D are the proposed fit stops. E and F are backups.
+
 Move in roughly 0.5 m increments where practical. Try both sideways and depth
 changes. Rotate to other cardinal headings. Include a range of elevations,
 especially higher tags 21/24 and lower tags 17/28. One tag is usable.
