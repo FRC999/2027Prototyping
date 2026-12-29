@@ -1,5 +1,12 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-28 | Student field sheet
+
+Prepared the [student field sheet](CAMERA_PLACEMENTS_14.pdf) for double-sided
+US Letter printing. Inspected both rendered pages. Verified all eight headings,
+centers, corner targets and validation flags and all 32 predicted camera views
+against the placement plan. No hardware or software changes.
+
 ## 2026-12-28 | Placement planning
 
 The [placement plan](CAMERA_PLACEMENTS_14.md) and [sketch](camera-placements-14.png)

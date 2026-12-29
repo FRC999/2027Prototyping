@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## 2026-12-28 | Printable placement sheet
+
+Prepare and push a student PDF with the sketch, exact bare-frame corner
+coordinates, headings and predicted tags for each camera at every stop.
+
 ## 2026-12-28 | Shared placement plan
 
 Find positions and headings on the 14-tag field to calibrate four cameras

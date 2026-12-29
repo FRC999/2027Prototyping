@@ -1,5 +1,8 @@
 # Four shared camera placements on the 14-tag field
 
+[Print the student field sheet](CAMERA_PLACEMENTS_14.pdf) on US Letter,
+double-sided, flipping on the long edge. The back has tag predictions and a capture log.
+
 **Plan for the next visit.** Repeat validation row 4 at **V**, then take four
 shared fit captures **A → B → C → D**. Watch camera 10 at V. If it misses
 the tags or only sees clipped edges, use **W** as its independent check.

@@ -2,6 +2,9 @@
 
 ## 2026-12-28
 
+- Added the [printable field sheet](../MechaRAMS%20vision%20system/CAMERA_PLACEMENTS_14.pdf)
+  with eight stops, camera predictions and a capture log.
+
 - Added the [14-tag placement plan and sketch](../MechaRAMS%20vision%20system/CAMERA_PLACEMENTS_14.md).
   The solver recovered the synthetic inputs. Awaiting actual camera views.
 

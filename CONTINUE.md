@@ -99,6 +99,8 @@ tests passed. The working session matches the desktop robot panel.
    described below. Retain the existing measurements for comparison.
 3. Review the [optimized placement plan](MechaRAMS%20vision%20system/CAMERA_PLACEMENTS_14.md)
    and [field sketch](MechaRAMS%20vision%20system/camera-placements-14.png).
+   Print the [student field sheet](MechaRAMS%20vision%20system/CAMERA_PLACEMENTS_14.pdf)
+   double-sided on US Letter, flipping on the long edge.
    These supersede the two illustrative views. V repeats row 4 with front
    right. A–D use front left and count for fitting. E and F are backup fits.
    W is an independent validation view for 10, which missed V last time.
