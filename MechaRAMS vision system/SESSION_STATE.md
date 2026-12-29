@@ -1,5 +1,15 @@
 # Session State - VisionTestingAndCalibration
 
+## 2026-12-28 | Twelve-tag survey and laptop handoff
+
+The branch now prepares tags 25 and 26 on Y = 5 m, facing −Y. The last verified
+hardware layout is the ten-tag map. Finish the next tag set before requesting
+a coordinated update. See [CONTINUE.md](../CONTINUE.md) for the portable sessions.
+The original 14 records and the ten- and twelve-tag working copies are under
+evidence/camera-calibration. Both working copies preserve all eight placements
+and validation flags. The solver matched exactly. Java compilation, tests,
+JaCoCo and all five solver tests passed for the twelve-tag build.
+
 ## 2026-12-28 | Two additional practice tags
 
 Prepared the local ten-tag survey. The team measured 18 and 27 on Y = 0,

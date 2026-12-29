@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## 2026-12-28 | Continue from another PC
+
+Add tags 25 at (1.990, 5, 0.947) m and 26 at (2.3456, 5, 0.947) m, facing
+like 21 and 24. More tags are coming. Push the work to GitHub for another PC.
+
 ## 2026-12-28 | Practice field
 
 The team added tags 18 at (1.437, 0, 0.92) m and 27 at (1.789, 0, 0.92) m,

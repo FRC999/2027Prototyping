@@ -15,7 +15,7 @@ from scipy.spatial.transform import Rotation
 VERSION = "1.0"
 BOOTSTRAPS = 100
 MIN_GROUPS_FOR_INTERVAL = 6
-PAIRS = [(18, 27), (19, 20), (21, 24), (29, 30), (31, 32)]
+PAIRS = [(18, 27), (19, 20), (21, 24), (25, 26), (29, 30), (31, 32)]
 # NWU camera vectors to OpenCV right, down, forward. PhotonVision TargetModel vertex order.
 CV = np.array([[0., -1., 0.], [0., 0., -1.], [1., 0., 0.]])
 VERTICES = np.array([[0., -1, -1], [0., 1, -1], [0., 1, 1], [0., -1, 1]])

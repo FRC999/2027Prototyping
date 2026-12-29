@@ -4,7 +4,7 @@ See [proposed additional placements and third tags](CAMERA_CALIBRATION_PROPOSALS
 for planning. The instructions below use the current survey.
 
 Use the **bare 2026 chassis**, two Orange Pis, four PhotonVision cameras and the
-[ten-tag field updated December 28](PHOTONVISION_FIELD_2026.md). Keep Driver Station
+[twelve-tag field updated December 28](PHOTONVISION_FIELD_2026.md). Keep Driver Station
 in **Test → Disabled** throughout each capture. No controller button or enable
 is required. The widget reads image observations independently of normal robot
 localization. It cannot command motion, write camera mounts or change fusion weights.
@@ -34,7 +34,7 @@ Every screenshot below uses synthetic test data. Never deploy those example valu
    complete. The application starts with the production camera mounts unset.
 4. Use the [field import guide](PHOTONVISION_FIELD_2026.md) on each Pi. Check
    the camera names, resolution and focus. The notebook uses the compiled
-   map for IDs **18, 19, 20, 21, 24, 27, 29, 30, 31 and 32**. The solver assumes a
+   map for IDs **18, 19, 20, 21, 24, 25, 26, 27, 29, 30, 31 and 32**. The solver assumes a
    **165.1 mm** tag edge, measured at the detected outer black square, excluding
    the white margin. Verify the print dimensions and the surveyed faces before
    relying on the corner solution. This value comes from the project's

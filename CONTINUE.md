@@ -59,16 +59,23 @@ For live setup, follow the [wheel widget guide](MechaRAMS%20vision%20system/WHEE
 and [static camera guide](MechaRAMS%20vision%20system/STATIC_CAMERA_CALIBRATION.md).
 Reinstall after widget or solver updates.
 
-Git carries the source, installers, survey, guides and tests. Windows extensions,
-Python environments and local captures stay on their respective machines.
-To continue a measurement session, copy its JSON from
-`%LOCALAPPDATA%\Team999\CameraCalibration\sessions` or transfer the closed WPILOG
-with the acknowledged snapshot. Choose **Session log → Open session or WPILOG…**.
-The nine-record December 27 session was verified on the capture laptop.
-The local Team999-Precision-December28.json session uses records 7–8 for
-fitting and 9 for validation. If you have a WPILOG, open the completed
-file containing the saved session. Driver Station normally downloads these to
-`C:\Users\Public\Documents\FRC\Log Files\WPILogs`. Preserve the original file.
+Git carries the source, installers, survey, guides, tests and three calibration
+sessions. Windows extensions and Python environments are installed per account.
+Use **Session log → Open session or WPILOG…** to open the matching file from
+`MechaRAMS vision system/evidence/camera-calibration`. The widget creates a local
+working copy. Keep the tracked files as reference snapshots.
+
+- [Ten-tag session](MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-Precision-10-tags.json)
+  matches the last verified hardware. Use this for captures until the field changes.
+- [Twelve-tag session](MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-Precision-12-tags.json)
+  matches the branch. Use it after the robot and both Pis have the same twelve-tag map.
+- [Original 14 records](MechaRAMS%20vision%20system/evidence/camera-calibration/Team999-Original-14-records.json)
+  preserve the raw entries. Use these to review the corner and heading history.
+
+Both working sessions retain eight placements with rows 3–5 reserved for
+validation. The solver returned identical results after adding 25 and 26.
+For further additions check the old poses and preserve the camera observations.
+The solver requires a consistent field definition throughout a session.
 
 ## Where to pick up
 
@@ -85,12 +92,19 @@ interpretation at 180° differ by one frame length (698.5 mm). Seek independent
 evidence of the measured corner before counting camera 10's placements.
 Keep record 9 separate from fitting. If the original data or corner evidence
 is unavailable, report that gap and discuss new placements with the owner.
-The ten-tag survey adds 18 and 27 facing +Y at Y = 0. Deployed and verified
-on the roboRIO and both Pis December 28 in Test Disabled. On the capture laptop
-open Team999-Precision-10-tags.json. This working copy preserves all eight
-recheck placements, with rows 3–5 reserved for validation. The old poses and
-all observations matched exactly when the two new tags were added to the copy.
-For future additions verify the original poses before carrying captures forward.
+The branch adds 25 (1.990, 5, 0.947) and 26 (2.3456, 5, 0.947) in meters,
+facing −Y like 21 and 24. The team expects another set. Confirm the full list
+before the next hardware update. The ten-tag survey adds 18 and 27 facing +Y at Y = 0. Deployed and verified
+on the roboRIO and both Pis December 28 in Test Disabled. The working records correspond
+to original records 7–14. Original record 12 was saved at −90° and corrected
+to +90° in working row 6 based on the team's confirmation. Rows 4–5 used
+front right at −90°. Rows 6–8 used front left at +90°.
+
+Next check after the field update is a validation repeat of row 4. Secure
+21 and 24 flat and verify their printed centers at Z = 1.222 m. In Test
+Disabled, use front right near (3.599, 1.349) m at −90°, enter the measured
+coordinates and select Validation only. Compare the rear cameras against
+the earlier 12–19 cm Y discrepancy. The 2 cm target remains unverified.
 
 Read the [camera health guide](MechaRAMS%20vision%20system/VISION_STAGE1.md#camera-health).
 The latest diagnostics run in RAW mode because per-camera healthy offsets
